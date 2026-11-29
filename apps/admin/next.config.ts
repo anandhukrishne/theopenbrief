@@ -33,9 +33,9 @@ const securityHeaders = [
       default-src 'self';
       script-src 'self' 'unsafe-inline' 'unsafe-eval' https://vercel.live;
       style-src 'self' 'unsafe-inline';
-      img-src 'self' data: blob: https:;
+      img-src 'self' data: blob: https://*.supabase.co https:;
       font-src 'self' data:;
-      connect-src 'self' https://api.resend.com https://*.supabase.co wss://*.supabase.co;
+      connect-src 'self' data: blob: https://api.resend.com https://*.supabase.co wss://*.supabase.co;
       frame-ancestors 'none';
       base-uri 'self';
       form-action 'self';
@@ -54,6 +54,10 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: 'cdn.theopenbrief.app',
+      },
+      {
+        protocol: 'https',
+        hostname: '*.supabase.co',
       },
     ],
   },

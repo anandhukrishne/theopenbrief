@@ -11,6 +11,18 @@ interface Props {
   slug?: string
 }
 
+function dataUrlToBlob(dataUrl: string): Blob {
+  const [header, base64] = dataUrl.split(',')
+  const mimeMatch = header?.match(/:(.*?);/)
+  const mime = mimeMatch ? mimeMatch[1] : 'image/webp'
+  const binary = atob(base64)
+  const bytes = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i)
+  }
+  return new Blob([bytes], { type: mime })
+}
+
 export default function WebPUploader({
   coverImageUrl,
   onUploadComplete,
@@ -41,7 +53,7 @@ export default function WebPUploader({
       setFileSizeInfo(`${originalSizeKb} KB → ${compressedSizeKb} KB WebP (-${reduction}%)`)
 
       setStatusLabel('Uploading to Supabase Storage...')
-      const blob = await (await fetch(dataUrl)).blob()
+      const blob = dataUrlToBlob(dataUrl)
       const webpFile = new File([blob], `${slug || 'image'}.webp`, { type: 'image/webp' })
 
       const formData = new FormData()
