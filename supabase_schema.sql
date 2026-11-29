@@ -1,9 +1,8 @@
 -- ==============================================================================
 -- TheOpenBrief - VERIFIED SUPABASE SCHEMA
--- Run this script in the Supabase SQL Editor (Dashboard -> SQL Editor -> New Query)
 -- ==============================================================================
 
--- 1. Profiles Table (Newsroom Roster & Contributor Metadata - Zero Plaintext Passwords)
+-- 1. Profiles Table
 CREATE TABLE IF NOT EXISTS public.profiles (
   id text NOT NULL,
   email text NOT NULL UNIQUE,
@@ -17,7 +16,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   CONSTRAINT profiles_pkey PRIMARY KEY (id)
 );
 
--- 2. Articles Table (Dispatches, Essays, and Investigations)
+-- 2. Articles Table
 CREATE TABLE IF NOT EXISTS public.articles (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   title text NOT NULL,
@@ -39,7 +38,7 @@ CREATE TABLE IF NOT EXISTS public.articles (
   CONSTRAINT articles_pkey PRIMARY KEY (id)
 );
 
--- 3. Special Editions Table (Curated Issues like Christmas, Republic, etc.)
+-- 3. Special Editions Table
 CREATE TABLE IF NOT EXISTS public.editions (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   title text NOT NULL,
@@ -102,37 +101,44 @@ ALTER TABLE public.editions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.subscribers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.auth_rate_limits ENABLE ROW LEVEL SECURITY;
 
--- Allow public read access to published articles and editions
-CREATE POLICY IF NOT EXISTS "Public can view published articles"
+-- Public read access to published articles and editions
+DROP POLICY IF EXISTS "Public can view published articles" ON public.articles;
+CREATE POLICY "Public can view published articles"
   ON public.articles FOR SELECT
   USING (status = 'published');
 
-CREATE POLICY IF NOT EXISTS "Public can view published editions"
+DROP POLICY IF EXISTS "Public can view published editions" ON public.editions;
+CREATE POLICY "Public can view published editions"
   ON public.editions FOR SELECT
   USING (status = 'published');
 
--- Allow service role full access to all tables
-CREATE POLICY IF NOT EXISTS "Service role full access to articles"
+-- Service role full access to all tables
+DROP POLICY IF EXISTS "Service role full access to articles" ON public.articles;
+CREATE POLICY "Service role full access to articles"
   ON public.articles FOR ALL
   USING (auth.jwt() ->> 'role' = 'service_role' OR auth.role() = 'service_role')
   WITH CHECK (true);
 
-CREATE POLICY IF NOT EXISTS "Service role full access to profiles"
+DROP POLICY IF EXISTS "Service role full access to profiles" ON public.profiles;
+CREATE POLICY "Service role full access to profiles"
   ON public.profiles FOR ALL
   USING (auth.jwt() ->> 'role' = 'service_role' OR auth.role() = 'service_role')
   WITH CHECK (true);
 
-CREATE POLICY IF NOT EXISTS "Service role full access to editions"
+DROP POLICY IF EXISTS "Service role full access to editions" ON public.editions;
+CREATE POLICY "Service role full access to editions"
   ON public.editions FOR ALL
   USING (auth.jwt() ->> 'role' = 'service_role' OR auth.role() = 'service_role')
   WITH CHECK (true);
 
-CREATE POLICY IF NOT EXISTS "Service role full access to subscribers"
+DROP POLICY IF EXISTS "Service role full access to subscribers" ON public.subscribers;
+CREATE POLICY "Service role full access to subscribers"
   ON public.subscribers FOR ALL
   USING (auth.jwt() ->> 'role' = 'service_role' OR auth.role() = 'service_role')
   WITH CHECK (true);
 
-CREATE POLICY IF NOT EXISTS "Service role full access to auth_rate_limits"
+DROP POLICY IF EXISTS "Service role full access to auth_rate_limits" ON public.auth_rate_limits;
+CREATE POLICY "Service role full access to auth_rate_limits"
   ON public.auth_rate_limits FOR ALL
   USING (auth.jwt() ->> 'role' = 'service_role' OR auth.role() = 'service_role')
   WITH CHECK (true);
@@ -148,11 +154,13 @@ VALUES (
 )
 ON CONFLICT (id) DO UPDATE SET public = true;
 
-CREATE POLICY IF NOT EXISTS "Public read access for media bucket"
+DROP POLICY IF EXISTS "Public read access for media bucket" ON storage.objects;
+CREATE POLICY "Public read access for media bucket"
   ON storage.objects FOR SELECT
   USING (bucket_id = 'media');
 
-CREATE POLICY IF NOT EXISTS "Service role upload access for media bucket"
+DROP POLICY IF EXISTS "Service role upload access for media bucket" ON storage.objects;
+CREATE POLICY "Service role upload access for media bucket"
   ON storage.objects FOR ALL
   USING (bucket_id = 'media' AND (auth.jwt() ->> 'role' = 'service_role' OR auth.role() = 'service_role'))
   WITH CHECK (bucket_id = 'media');
