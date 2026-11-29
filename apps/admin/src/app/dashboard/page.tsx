@@ -662,15 +662,6 @@ export default function Dashboard() {
             </button>
           )}
 
-          <a
-            href="https://theopenbrief.app"
-            target="_blank"
-            rel="noreferrer"
-            className="text-xs font-sans text-slate-500 hover:text-black transition-colors hidden md:inline"
-          >
-            Live Site ↗
-          </a>
-
           {/* User Badge with Dropdown */}
           <div className="relative" ref={dropdownRef}>
             <button
@@ -856,13 +847,10 @@ export default function Dashboard() {
                           : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                         }`}
                     >
-                      <div className="flex items-center gap-1.5 mb-0.5">
+                      <div className="flex items-center gap-1.5">
                         <span className="shrink-0">{p.icon}</span>
                         <span className="font-semibold text-xs truncate">{p.label}</span>
                       </div>
-                      <span className={`text-[10px] block truncate ${section === p.id ? 'text-slate-300' : 'text-slate-400'}`}>
-                        {p.desc}
-                      </span>
                     </button>
                   ))}
                 </div>
@@ -873,9 +861,6 @@ export default function Dashboard() {
                 <div className="min-w-0">
                   <span className="text-xs font-sans font-bold text-slate-900 block">
                     Feature as Story of the Day
-                  </span>
-                  <span className="text-[11px] text-slate-500 block">
-                    Pins this article to the lead slot on the homepage. By default, the latest article is used.
                   </span>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer shrink-0">
@@ -1075,10 +1060,7 @@ export default function Dashboard() {
             <div className="lg:col-span-4 space-y-4 sm:space-y-6">
               {/* Desktop Publishing Actions Card (Hidden on mobile since sticky bar handles it) */}
               <div className="hidden lg:block bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                  <span className="text-xs font-sans uppercase tracking-widest text-slate-400 font-semibold">
-                    Article Status
-                  </span>
+                <div className="flex items-center justify-end pb-3 border-b border-slate-100">
                   <span className="text-xs font-sans px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium">
                     {editingId ? 'Editing Article' : 'New Article'}
                   </span>
@@ -1189,9 +1171,6 @@ export default function Dashboard() {
                         placeholder="article-slug"
                         className="w-full px-3 py-2 text-xs font-sans border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900"
                       />
-                      <p className="text-[11px] font-sans text-slate-400 mt-1 truncate">
-                        theopenbrief.app/articles/{slug || '...'}
-                      </p>
                     </div>
 
                     <div>
@@ -1224,9 +1203,6 @@ export default function Dashboard() {
                         placeholder="article-slug"
                         className="w-full px-3 py-2 text-xs font-sans border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900"
                       />
-                      <p className="text-[11px] font-sans text-slate-400 mt-1 truncate">
-                        theopenbrief.app/articles/{slug || '...'}
-                      </p>
                     </div>
 
                     <div>
@@ -1265,24 +1241,8 @@ export default function Dashboard() {
         {/* ── TAB 2: Articles Archive ── */}
         {activeTab === 'archive' && (
           <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-4 sm:pb-6 border-b border-slate-200">
-              <div>
-                <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Published Articles</h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Manage, edit, or delete stories ({profile?.role?.toUpperCase()} access)
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handlePurgeSiteCache}
-                  disabled={purgingCache}
-                  className="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:border-slate-900 hover:text-black text-xs font-sans font-semibold transition-colors disabled:opacity-50 shrink-0"
-                >
-                  {purgingCache ? 'Refreshing...' : 'Refresh Live Cache'}
-                </button>
-              </div>
+            <div className="pb-4 sm:pb-6 border-b border-slate-200">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Published Articles</h2>
             </div>
 
             {/* Filter Strip */}
@@ -1297,7 +1257,7 @@ export default function Dashboard() {
                       : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
                     }`}
                 >
-                  {sec}
+                  {sec === 'standalone' ? 'General' : sec}
                 </button>
               ))}
             </div>
@@ -1345,22 +1305,22 @@ export default function Dashboard() {
                           </span>
                         </div>
                         <h3 className="font-bold text-slate-900 text-base leading-snug">{art.title}</h3>
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 font-sans">
-                          <span className="inline-flex items-center gap-1">
+                        <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 font-sans">
+                          <span className="inline-flex items-center gap-1.5">
                             <svg className="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                               <circle cx="12" cy="7" r="4" />
                             </svg>
                             {art.author_name}
                           </span>
-                          <span className="inline-flex items-center gap-1">
+                          <span className="inline-flex items-center gap-1.5">
                             <svg className="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                               <circle cx="12" cy="12" r="10" />
                               <polyline points="12 6 12 12 16 14" />
                             </svg>
                             {art.read_time_minutes} min
                           </span>
-                          <span className="inline-flex items-center gap-1 truncate max-w-[260px]">
+                          <span className="inline-flex items-center gap-1.5 break-all">
                             <svg className="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                               <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
                               <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
@@ -1420,12 +1380,9 @@ export default function Dashboard() {
 
         {/* ── TAB 3: My Profile ── */}
         {activeTab === 'profile' && (
-          <div className="max-w-2xl mx-auto bg-white border border-slate-200 rounded-2xl p-4 sm:p-8 shadow-xs space-y-6">
+          <div className="w-full bg-white border border-slate-200 rounded-2xl p-4 sm:p-8 shadow-xs space-y-6">
             <div>
               <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Your Author Profile</h2>
-              <p className="text-xs text-slate-500 mt-1">
-                Editable only by you. Your name and bio appear on all articles you publish.
-              </p>
             </div>
 
             <form onSubmit={handleSaveProfile} className="space-y-5">
@@ -1539,11 +1496,10 @@ export default function Dashboard() {
         {/* ── TAB 4: Staff & Password Access (Admin & Editor Only) ── */}
         {activeTab === 'staff' && isStaffManager && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-            {/* Left Form: Grant Staff Access (4 cols) */}
+            {/* Left Form: Staff Access (4 cols) */}
             <div className="lg:col-span-4 bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-xs space-y-5">
               <div>
-                <h3 className="text-lg font-bold text-slate-900 tracking-tight">Grant Staff Access</h3>
-                <p className="text-xs text-slate-500 mt-1">Create credentials for writers or reviewers.</p>
+                <p className="text-xs text-slate-500">Create credentials for writers or reviewers.</p>
               </div>
 
               <form onSubmit={handleCreateStaff} className="space-y-4">
@@ -1627,11 +1583,10 @@ export default function Dashboard() {
               </form>
             </div>
 
-            {/* Right Roster: Mobile Cards + Desktop Table (8 cols) */}
+            {/* Right Team: Mobile Cards + Desktop Table (8 cols) */}
             <div className="lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
               <div>
-                <h3 className="text-lg font-bold text-slate-900 tracking-tight">Authorized Newsroom Roster</h3>
-                <p className="text-xs text-slate-500 mt-1">Only listed accounts can authenticate into the editorial portal.</p>
+                <h3 className="text-lg font-bold text-slate-900 tracking-tight">Authorized Newsroom Team</h3>
               </div>
 
               {loadingStaff ? (

@@ -7,6 +7,7 @@ import ThemeToggle from '@/components/ThemeToggle'
 import CoverImage from '@/components/CoverImage'
 import LocalDate from '@/components/LocalDate'
 import NewsletterSignup from '@/components/NewsletterSignup'
+import ShareButton from '@/components/ShareButton'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -369,6 +370,8 @@ export default async function ArticlePage({ params }: Props) {
                   <span>{article.readTime} min read</span>
                 </span>
               </div>
+
+              <ShareButton title={article.title} slug={article.slug} excerpt={article.excerpt} />
             </div>
 
             {/* Cover Image & Caption */}

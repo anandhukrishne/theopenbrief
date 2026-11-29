@@ -106,10 +106,6 @@ export default function WebPUploader({
           />
           <div className="p-3 bg-white border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
             <div className="space-y-0.5">
-              <span className="font-sans text-emerald-700 font-semibold flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                {coverImageUrl.startsWith('data:') ? 'Legacy Base64 (Replace to move to Storage)' : 'Supabase Storage WebP'}
-              </span>
               {fileSizeInfo && <p className="text-[11px] font-sans text-slate-400">{fileSizeInfo}</p>}
             </div>
 
@@ -173,9 +169,6 @@ export default function WebPUploader({
             <div className="text-sm font-semibold text-slate-800">
               {statusLabel || 'Tap to Upload Image (WebP)'}
             </div>
-            <p className="text-xs text-slate-400">
-              Auto-compresses to WebP and stores on Supabase Storage.
-            </p>
           </label>
         </div>
       )}
