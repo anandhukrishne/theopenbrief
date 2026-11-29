@@ -234,8 +234,8 @@ export default async function ArticlePage({ params }: Props) {
   const article = await fetchArticleBySlug(slug)
   if (!article) notFound()
 
-  // Fetch candidate articles for "Also Read"
-  const allArticles = await fetchArticles()
+  // Fetch only the latest 6 articles for "Also Read" instead of all 50
+  const allArticles = await fetchArticles(undefined, 6)
   const alsoReadArticles = allArticles
     .filter((a) => a.slug !== article.slug)
     .sort((a, b) => {
@@ -379,6 +379,7 @@ export default async function ArticlePage({ params }: Props) {
                     src={article.coverImage}
                     alt={article.title}
                     monogramSize="lg"
+                    priority
                     className="w-full h-full object-cover"
                   />
                 </div>

@@ -93,11 +93,14 @@ CREATE INDEX IF NOT EXISTS idx_editions_slug ON public.editions(slug);
 CREATE INDEX IF NOT EXISTS idx_editions_status ON public.editions(status);
 CREATE INDEX IF NOT EXISTS idx_profiles_email ON public.profiles(email);
 CREATE INDEX IF NOT EXISTS idx_subscribers_email ON public.subscribers(email);
+CREATE INDEX IF NOT EXISTS idx_articles_story_of_the_day ON public.articles(is_story_of_the_day) WHERE is_story_of_the_day = true;
 
--- 5. Enable Row Level Security (RLS)
+-- 7. Enable Row Level Security (RLS)
 ALTER TABLE public.articles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.editions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.subscribers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.auth_rate_limits ENABLE ROW LEVEL SECURITY;
 
 -- Allow public read access to published articles and editions
 CREATE POLICY IF NOT EXISTS "Public can view published articles"
@@ -123,3 +126,33 @@ CREATE POLICY IF NOT EXISTS "Service role full access to editions"
   ON public.editions FOR ALL
   USING (auth.jwt() ->> 'role' = 'service_role' OR auth.role() = 'service_role')
   WITH CHECK (true);
+
+CREATE POLICY IF NOT EXISTS "Service role full access to subscribers"
+  ON public.subscribers FOR ALL
+  USING (auth.jwt() ->> 'role' = 'service_role' OR auth.role() = 'service_role')
+  WITH CHECK (true);
+
+CREATE POLICY IF NOT EXISTS "Service role full access to auth_rate_limits"
+  ON public.auth_rate_limits FOR ALL
+  USING (auth.jwt() ->> 'role' = 'service_role' OR auth.role() = 'service_role')
+  WITH CHECK (true);
+
+-- 8. Supabase Storage Bucket for Article Covers & Author Avatars
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'media',
+  'media',
+  true,
+  10485760,
+  ARRAY['image/webp', 'image/png', 'image/jpeg', 'image/gif', 'image/avif']
+)
+ON CONFLICT (id) DO UPDATE SET public = true;
+
+CREATE POLICY IF NOT EXISTS "Public read access for media bucket"
+  ON storage.objects FOR SELECT
+  USING (bucket_id = 'media');
+
+CREATE POLICY IF NOT EXISTS "Service role upload access for media bucket"
+  ON storage.objects FOR ALL
+  USING (bucket_id = 'media' AND (auth.jwt() ->> 'role' = 'service_role' OR auth.role() = 'service_role'))
+  WITH CHECK (bucket_id = 'media');

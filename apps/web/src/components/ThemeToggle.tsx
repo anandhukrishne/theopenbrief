@@ -86,8 +86,8 @@ export default function ThemeToggle() {
           ],
         },
         {
-          duration: 500,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          duration: 420,
+          easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
           pseudoElement: '::view-transition-new(root)',
         }
       )
@@ -104,15 +104,15 @@ export default function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      className="group relative w-9 h-9 rounded-full flex items-center justify-center bg-neutral-950 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 transition-all duration-200 active:scale-90 shrink-0 shadow-xs border border-neutral-800 dark:border-neutral-200 overflow-hidden"
+      className="group relative w-9 h-9 rounded-full flex items-center justify-center bg-neutral-950 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 transition-transform duration-200 ease-out hover:scale-105 active:scale-90 shrink-0 shadow-xs border border-neutral-800 dark:border-neutral-200 overflow-hidden"
     >
       <span className="relative w-[18px] h-[18px] flex items-center justify-center">
         {/* Google Material Sun (light_mode) */}
         <svg
-          className={`absolute inset-0 w-[18px] h-[18px] transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+          className={`absolute inset-0 w-[18px] h-[18px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             isDark
               ? 'opacity-100 rotate-0 scale-100'
-              : 'opacity-0 rotate-90 scale-50'
+              : 'opacity-0 rotate-90 scale-75'
           }`}
           viewBox="0 0 24 24"
           fill="none"
@@ -127,9 +127,9 @@ export default function ThemeToggle() {
 
         {/* Google Material Moon (dark_mode) */}
         <svg
-          className={`absolute inset-0 w-[18px] h-[18px] transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+          className={`absolute inset-0 w-[18px] h-[18px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             isDark
-              ? 'opacity-0 -rotate-90 scale-50'
+              ? 'opacity-0 -rotate-90 scale-75'
               : 'opacity-100 rotate-0 scale-100'
           }`}
           viewBox="0 0 24 24"

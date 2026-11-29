@@ -42,7 +42,6 @@ async function getAuthUser(req: NextRequest): Promise<{ uid: string; email: stri
 
 export async function GET(req: NextRequest) {
   try {
-    await initDb()
     const { searchParams } = new URL(req.url)
     const section = searchParams.get('section')
     const slug = searchParams.get('slug')
@@ -50,6 +49,8 @@ export async function GET(req: NextRequest) {
     const fullParam = searchParams.get('full')
     const authorParam = searchParams.get('author') || searchParams.get('author_id') || searchParams.get('authorId')
     const editionParam = searchParams.get('edition') || searchParams.get('edition_slug')
+    const limitParam = parseInt(searchParams.get('limit') || '50', 10)
+    const safeLimit = Number.isFinite(limitParam) ? Math.min(Math.max(limitParam, 1), 50) : 50
 
     if (idParam || fullParam) {
       const auth = await getAuthUser(req)
@@ -110,7 +111,7 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    query += ' ORDER BY a.published_at DESC LIMIT 50'
+    query += ` ORDER BY a.published_at DESC LIMIT ${safeLimit}`
 
     const result = await db.query(query, values)
     return NextResponse.json(

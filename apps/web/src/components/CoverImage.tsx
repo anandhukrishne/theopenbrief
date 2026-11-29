@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 
 interface CoverImageProps {
   src?: string | null
@@ -8,6 +9,7 @@ interface CoverImageProps {
   className?: string
   aspectRatio?: string
   monogramSize?: 'sm' | 'md' | 'lg'
+  priority?: boolean
 }
 
 export default function CoverImage({
@@ -16,6 +18,7 @@ export default function CoverImage({
   className = 'w-full h-full object-cover',
   aspectRatio,
   monogramSize = 'md',
+  priority = false,
 }: CoverImageProps) {
   const [hasError, setHasError] = useState(false)
 
@@ -40,13 +43,36 @@ export default function CoverImage({
     )
   }
 
+  // Legacy data: URLs cannot pass through next/image optimizer; render directly
+  if (src.startsWith('data:')) {
+    return (
+      <img
+        src={src}
+        alt={alt}
+        onError={() => setHasError(true)}
+        className={className}
+        loading={priority ? 'eager' : 'lazy'}
+      />
+    )
+  }
+
+  const sizeHints =
+    monogramSize === 'sm'
+      ? '(max-width: 640px) 80px, 112px'
+      : monogramSize === 'lg'
+      ? '(max-width: 768px) 100vw, 800px'
+      : '(max-width: 640px) 100vw, 480px'
+
   return (
-    <img
+    <Image
       src={src}
       alt={alt}
+      width={monogramSize === 'sm' ? 160 : 1200}
+      height={monogramSize === 'sm' ? 120 : 675}
+      sizes={sizeHints}
+      priority={priority}
       onError={() => setHasError(true)}
       className={className}
-      loading="lazy"
     />
   )
 }

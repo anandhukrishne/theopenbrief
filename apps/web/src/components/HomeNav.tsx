@@ -20,12 +20,12 @@ export default function HomeNav() {
       {/* Desktop nav */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-center gap-4 text-xs sm:text-sm font-bold tracking-wider uppercase text-neutral-800 dark:text-neutral-200">
         {/* Desktop links — hidden on mobile */}
-        <div className="hidden md:flex items-center gap-2 sm:gap-4">
+        <div className="hidden md:flex items-center gap-2 sm:gap-3">
           {NAV_LINKS.map((l) => (
             <Link
               key={l.href}
               href={l.href}
-              className="px-3.5 py-1.5 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800/70 hover:text-neutral-900 dark:hover:text-white transition-colors whitespace-nowrap"
+              className="px-[18px] py-2 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800/70 hover:text-neutral-900 dark:hover:text-white transition-colors whitespace-nowrap"
             >
               {l.label}
             </Link>
@@ -66,11 +66,11 @@ export default function HomeNav() {
 
       {/* Mobile drawer */}
       {open && (
-        <div className="md:hidden border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0B101B] px-3 py-3 flex flex-col gap-1">
+        <div className="md:hidden border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0B101B] px-3 py-3 flex flex-col gap-1.5">
           <Link
             href="/"
             onClick={() => setOpen(false)}
-            className="text-sm font-bold tracking-wider uppercase px-4 py-2.5 rounded-full bg-red-600 text-white shadow-xs transition-colors"
+            className="text-sm font-bold tracking-wider uppercase px-5 py-3 rounded-full bg-red-600 text-white shadow-xs transition-colors"
           >
             HOME
           </Link>
@@ -79,7 +79,7 @@ export default function HomeNav() {
               key={l.href}
               href={l.href}
               onClick={() => setOpen(false)}
-              className="text-sm font-bold tracking-wider uppercase px-4 py-2.5 rounded-full text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/70 transition-colors"
+              className="text-sm font-bold tracking-wider uppercase px-5 py-3 rounded-full text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/70 transition-colors"
             >
               {l.label}
             </Link>

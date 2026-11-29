@@ -90,11 +90,14 @@ function normalizeArticle(item: any): Article {
   }
 }
 
-export async function fetchArticles(sectionFilter?: string): Promise<Article[]> {
+export async function fetchArticles(sectionFilter?: string, limit?: number): Promise<Article[]> {
   try {
     const params = new URLSearchParams()
     if (sectionFilter) {
       params.append('section', sectionFilter)
+    }
+    if (limit && limit > 0) {
+      params.append('limit', String(limit))
     }
 
     const tags = sectionFilter ? ['articles', `section:${sectionFilter}`] : ['articles']

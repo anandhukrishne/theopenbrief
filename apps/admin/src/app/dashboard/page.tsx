@@ -1139,8 +1139,10 @@ export default function Dashboard() {
                   <div className="space-y-3 pt-1">
                     <WebPUploader
                       coverImageUrl={coverImageUrl}
-                      onUploadComplete={(dataUrl) => setCoverImageUrl(dataUrl)}
+                      onUploadComplete={(url) => setCoverImageUrl(url)}
                       onRemove={() => setCoverImageUrl('')}
+                      folder="articles"
+                      slug={slug || title || 'article'}
                     />
                     <div className="pt-1">
                       <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -1474,8 +1476,10 @@ export default function Dashboard() {
                   <div className="flex-1">
                     <WebPUploader
                       coverImageUrl={profileAvatarUrl}
-                      onUploadComplete={(dataUrl) => setProfileAvatarUrl(dataUrl)}
+                      onUploadComplete={(url) => setProfileAvatarUrl(url)}
                       onRemove={() => setProfileAvatarUrl('')}
+                      folder="avatars"
+                      slug={profile?.id || 'avatar'}
                     />
                   </div>
                 </div>

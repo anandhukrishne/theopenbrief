@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { fetchArticlesByAuthor } from '@/lib/api'
 import { getSectionLabel } from '@/lib/utils'
 import SiteHeader from '@/components/SiteHeader'
@@ -10,6 +11,42 @@ interface Props {
 }
 
 export const revalidate = 60
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { author } = await params
+  const decodedAuthor = decodeURIComponent(author)
+  const articles = await fetchArticlesByAuthor(decodedAuthor)
+  const authorName = articles[0]?.authorName || decodedAuthor.replace(/-/g, ' ')
+  const authorBio = articles[0]?.authorBio?.trim() || `Read articles by ${authorName} on The Open Brief.`
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://theopenbrief.app').replace(/\/$/, '')
+  const rawAvatar = articles[0]?.authorAvatar?.trim()
+  const isValidPublicImage =
+    rawAvatar && (rawAvatar.startsWith('http://') || rawAvatar.startsWith('https://') || rawAvatar.startsWith('/'))
+  const previewImageUrl = isValidPublicImage
+    ? rawAvatar.startsWith('/')
+      ? `${siteUrl}${rawAvatar}`
+      : rawAvatar
+    : `${siteUrl}/logo.png`
+
+  return {
+    title: `${authorName} — The Open Brief`,
+    description: authorBio,
+    openGraph: {
+      title: `${authorName} — The Open Brief`,
+      description: authorBio,
+      url: `${siteUrl}/authors/${author}`,
+      siteName: 'The Open Brief',
+      type: 'profile',
+      images: [{ url: previewImageUrl, width: 1200, height: 630, alt: authorName }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${authorName} — The Open Brief`,
+      description: authorBio,
+      images: [previewImageUrl],
+    },
+  }
+}
 
 export default async function AuthorProfilePage({ params }: Props) {
   const { author } = await params

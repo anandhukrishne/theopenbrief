@@ -5,6 +5,18 @@ import NewsletterSignup from '@/components/NewsletterSignup'
 export const metadata = {
   title: 'About TheOpenBrief',
   description: 'Origins and manifesto of TheOpenBrief.',
+  openGraph: {
+    title: 'About TheOpenBrief',
+    description: 'A deliberate attempt at removing the harm that social media is doing to society.',
+    type: 'website',
+    images: [{ url: '/logo.png', width: 1200, height: 630, alt: 'TheOpenBrief' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'About TheOpenBrief',
+    description: 'A deliberate attempt at removing the harm that social media is doing to society.',
+    images: ['/logo.png'],
+  },
 }
 
 export default function AboutPage() {

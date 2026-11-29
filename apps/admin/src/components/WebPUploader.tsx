@@ -1,33 +1,69 @@
 'use client'
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { compressImageToDataUrlWebP } from '@/lib/imageCompressor'
 
 interface Props {
   coverImageUrl?: string
-  onUploadComplete: (dataUrl: string) => void
+  onUploadComplete: (url: string) => void
   onRemove?: () => void
+  folder?: 'articles' | 'avatars'
+  slug?: string
 }
 
-export default function WebPUploader({ coverImageUrl, onUploadComplete, onRemove }: Props) {
-  const [compressing, setCompressing] = useState(false)
+export default function WebPUploader({
+  coverImageUrl,
+  onUploadComplete,
+  onRemove,
+  folder = 'articles',
+  slug = 'image',
+}: Props) {
+  const inputId = useId()
+  const replaceInputId = useId()
+  const [statusLabel, setStatusLabel] = useState<string | null>(null)
   const [dragOver, setDragOver] = useState(false)
   const [fileSizeInfo, setFileSizeInfo] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const processImage = async (file: File) => {
     setError(null)
-    setCompressing(true)
+    setStatusLabel('Compressing to WebP...')
 
     try {
-      const { dataUrl, originalSizeKb, compressedSizeKb } = await compressImageToDataUrlWebP(file, 1200, 900, 0.72)
+      const { dataUrl, originalSizeKb, compressedSizeKb } = await compressImageToDataUrlWebP(
+        file,
+        folder === 'avatars' ? 600 : 1200,
+        folder === 'avatars' ? 600 : 900,
+        0.75
+      )
+
       const reduction = Math.round((1 - compressedSizeKb / Math.max(originalSizeKb, 1)) * 100)
       setFileSizeInfo(`${originalSizeKb} KB → ${compressedSizeKb} KB WebP (-${reduction}%)`)
-      onUploadComplete(dataUrl)
+
+      setStatusLabel('Uploading to Supabase Storage...')
+      const blob = await (await fetch(dataUrl)).blob()
+      const webpFile = new File([blob], `${slug || 'image'}.webp`, { type: 'image/webp' })
+
+      const formData = new FormData()
+      formData.append('file', webpFile)
+      formData.append('folder', folder)
+      formData.append('slug', slug || 'image')
+
+      const res = await fetch('/api/cdn/upload', {
+        method: 'POST',
+        body: formData,
+      })
+
+      const data = await res.json()
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || 'Failed to upload image to Supabase Storage.')
+      }
+
+      onUploadComplete(data.url)
     } catch (err: any) {
-      setError(err.message || 'Image processing failed')
+      setError(err.message || 'Image upload failed')
     } finally {
-      setCompressing(false)
+      setStatusLabel(null)
     }
   }
 
@@ -45,8 +81,10 @@ export default function WebPUploader({ coverImageUrl, onUploadComplete, onRemove
     }
   }
 
+  const isBusy = Boolean(statusLabel)
+
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 font-sans">
       {coverImageUrl ? (
         <div className="relative group border border-slate-200 rounded-xl overflow-hidden bg-white shadow-xs">
           <img
@@ -56,31 +94,33 @@ export default function WebPUploader({ coverImageUrl, onUploadComplete, onRemove
           />
           <div className="p-3 bg-white border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
             <div className="space-y-0.5">
-              <span className="font-mono text-emerald-700 font-semibold flex items-center gap-1.5">
+              <span className="font-sans text-emerald-700 font-semibold flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                Compressed WebP
+                {coverImageUrl.startsWith('data:') ? 'Legacy Base64 (Replace to move to Storage)' : 'Supabase Storage WebP'}
               </span>
-              {fileSizeInfo && <p className="text-[11px] font-mono text-slate-400">{fileSizeInfo}</p>}
+              {fileSizeInfo && <p className="text-[11px] font-sans text-slate-400">{fileSizeInfo}</p>}
             </div>
 
             <div className="flex items-center gap-2">
               <label
-                htmlFor="cover-image-replace"
+                htmlFor={replaceInputId}
                 className="flex-1 sm:flex-none text-center px-3 py-2 sm:py-1 text-slate-700 hover:text-black font-medium border border-slate-200 rounded-lg bg-slate-50 cursor-pointer transition-colors"
               >
-                Replace
+                {isBusy ? 'Uploading...' : 'Replace'}
               </label>
               <input
                 type="file"
-                id="cover-image-replace"
+                id={replaceInputId}
                 accept="image/*"
                 onChange={handleFileChange}
+                disabled={isBusy}
                 className="hidden"
               />
               {onRemove && (
                 <button
                   type="button"
                   onClick={onRemove}
+                  disabled={isBusy}
                   className="flex-1 sm:flex-none text-center px-3 py-2 sm:py-1 text-red-600 hover:text-red-800 font-medium border border-red-100 rounded-lg hover:bg-red-50 transition-colors"
                 >
                   Remove
@@ -100,14 +140,15 @@ export default function WebPUploader({ coverImageUrl, onUploadComplete, onRemove
         >
           <input
             type="file"
-            id="cover-image-upload"
+            id={inputId}
             accept="image/*"
             onChange={handleFileChange}
+            disabled={isBusy}
             className="hidden"
           />
-          <label htmlFor="cover-image-upload" className="cursor-pointer block space-y-2">
+          <label htmlFor={inputId} className="cursor-pointer block space-y-2">
             <div className="mx-auto w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 text-lg">
-              {compressing ? (
+              {isBusy ? (
                 <svg className="w-5 h-5 text-slate-600 animate-spin fill-current" viewBox="0 0 24 24">
                   <path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/>
                 </svg>
@@ -118,10 +159,10 @@ export default function WebPUploader({ coverImageUrl, onUploadComplete, onRemove
               )}
             </div>
             <div className="text-sm font-semibold text-slate-800">
-              {compressing ? 'Compressing to WebP...' : 'Tap to Add Cover Image (WebP)'}
+              {statusLabel || 'Tap to Upload Image (WebP)'}
             </div>
             <p className="text-xs text-slate-400">
-              Auto-compresses on device to ~35–65 KB WebP before saving.
+              Auto-compresses to WebP and stores on Supabase Storage.
             </p>
           </label>
         </div>
@@ -129,7 +170,7 @@ export default function WebPUploader({ coverImageUrl, onUploadComplete, onRemove
 
       {error && (
         <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700">
-          <strong>Image Error:</strong> {error}
+          <strong>Upload Error:</strong> {error}
         </div>
       )}
     </div>

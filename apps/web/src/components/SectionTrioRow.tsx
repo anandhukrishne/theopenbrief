@@ -1,5 +1,3 @@
-'use client'
-
 import Link from 'next/link'
 import { Article } from '@/lib/api'
 import { getAuthorSlug, getSectionLabel } from '@/lib/utils'
