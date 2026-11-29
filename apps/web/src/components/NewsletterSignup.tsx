@@ -16,17 +16,17 @@ const VARIANT_COPY: Record<
     source: 'about_page',
   },
   article: {
-    eyebrow: 'The Open Brief Dispatch',
-    title: 'Enjoyed this dispatch?',
+    eyebrow: 'TheOpenBrief',
+    title: 'Enjoyed this article?',
     description:
       'Get our weekly roundup of new essays, visual explainers, and reviews delivered straight to your inbox.',
     source: 'article_footer',
   },
   home: {
-    eyebrow: 'Weekly Editorial Briefing',
+    eyebrow: 'Weekly Digest',
     title: 'Get The Open Brief in your inbox',
     description:
-      'Every week, our editorial desk sends a curated digest of our latest explainers, technology, and cinema dispatches.',
+      'Every week, our editorial desk sends a curated digest of our latest explainers, technology, and cinema aerticles.',
     source: 'home_banner',
   },
 }
