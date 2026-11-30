@@ -82,7 +82,9 @@ export async function POST(req: NextRequest) {
         // If user already exists in auth.users, update their password
         if (authErr.message?.includes('already been registered') || authErr.message?.includes('exists')) {
           const { data: usersData } = await supabase.auth.admin.listUsers()
-          const matchedUser = usersData?.users?.find((u) => u.email?.toLowerCase() === cleanEmail)
+          const matchedUser = (usersData?.users as Array<{ id: string; email?: string }> | undefined)?.find(
+            (u) => u.email?.toLowerCase() === cleanEmail
+          )
           if (matchedUser) {
             authUserId = matchedUser.id
             await supabase.auth.admin.updateUserById(authUserId, {

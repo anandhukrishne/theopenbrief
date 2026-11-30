@@ -49,6 +49,7 @@ export async function GET(req: NextRequest) {
     const fullParam = searchParams.get('full')
     const authorParam = searchParams.get('author') || searchParams.get('author_id') || searchParams.get('authorId')
     const editionParam = searchParams.get('edition') || searchParams.get('edition_slug')
+    const statusParam = searchParams.get('status')
     const limitParam = parseInt(searchParams.get('limit') || '50', 10)
     const safeLimit = Number.isFinite(limitParam) ? Math.min(Math.max(limitParam, 1), 50) : 50
 
@@ -67,12 +68,15 @@ export async function GET(req: NextRequest) {
     if (!slug && !section && !authorParam && !idParam && !fullParam) {
       const auth = await getAuthUser(req)
       if (auth) {
+        const targetStatus = statusParam === 'draft' ? 'draft' : 'published'
+        const orderCol = targetStatus === 'draft' ? 'COALESCE(updated_at, created_at) DESC' : 'published_at DESC'
         const result = await db.query(
-          `SELECT id, title, slug, section, status, author_id, author_name, read_time_minutes, published_at, excerpt, is_story_of_the_day
+          `SELECT id, title, slug, section, status, author_id, author_name, read_time_minutes, published_at, updated_at, excerpt, is_story_of_the_day
            FROM articles
-           WHERE status = 'published'
-           ORDER BY published_at DESC
-           LIMIT 100`
+           WHERE status = $1
+           ORDER BY ${orderCol}
+           LIMIT 100`,
+          [targetStatus]
         )
         return NextResponse.json({ docs: result.rows })
       }
@@ -144,6 +148,7 @@ export async function POST(req: NextRequest) {
       title,
       slug,
       section = 'journal',
+      status = 'published',
       excerpt = '',
       content,
       cover_image_url = '',
@@ -163,7 +168,8 @@ export async function POST(req: NextRequest) {
 
     const validSections = ['journal', 'explainers', 'tech', 'cinebrief', 'standalone', 'general', 'editions']
     const safeSection = validSections.includes(section) ? section : 'standalone'
-    const pinStoryOfTheDay = Boolean(is_story_of_the_day)
+    const safeStatus = status === 'draft' ? 'draft' : 'published'
+    const pinStoryOfTheDay = safeStatus === 'published' && Boolean(is_story_of_the_day)
 
     if (pinStoryOfTheDay) {
       await db.query('UPDATE articles SET is_story_of_the_day = false WHERE is_story_of_the_day = true')
@@ -196,22 +202,24 @@ export async function POST(req: NextRequest) {
           title = $1,
           slug = $2,
           section = $3,
-          excerpt = $4,
-          content = $5,
-          cover_image_url = $6,
-          cover_image_caption = $7,
-          read_time_minutes = $8,
-          edition_id = $9,
-          edition_slug = $10,
-          is_story_of_the_day = $11,
+          status = $4,
+          excerpt = $5,
+          content = $6,
+          cover_image_url = $7,
+          cover_image_caption = $8,
+          read_time_minutes = $9,
+          edition_id = $10,
+          edition_slug = $11,
+          is_story_of_the_day = $12,
           updated_at = NOW()
-        WHERE id = $12
+        WHERE id = $13
         RETURNING *;
       `
       const updateValues = [
         title,
         cleanSlug,
         safeSection,
+        safeStatus,
         excerpt,
         content,
         cover_image_url,
@@ -225,9 +233,11 @@ export async function POST(req: NextRequest) {
 
       const updated = await db.query(updateQuery, updateValues)
       const saved = updated.rows[0]
-      await triggerWebRevalidation(saved.slug, saved.section, targetArticle.section)
-      if (targetArticle.slug && targetArticle.slug !== saved.slug) {
-        await triggerWebRevalidation(targetArticle.slug, saved.section, targetArticle.section)
+      if (safeStatus === 'published' || targetArticle.status === 'published') {
+        await triggerWebRevalidation(saved.slug, saved.section, targetArticle.section)
+        if (targetArticle.slug && targetArticle.slug !== saved.slug) {
+          await triggerWebRevalidation(targetArticle.slug, saved.section, targetArticle.section)
+        }
       }
 
       return NextResponse.json({ success: true, article: saved })
@@ -235,10 +245,10 @@ export async function POST(req: NextRequest) {
 
     const insertQuery = `
       INSERT INTO articles (
-        title, slug, section, excerpt, content, cover_image_url, cover_image_caption,
+        title, slug, section, status, excerpt, content, cover_image_url, cover_image_caption,
         author_id, author_name, author_bio, author_avatar_url, read_time_minutes,
         edition_id, edition_slug, is_story_of_the_day
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
       RETURNING *;
     `
 
@@ -246,6 +256,7 @@ export async function POST(req: NextRequest) {
       title,
       cleanSlug,
       safeSection,
+      safeStatus,
       excerpt,
       content,
       cover_image_url,
@@ -262,7 +273,9 @@ export async function POST(req: NextRequest) {
 
     const result = await db.query(insertQuery, values)
     const created = result.rows[0]
-    await triggerWebRevalidation(created.slug, created.section)
+    if (safeStatus === 'published') {
+      await triggerWebRevalidation(created.slug, created.section)
+    }
 
     return NextResponse.json({ success: true, article: created })
   } catch (err: any) {

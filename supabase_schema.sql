@@ -58,10 +58,12 @@ CREATE TABLE IF NOT EXISTS public.editions (
   CONSTRAINT editions_pkey PRIMARY KEY (id)
 );
 
--- Ensure edition and story of the day columns exist on articles
+-- Ensure edition, story of the day, and draft indexing exist on articles
 ALTER TABLE public.articles ADD COLUMN IF NOT EXISTS edition_id uuid;
 ALTER TABLE public.articles ADD COLUMN IF NOT EXISTS edition_slug text DEFAULT ''::text;
 ALTER TABLE public.articles ADD COLUMN IF NOT EXISTS is_story_of_the_day boolean DEFAULT false;
+CREATE INDEX IF NOT EXISTS idx_articles_status_published_at ON public.articles (status, published_at DESC);
+CREATE INDEX IF NOT EXISTS idx_articles_author_status ON public.articles (author_id, status);
 
 -- 4. Brute-Force Rate Limiting Table
 CREATE TABLE IF NOT EXISTS public.auth_rate_limits (

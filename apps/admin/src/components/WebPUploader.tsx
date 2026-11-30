@@ -126,7 +126,7 @@ export default function WebPUploader({
             </button>
           )}
         </div>
-        {errorMsg && <p className="text-[11px] text-rose-600">{errorMsg}</p>}
+        {error && <p className="text-[11px] text-rose-600">{error}</p>}
       </div>
     )
   }

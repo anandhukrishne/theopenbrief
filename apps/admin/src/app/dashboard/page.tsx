@@ -4,7 +4,6 @@ import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import WebPUploader from '@/components/WebPUploader'
 import { supabaseClient } from '@/lib/supabaseClient'
-import { compressImageToWebP } from '@/lib/imageCompressor'
 
 interface UserProfile {
   id: string
@@ -56,8 +55,9 @@ export default function Dashboard() {
   const [savingProfile, setSavingProfile] = useState(false)
 
   // Current View
-  const [activeTab, setActiveTab] = useState<'editor' | 'archive' | 'profile' | 'staff'>('editor')
-  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [activeTab, setActiveTab] = useState<'editor' | 'archive' | 'drafts' | 'profile' | 'staff'>('editor')
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [darkMode, setDarkMode] = useState(false)
   const [editorMode, setEditorMode] = useState<'edit' | 'split' | 'preview'>('edit')
   const [mobileCoverOpen, setMobileCoverOpen] = useState(true)
   const [mobileMetaOpen, setMobileMetaOpen] = useState(false)
@@ -77,15 +77,14 @@ export default function Dashboard() {
 
   // Status & Notifications
   const [publishing, setPublishing] = useState(false)
-  const [uploadProgress, setUploadProgress] = useState<{ current: number; total: number; percent: number } | null>(null)
-  const [pendingImages, setPendingImages] = useState<Record<string, { blob: Blob; previewUrl: string; filename: string }>>({})
-  const inlineImageInputRef = useRef<HTMLInputElement>(null)
-  const replaceImageTargetRef = useRef<{ oldUrl: string; caption: string } | null>(null)
+  const [savingDraft, setSavingDraft] = useState(false)
   const [purgingCache, setPurgingCache] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string; link?: string } | null>(null)
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const [drafts, setDrafts] = useState<ArticleItem[]>([])
+  const [loadingDrafts, setLoadingDrafts] = useState(false)
 
   // Staff & Password Access State (Admin & Editor only)
   const [staffList, setStaffList] = useState<StaffMember[]>([])
@@ -178,10 +177,30 @@ export default function Dashboard() {
       }
     } catch { }
 
+    try {
+      const savedTheme = localStorage.getItem('openbrief_admin_theme')
+      const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)')?.matches
+      const isDark = savedTheme ? savedTheme === 'dark' : prefersDark
+      setDarkMode(isDark)
+      document.documentElement.classList.toggle('dark', isDark)
+    } catch { }
+
     loadProfile()
     fetchArchive()
+    fetchDrafts()
     fetchStaff()
   }, [])
+
+  const toggleTheme = () => {
+    setDarkMode((prev) => {
+      const next = !prev
+      document.documentElement.classList.toggle('dark', next)
+      try {
+        localStorage.setItem('openbrief_admin_theme', next ? 'dark' : 'light')
+      } catch { }
+      return next
+    })
+  }
 
   // Refresh Supabase session cookie whenever auth state is confirmed
   useEffect(() => {
@@ -224,6 +243,22 @@ export default function Dashboard() {
       console.error('Failed to load articles:', err)
     } finally {
       setLoadingArticles(false)
+    }
+  }
+
+  // Load saved drafts
+  const fetchDrafts = async () => {
+    setLoadingDrafts(true)
+    try {
+      const res = await fetch('/api/articles?status=draft')
+      if (res.ok) {
+        const data = await res.json()
+        setDrafts(data.docs || [])
+      }
+    } catch (err) {
+      console.error('Failed to load drafts:', err)
+    } finally {
+      setLoadingDrafts(false)
     }
   }
 
@@ -398,117 +433,6 @@ export default function Dashboard() {
     }
   }
 
-  // Compress image locally to WebP and queue for upload on Publish
-  const compressAndQueueInlineImage = async (file: File, replaceTarget?: { oldUrl: string; caption: string } | null) => {
-    try {
-      const blob = await compressImageToWebP(file, 1200, 900, 0.72)
-      const previewUrl = URL.createObjectURL(blob)
-      const localKey = `local-img://${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-      const safeName = `${file.name.replace(/\.[^.]+$/, '') || 'article-image'}.webp`
-
-      setPendingImages((prev) => {
-        const next = { ...prev, [localKey]: { blob, previewUrl, filename: safeName } }
-        if (replaceTarget && prev[replaceTarget.oldUrl]) {
-          URL.revokeObjectURL(prev[replaceTarget.oldUrl].previewUrl)
-          delete next[replaceTarget.oldUrl]
-        }
-        return next
-      })
-
-      if (replaceTarget) {
-        const escapedOld = replaceTarget.oldUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-        setContent((prev) => prev.replace(new RegExp(`(!\\[[^\\]]*\\]\\()${escapedOld}(\\))`, 'g'), `$1${localKey}$2`))
-      } else {
-        const textarea = textareaRef.current
-        const caption = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim() || 'Image caption'
-        const snippet = `\n\n![${caption}](${localKey})\n\n`
-        if (textarea) {
-          const start = textarea.selectionStart
-          const end = textarea.selectionEnd
-          const next = content.substring(0, start) + snippet + content.substring(end)
-          setContent(next)
-          setTimeout(() => {
-            textarea.focus()
-            const pos = start + snippet.length
-            textarea.setSelectionRange(pos, pos)
-          }, 10)
-        } else {
-          setContent((prev) => prev + snippet)
-        }
-      }
-    } catch (err: any) {
-      setMessage({ type: 'error', text: err?.message || 'Failed to compress image.' })
-    }
-  }
-
-  const handleInlineImageInputChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    if (!file) return
-    const target = replaceImageTargetRef.current
-    replaceImageTargetRef.current = null
-    await compressAndQueueInlineImage(file, target)
-  }
-
-  const triggerInsertImage = () => {
-    replaceImageTargetRef.current = null
-    inlineImageInputRef.current?.click()
-  }
-
-  const triggerReplaceImage = (oldUrl: string, caption: string) => {
-    replaceImageTargetRef.current = { oldUrl, caption }
-    inlineImageInputRef.current?.click()
-  }
-
-  const updateInlineImageCaption = (imgUrl: string, newCaption: string) => {
-    const escapedUrl = imgUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    setContent((prev) =>
-      prev.replace(new RegExp(`!\\[[^\\]]*\\]\\(${escapedUrl}\\)`, 'g'), `![${newCaption}](${imgUrl})`)
-    )
-  }
-
-  const deleteInlineImage = (imgUrl: string) => {
-    const escapedUrl = imgUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    setContent((prev) =>
-      prev
-        .replace(new RegExp(`\\n*!\\[[^\\]]*\\]\\(${escapedUrl}\\)\\n*`, 'g'), '\n\n')
-        .replace(/^\n+|\n+$/g, '')
-    )
-    if (pendingImages[imgUrl]) {
-      setPendingImages((prev) => {
-        const next = { ...prev }
-        if (next[imgUrl]) {
-          URL.revokeObjectURL(next[imgUrl].previewUrl)
-          delete next[imgUrl]
-        }
-        return next
-      })
-    }
-  }
-
-  const handleEditorPaste = async (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
-    const items = e.clipboardData?.items
-    if (!items) return
-    for (let i = 0; i < items.length; i++) {
-      if (items[i].type.startsWith('image/')) {
-        const file = items[i].getAsFile()
-        if (file) {
-          e.preventDefault()
-          await compressAndQueueInlineImage(file)
-          break
-        }
-      }
-    }
-  }
-
-  const handleEditorDrop = async (e: React.DragEvent<HTMLTextAreaElement>) => {
-    const file = e.dataTransfer?.files?.[0]
-    if (file && file.type.startsWith('image/')) {
-      e.preventDefault()
-      await compressAndQueueInlineImage(file)
-    }
-  }
-
   const handleLogout = async () => {
     try {
       localStorage.removeItem('openbrief_cached_profile')
@@ -527,11 +451,6 @@ export default function Dashboard() {
     setContent('')
     setCoverImageUrl('')
     setCoverImageCaption('')
-    setPendingImages((prev) => {
-      Object.values(prev).forEach((item) => URL.revokeObjectURL(item.previewUrl))
-      return {}
-    })
-    setUploadProgress(null)
     setEditingId(null)
     setEditingAuthorId(null)
     setMessage(null)
@@ -619,55 +538,25 @@ export default function Dashboard() {
     }
   }
 
-  // Submit / Publish Article
-  const publishArticle = async () => {
+  // Submit / Publish Article or Save Draft
+  const publishArticle = async (targetStatus: 'published' | 'draft' = 'published') => {
     if (!title.trim() || !content.trim()) {
-      setMessage({ type: 'error', text: 'Headline and article body are required before publishing.' })
+      setMessage({
+        type: 'error',
+        text: targetStatus === 'draft'
+          ? 'Headline and article body are required before saving a draft.'
+          : 'Headline and article body are required before publishing.',
+      })
       return
     }
-    setPublishing(true)
+    if (targetStatus === 'draft') {
+      setSavingDraft(true)
+    } else {
+      setPublishing(true)
+    }
     setMessage(null)
 
     try {
-      let finalContent = content
-
-      // Upload only pending compressed images that are still present in the article body
-      const usedPendingKeys = Object.keys(pendingImages).filter((key) => finalContent.includes(key))
-      if (usedPendingKeys.length > 0) {
-        setUploadProgress({ current: 0, total: usedPendingKeys.length, percent: 0 })
-        for (let i = 0; i < usedPendingKeys.length; i++) {
-          const key = usedPendingKeys[i]
-          const item = pendingImages[key]
-          const formData = new FormData()
-          formData.append('file', item.blob, item.filename)
-          formData.append('folder', 'articles')
-
-          const uploadRes = await fetch('/api/cdn/upload', {
-            method: 'POST',
-            body: formData,
-          })
-          const uploadData = await uploadRes.json()
-          if (!uploadRes.ok || !uploadData.url) {
-            throw new Error(uploadData.error || `Failed to upload image ${i + 1}`)
-          }
-
-          finalContent = finalContent.split(key).join(uploadData.url)
-          URL.revokeObjectURL(item.previewUrl)
-          setUploadProgress({
-            current: i + 1,
-            total: usedPendingKeys.length,
-            percent: Math.round(((i + 1) / usedPendingKeys.length) * 100),
-          })
-        }
-
-        setContent(finalContent)
-        setPendingImages((prev) => {
-          const next = { ...prev }
-          usedPendingKeys.forEach((k) => delete next[k])
-          return next
-        })
-      }
-
       const res = await fetch('/api/articles', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -676,31 +565,42 @@ export default function Dashboard() {
           title,
           slug,
           section,
-          is_story_of_the_day: isStoryOfTheDay,
+          status: targetStatus,
+          is_story_of_the_day: targetStatus === 'published' ? isStoryOfTheDay : false,
           excerpt,
-          content: finalContent,
+          content,
           cover_image_url: coverImageUrl,
           cover_image_caption: coverImageCaption,
           read_time_minutes: Number(readTime),
         }),
       })
 
+      const data = await res.json()
       if (!res.ok) {
-        const data = await res.json()
-        throw new Error(data.error || 'Failed to publish article')
+        throw new Error(data.error || 'Failed to save article')
       }
 
-      setMessage({
-        type: 'success',
-        text: `Article "${title}" published live!`,
-        link: `https://theopenbrief.app/articles/${slug}`,
-      })
-      fetchArchive()
+      if (targetStatus === 'draft') {
+        if (data.article?.id) setEditingId(data.article.id)
+        setMessage({
+          type: 'success',
+          text: `Draft "${title}" saved.`,
+        })
+        fetchDrafts()
+      } else {
+        setMessage({
+          type: 'success',
+          text: `Article "${title}" published live!`,
+          link: `https://theopenbrief.app/articles/${slug}`,
+        })
+        fetchArchive()
+        fetchDrafts()
+      }
     } catch (err: any) {
-      setMessage({ type: 'error', text: `Publication error: ${err.message}` })
+      setMessage({ type: 'error', text: `Save error: ${err.message}` })
     } finally {
       setPublishing(false)
-      setUploadProgress(null)
+      setSavingDraft(false)
     }
   }
 
@@ -764,47 +664,65 @@ export default function Dashboard() {
   const isStaffManager = profile?.role === 'admin' || profile?.role === 'editor'
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] flex flex-col font-sans pb-20 sm:pb-0">
-      {/* Hidden File Input for Substack-style Inline Image Insert & Replace */}
-      <input
-        ref={inlineImageInputRef}
-        type="file"
-        accept="image/*"
-        onChange={handleInlineImageInputChange}
-        className="hidden"
-      />
-
-      {/* ── Top Header: TOB Brand Mark + Title + User Avatar ── */}
-      <header className="sticky top-0 z-30 h-14 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-2">
+    <div className="min-h-screen bg-[#F8F9FA] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 flex flex-col font-sans pb-20 sm:pb-0 transition-colors">
+      {/* ── Top Header: TOB Brand Mark + Title + Theme Toggle + User Avatar ── */}
+      <header className="sticky top-0 z-30 h-14 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-xs border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 shrink-0">
           <img src="/favicon.png" alt="TheOpenBrief" className="w-8 h-8 rounded object-contain shadow-xs" />
-          <span className="font-bold text-sm sm:text-base tracking-tight text-slate-900">TheOpenBrief</span>
+          <span className="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">TheOpenBrief</span>
         </div>
 
-        {/* Right Header: Mobile + New & User Avatar */}
-        <div className="flex items-center gap-2.5">
+        {/* Right Header: Mobile + New, Theme Toggle & User Avatar */}
+        <div className="flex items-center gap-2">
           {activeTab === 'editor' && editingId && (
             <button
               type="button"
               onClick={resetForm}
-              className="sm:hidden px-2.5 py-1.5 text-[11px] font-sans bg-slate-100 text-slate-700 rounded-lg border border-slate-200"
+              className="sm:hidden px-2.5 py-1.5 text-[11px] font-sans bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-lg border border-slate-200 dark:border-slate-700"
             >
               + New
             </button>
           )}
+
+          {/* Theme Toggle */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            className="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-amber-300 hover:border-slate-300 dark:hover:border-slate-600 flex items-center justify-center transition-colors cursor-pointer"
+          >
+            {darkMode ? (
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="5" />
+                <line x1="12" y1="1" x2="12" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="23" />
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                <line x1="1" y1="12" x2="3" y2="12" />
+                <line x1="21" y1="12" x2="23" y2="12" />
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+              </svg>
+            ) : (
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            )}
+          </button>
 
           <div className="relative" ref={dropdownRef}>
             <button
               type="button"
               onClick={() => setProfileDropdownOpen((v) => !v)}
               title={profile?.name || 'Author'}
-              className="flex items-center gap-2 p-1 rounded-full hover:bg-slate-100 transition-colors cursor-pointer"
+              className="flex items-center gap-2 p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
-              <div className="w-8 h-8 rounded-full overflow-hidden border border-red-200 bg-red-50 flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-full overflow-hidden border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950 flex items-center justify-center shrink-0">
                 {profileAvatarUrl ? (
                   <img src={profileAvatarUrl} alt={profile?.name || 'Author'} className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-xs font-bold text-red-700">
+                  <span className="text-xs font-bold text-red-700 dark:text-red-300">
                     {(profile?.name || 'A').slice(0, 2).toUpperCase()}
                   </span>
                 )}
@@ -812,11 +730,11 @@ export default function Dashboard() {
             </button>
 
             {profileDropdownOpen && (
-              <div className="absolute right-0 mt-1.5 w-60 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50 text-xs font-sans">
-                <div className="px-3.5 py-2 border-b border-slate-100">
+              <div className="absolute right-0 mt-1.5 w-60 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg py-1.5 z-50 text-xs font-sans">
+                <div className="px-3.5 py-2 border-b border-slate-100 dark:border-slate-800">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-slate-900 truncate">{profile?.name || 'Author'}</span>
-                    <span className="uppercase text-[9px] px-1.5 py-0.5 rounded font-bold bg-red-100 text-red-700 shrink-0">
+                    <span className="font-semibold text-slate-900 dark:text-white truncate">{profile?.name || 'Author'}</span>
+                    <span className="uppercase text-[9px] px-1.5 py-0.5 rounded font-bold bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300 shrink-0">
                       {profile?.role || 'Author'}
                     </span>
                   </div>
@@ -829,7 +747,7 @@ export default function Dashboard() {
                     setActiveTab('profile')
                     setProfileDropdownOpen(false)
                   }}
-                  className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2 transition-colors font-medium"
+                  className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center gap-2 transition-colors font-medium"
                 >
                   <svg className="w-4 h-4 fill-current text-slate-400" viewBox="0 0 24 24">
                     <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
@@ -844,7 +762,7 @@ export default function Dashboard() {
                       setActiveTab('staff')
                       setProfileDropdownOpen(false)
                     }}
-                    className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 text-slate-700 flex items-center gap-2 transition-colors font-medium"
+                    className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center gap-2 transition-colors font-medium"
                   >
                     <svg className="w-4 h-4 fill-current text-slate-400" viewBox="0 0 24 24">
                       <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
@@ -853,12 +771,12 @@ export default function Dashboard() {
                   </button>
                 )}
 
-                <div className="my-1 border-t border-slate-100" />
+                <div className="my-1 border-t border-slate-100 dark:border-slate-800" />
 
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="w-full text-left px-3.5 py-2.5 hover:bg-rose-50 text-rose-600 flex items-center gap-2 transition-colors font-medium"
+                  className="w-full text-left px-3.5 py-2.5 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center gap-2 transition-colors font-medium"
                 >
                   <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                     <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
@@ -871,11 +789,11 @@ export default function Dashboard() {
         </div>
       </header>
 
-      {/* ── Body Shell: Collapsible Vertical Left Sidebar + Main Workspace ── */}
-      <div className="flex-1 flex min-w-0">
-        {/* Desktop Collapsible Vertical Left Sidebar */}
+      {/* ── Body Shell: Fixed Default-Closed Left Sidebar + Main Workspace ── */}
+      <div className={`flex-1 flex min-w-0 transition-all duration-200 ${sidebarOpen ? 'sm:pl-56' : 'sm:pl-16'}`}>
+        {/* Desktop Fixed Collapsible Vertical Left Sidebar */}
         <aside
-          className={`hidden sm:flex shrink-0 flex-col justify-between bg-[#F3F4F6] border-r border-slate-200 sticky top-14 h-[calc(100vh-3.5rem)] transition-all duration-200 ${sidebarOpen ? 'w-56 p-3' : 'w-16 p-2'
+          className={`hidden sm:flex fixed left-0 top-14 bottom-0 z-20 flex-col justify-between bg-[#F3F4F6] dark:bg-[#111827] border-r border-slate-200 dark:border-slate-800 transition-all duration-200 ${sidebarOpen ? 'w-56 p-3' : 'w-16 p-2'
             }`}
         >
           {/* Top of Sidebar: Menu Toggle + Vertical Navigation */}
@@ -884,7 +802,7 @@ export default function Dashboard() {
               type="button"
               onClick={() => setSidebarOpen((v) => !v)}
               title={sidebarOpen ? 'Collapse menu' : 'Expand menu'}
-              className={`w-full flex items-center ${sidebarOpen ? 'gap-2.5 px-3' : 'justify-center px-2'} py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-white/70 hover:text-slate-900 transition-colors`}
+              className={`w-full flex items-center ${sidebarOpen ? 'gap-2.5 px-3' : 'justify-center px-2'} py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors`}
             >
               <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="3" y1="6" x2="21" y2="6" />
@@ -901,7 +819,7 @@ export default function Dashboard() {
                 title="Writing Desk"
                 className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-2.5' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'editor'
                     ? 'bg-red-600 text-white shadow-xs font-semibold'
-                    : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                   }`}
               >
                 <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
@@ -916,7 +834,7 @@ export default function Dashboard() {
                 title={`Articles (${articles.length})`}
                 className={`w-full ${sidebarOpen ? 'px-3 justify-between gap-2' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'archive'
                     ? 'bg-red-600 text-white shadow-xs font-semibold'
-                    : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                   }`}
               >
                 <span className={`flex items-center ${sidebarOpen ? 'gap-2.5' : ''}`}>
@@ -926,7 +844,7 @@ export default function Dashboard() {
                   {sidebarOpen && <span>Articles</span>}
                 </span>
                 {sidebarOpen && (
-                  <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${activeTab === 'archive' ? 'bg-white/20 text-white' : 'bg-white text-slate-600'}`}>
+                  <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${activeTab === 'archive' ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>
                     {articles.length}
                   </span>
                 )}
@@ -939,7 +857,7 @@ export default function Dashboard() {
                   title="Staff & Access"
                   className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-2.5' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'staff'
                       ? 'bg-red-600 text-white shadow-xs font-semibold'
-                      : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                     }`}
                 >
                   <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
@@ -948,18 +866,43 @@ export default function Dashboard() {
                   {sidebarOpen && <span>Staff &amp; Access</span>}
                 </button>
               )}
+
+              <button
+                type="button"
+                onClick={() => { setActiveTab('drafts'); fetchDrafts() }}
+                title={`Drafts (${drafts.length})`}
+                className={`w-full ${sidebarOpen ? 'px-3 justify-between gap-2' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'drafts'
+                    ? 'bg-red-600 text-white shadow-xs font-semibold'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+              >
+                <span className={`flex items-center ${sidebarOpen ? 'gap-2.5' : ''}`}>
+                  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                  </svg>
+                  {sidebarOpen && <span>Drafts</span>}
+                </span>
+                {sidebarOpen && (
+                  <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${activeTab === 'drafts' ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>
+                    {drafts.length}
+                  </span>
+                )}
+              </button>
             </nav>
           </div>
 
-          {/* Bottom of Sidebar: Profile & Settings + Sign Out */}
-          <div className="space-y-1 pt-3 border-t border-slate-200/80">
+          {/* Bottom of Sidebar: Settings + Sign Out */}
+          <div className="space-y-1 pt-3 border-t border-slate-200/80 dark:border-slate-800">
             <button
               type="button"
               onClick={() => setActiveTab('profile')}
-              title="Profile & Settings"
+              title="Settings"
               className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-2.5' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'profile'
                   ? 'bg-red-600 text-white shadow-xs font-semibold'
-                  : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                 }`}
             >
               <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -973,7 +916,7 @@ export default function Dashboard() {
               type="button"
               onClick={handleLogout}
               title="Sign Out"
-              className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-2.5' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition-all flex items-center`}
+              className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-2.5' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-400 transition-all flex items-center`}
             >
               <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
                 <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
@@ -1079,8 +1022,8 @@ export default function Dashboard() {
                       type="button"
                       onClick={() => setSection(p.id as any)}
                       className={`text-left p-2.5 sm:p-3 rounded-xl border transition-all shrink-0 min-w-[132px] sm:min-w-0 snap-start ${section === p.id
-                          ? 'border-red-600 bg-red-600 text-white shadow-xs'
-                          : 'border-slate-200 bg-white text-slate-700 hover:border-red-300'
+                          ? 'border-slate-900 bg-slate-900 dark:border-white dark:bg-white text-white dark:text-slate-900 shadow-xs'
+                          : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 hover:border-slate-400'
                         }`}
                     >
                       <div className="flex items-center gap-1.5">
@@ -1224,19 +1167,6 @@ export default function Dashboard() {
                     </svg>
                     Link
                   </button>
-                  <button
-                    type="button"
-                    onClick={triggerInsertImage}
-                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 font-sans rounded-md bg-slate-50 sm:bg-transparent hover:bg-slate-100 text-slate-700 flex items-center gap-1 shrink-0"
-                    title="Insert Image (Auto-Compressed WebP)"
-                  >
-                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                      <circle cx="8.5" cy="8.5" r="1.5" />
-                      <polyline points="21 15 16 10 5 21" />
-                    </svg>
-                    Image
-                  </button>
                 </div>
 
                 <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-[11px] font-sans ml-auto">
@@ -1266,26 +1196,15 @@ export default function Dashboard() {
 
               {/* Main Body Canvas */}
               {editorMode === 'edit' && (
-                <>
-                  <textarea
-                    ref={textareaRef}
-                    value={content}
-                    onChange={(e) => setContent(e.target.value)}
-                    onPaste={handleEditorPaste}
-                    onDrop={handleEditorDrop}
-                    required
-                    rows={15}
-                    placeholder="Write your article or technical breakdown here in clean Markdown... (Paste or drop images to auto-compress)"
-                    className="w-full text-[15px] sm:text-base font-sans text-slate-800 placeholder:text-slate-300 border-none outline-none focus:ring-0 p-0 resize-y leading-relaxed bg-transparent min-h-[280px] sm:min-h-[380px]"
-                  />
-                  <InlineImageStrip
-                    content={content}
-                    pendingImages={pendingImages}
-                    onReplaceImage={triggerReplaceImage}
-                    onUpdateCaption={updateInlineImageCaption}
-                    onDeleteImage={deleteInlineImage}
-                  />
-                </>
+                <textarea
+                  ref={textareaRef}
+                  value={content}
+                  onChange={(e) => setContent(e.target.value)}
+                  required
+                  rows={15}
+                  placeholder="Write your article or technical breakdown here in clean Markdown..."
+                  className="w-full text-[15px] sm:text-base font-sans text-slate-800 dark:text-slate-100 placeholder:text-slate-300 dark:placeholder:text-slate-600 border-none outline-none focus:ring-0 p-0 resize-y leading-relaxed bg-transparent min-h-[280px] sm:min-h-[380px]"
+                />
               )}
 
               {editorMode === 'split' && (
@@ -1294,38 +1213,24 @@ export default function Dashboard() {
                     ref={textareaRef}
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
-                    onPaste={handleEditorPaste}
-                    onDrop={handleEditorDrop}
                     required
                     rows={18}
                     placeholder="Markdown draft..."
-                    className="w-full text-sm font-sans text-slate-800 border border-slate-200 rounded-lg p-3 resize-none outline-none focus:ring-1 focus:ring-slate-900"
+                    className="w-full text-sm font-sans text-slate-800 dark:text-slate-100 bg-transparent border border-slate-200 dark:border-slate-700 rounded-lg p-3 resize-none outline-none focus:ring-1 focus:ring-slate-900"
                   />
-                  <div className="border border-slate-200 rounded-lg p-4 bg-slate-50/50 overflow-y-auto max-h-[500px] text-sm leading-relaxed space-y-4">
-                    <MarkdownViewer
-                      content={content}
-                      pendingImages={pendingImages}
-                      onReplaceImage={triggerReplaceImage}
-                      onUpdateCaption={updateInlineImageCaption}
-                      onDeleteImage={deleteInlineImage}
-                    />
+                  <div className="border border-slate-200 dark:border-slate-700 rounded-lg p-4 bg-slate-50/50 dark:bg-slate-900/40 overflow-y-auto max-h-[500px] text-sm leading-relaxed space-y-4">
+                    <MarkdownViewer content={content} />
                   </div>
                 </div>
               )}
 
               {editorMode === 'preview' && (
-                <div className="p-4 sm:p-6 bg-slate-50/50 rounded-xl border border-slate-200 min-h-[320px]">
-                  <h1 className="text-2xl sm:text-3xl font-extrabold mb-3 tracking-tight text-slate-900">
+                <div className="p-4 sm:p-6 bg-slate-50/50 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-700 min-h-[320px]">
+                  <h1 className="text-2xl sm:text-3xl font-extrabold mb-3 tracking-tight text-slate-900 dark:text-white">
                     {title || 'Untitled'}
                   </h1>
-                  {excerpt && <p className="text-base sm:text-lg text-slate-600 mb-5 leading-relaxed">{excerpt}</p>}
-                  <MarkdownViewer
-                    content={content}
-                    pendingImages={pendingImages}
-                    onReplaceImage={triggerReplaceImage}
-                    onUpdateCaption={updateInlineImageCaption}
-                    onDeleteImage={deleteInlineImage}
-                  />
+                  {excerpt && <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 mb-5 leading-relaxed">{excerpt}</p>}
+                  <MarkdownViewer content={content} />
                 </div>
               )}
             </div>
@@ -1333,39 +1238,23 @@ export default function Dashboard() {
             {/* Sidebar Controls (4 cols) */}
             <div className="lg:col-span-4 space-y-4 sm:space-y-6">
               {/* Desktop Publishing Actions Card (Hidden on mobile since sticky bar handles it) */}
-              <div className="hidden lg:block bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
-                <div className="flex items-center justify-end pb-3 border-b border-slate-100">
-                  <span className="text-xs font-sans px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium">
-                    {editingId ? 'Editing Article' : 'New Article'}
-                  </span>
-                </div>
-
-                {uploadProgress && (
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px] font-sans text-slate-600 font-medium">
-                      <span>Uploading images ({uploadProgress.current}/{uploadProgress.total})</span>
-                      <span>{uploadProgress.percent}%</span>
-                    </div>
-                    <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-red-600 transition-all duration-200"
-                        style={{ width: `${uploadProgress.percent}%` }}
-                      />
-                    </div>
-                  </div>
-                )}
+              <div className="hidden lg:block bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-3">
+                <button
+                  type="button"
+                  onClick={() => publishArticle('draft')}
+                  disabled={savingDraft || publishing || !canEditCurrent}
+                  className="w-full py-2.5 px-4 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold text-xs rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50"
+                >
+                  {savingDraft ? 'Saving Draft...' : 'Save Draft'}
+                </button>
 
                 <button
                   type="submit"
-                  disabled={publishing || !canEditCurrent}
+                  disabled={publishing || savingDraft || !canEditCurrent}
                   className="w-full py-3 px-4 bg-red-600 text-white font-semibold text-sm rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 shadow-xs flex items-center justify-center gap-2"
                 >
                   {publishing ? (
-                    <span>
-                      {uploadProgress
-                        ? `Uploading (${uploadProgress.current}/${uploadProgress.total})...`
-                        : 'Publishing...'}
-                    </span>
+                    <span>Publishing...</span>
                   ) : (
                     <span>{editingId ? 'Update Live Article' : 'Publish Article'}</span>
                   )}
@@ -1671,9 +1560,95 @@ export default function Dashboard() {
           </div>
         )}
 
+        {/* ── TAB 2.5: Saved Drafts ── */}
+        {activeTab === 'drafts' && (
+          <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5">
+            <div className="flex items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">Saved Drafts</h2>
+              <button
+                type="button"
+                onClick={() => {
+                  resetForm()
+                  setActiveTab('editor')
+                }}
+                className="px-3.5 py-2 text-xs font-semibold rounded-xl bg-red-600 text-white hover:bg-red-700 transition-colors"
+              >
+                + New Draft
+              </button>
+            </div>
+
+            {loadingDrafts ? (
+              <div className="py-12 text-center text-sm text-slate-400">Loading drafts...</div>
+            ) : drafts.length === 0 ? (
+              <div className="py-12 text-center text-sm text-slate-400">
+                No saved drafts yet. Use &ldquo;Save Draft&rdquo; in the Writing Desk to save work in progress.
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                {drafts.map((draft) => {
+                  const canManage =
+                    profile?.role === 'admin' ||
+                    profile?.role === 'editor' ||
+                    draft.author_id === profile?.id
+                  const displaySec = draft.section === 'standalone' ? 'General' : draft.section
+
+                  return (
+                    <div
+                      key={draft.id}
+                      className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-sans">
+                          <span className="uppercase font-bold px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded">
+                            {displaySec}
+                          </span>
+                          <span className="uppercase font-bold px-2 py-0.5 bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 rounded">
+                            DRAFT
+                          </span>
+                          <span className="text-slate-400">
+                            {new Date((draft as any).updated_at || draft.published_at).toLocaleDateString()}
+                          </span>
+                        </div>
+                        <h3 className="font-bold text-base text-slate-900 dark:text-white tracking-tight truncate">
+                          {draft.title}
+                        </h3>
+                        <div className="flex flex-wrap items-center gap-4 text-xs font-sans text-slate-400">
+                          <span>{draft.author_name}</span>
+                          <span>{draft.read_time_minutes} min read</span>
+                          <span className="break-all">/{draft.slug}</span>
+                        </div>
+                      </div>
+
+                      {canManage && (
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => editArticle(draft.id)}
+                            className="px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-black dark:hover:text-white border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                          >
+                            Continue Writing
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteArticle(draft.id, draft.title)}
+                            disabled={deleting}
+                            className="px-3.5 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-lg transition-colors"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* ── TAB 3: My Profile ── */}
         {activeTab === 'profile' && (
-          <div className="w-full bg-white border border-red-200/70 rounded-2xl p-4 sm:p-8 shadow-xs space-y-6">
+          <div className="w-full bg-white dark:bg-[#111827] border border-red-200/70 dark:border-slate-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-6">
             <div>
               <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">My Profile</h2>
             </div>
@@ -1787,6 +1762,33 @@ export default function Dashboard() {
                 {savingProfile ? 'Saving Profile...' : 'Save Profile Changes'}
               </button>
             </form>
+
+            {/* Studio Attribution & Links (Moved from main footer) */}
+            <div className="pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-sans text-slate-400">
+              <p>© {new Date().getFullYear()} TheOpenBrief. Author Studio. All rights reserved.</p>
+              <div className="flex items-center gap-3">
+                <span>
+                  Developed by{' '}
+                  <a
+                    href="https://anandhukrishne.tech"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-slate-600 dark:text-slate-300 hover:text-black dark:hover:text-white transition-colors underline"
+                  >
+                    45 STUDioS
+                  </a>
+                </span>
+                <span>•</span>
+                <a
+                  href="https://theopenbrief.app"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-slate-600 dark:text-slate-300 hover:text-black dark:hover:text-white transition-colors underline"
+                >
+                  theopenbrief.app ↗
+                </a>
+              </div>
+            </div>
           </div>
         )}
 
@@ -2110,41 +2112,32 @@ export default function Dashboard() {
 
       {/* ── Sticky Mobile Publish Action Bar (Visible on < lg when in Writing Desk) ── */}
       {activeTab === 'editor' && (
-        <div className="lg:hidden fixed bottom-[56px] inset-x-0 z-20 bg-white/95 backdrop-blur-xs border-t border-slate-200 px-3.5 py-2 space-y-1.5">
-          {uploadProgress && (
-            <div className="w-full h-1 bg-slate-100 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-red-600 transition-all duration-200"
-                style={{ width: `${uploadProgress.percent}%` }}
-              />
-            </div>
-          )}
-          <div className="flex items-center justify-between gap-2.5">
-            <div className="text-[11px] font-sans text-slate-500 truncate">
-              {uploadProgress
-                ? `Uploading images (${uploadProgress.current}/${uploadProgress.total})...`
-                : editingId
-                  ? 'Editing live story'
-                  : 'Draft ready'}
-            </div>
-            <button
-              type="button"
-              onClick={publishArticle}
-              disabled={publishing || !canEditCurrent}
-              className="px-4 py-2 bg-red-600 text-white font-semibold text-xs rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 shrink-0"
-            >
-              {publishing ? 'Publishing...' : editingId ? 'Update Live' : 'Publish Live'}
-            </button>
-          </div>
+        <div className="lg:hidden fixed bottom-[56px] inset-x-0 z-20 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-xs border-t border-slate-200 dark:border-slate-800 px-3.5 py-2 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => publishArticle('draft')}
+            disabled={savingDraft || publishing || !canEditCurrent}
+            className="px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold text-xs rounded-xl border border-slate-200 dark:border-slate-700 disabled:opacity-50 shrink-0"
+          >
+            {savingDraft ? 'Saving...' : 'Save Draft'}
+          </button>
+          <button
+            type="button"
+            onClick={() => publishArticle('published')}
+            disabled={publishing || savingDraft || !canEditCurrent}
+            className="px-4 py-2 bg-red-600 text-white font-semibold text-xs rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 shrink-0"
+          >
+            {publishing ? 'Publishing...' : editingId ? 'Update Live' : 'Publish Live'}
+          </button>
         </div>
       )}
 
       {/* ── Fixed Mobile Bottom Tab Bar (< sm) ── */}
-      <nav className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 h-[56px] flex items-stretch">
+      <nav className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white dark:bg-[#111827] border-t border-slate-200 dark:border-slate-800 h-[56px] flex items-stretch">
         <button
           type="button"
           onClick={() => setActiveTab('editor')}
-          className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans ${activeTab === 'editor' ? 'text-slate-900 font-bold' : 'text-slate-400'
+          className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans ${activeTab === 'editor' ? 'text-red-600 font-bold' : 'text-slate-400'
             }`}
         >
           <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -2156,20 +2149,33 @@ export default function Dashboard() {
         <button
           type="button"
           onClick={() => { setActiveTab('archive'); fetchArchive() }}
-          className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans ${activeTab === 'archive' ? 'text-slate-900 font-bold' : 'text-slate-400'
+          className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans ${activeTab === 'archive' ? 'text-red-600 font-bold' : 'text-slate-400'
             }`}
         >
           <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
             <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
           </svg>
-          Articles ({articles.length})
+          Articles
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { setActiveTab('drafts'); fetchDrafts() }}
+          className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans ${activeTab === 'drafts' ? 'text-red-600 font-bold' : 'text-slate-400'
+            }`}
+        >
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+          </svg>
+          Drafts
         </button>
 
         {isStaffManager && (
           <button
             type="button"
             onClick={() => { setActiveTab('staff'); fetchStaff() }}
-            className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans ${activeTab === 'staff' ? 'text-slate-900 font-bold' : 'text-slate-400'
+            className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans ${activeTab === 'staff' ? 'text-red-600 font-bold' : 'text-slate-400'
               }`}
           >
             <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -2182,44 +2188,15 @@ export default function Dashboard() {
         <button
           type="button"
           onClick={() => setActiveTab('profile')}
-          className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans ${activeTab === 'profile' ? 'text-slate-900 font-bold' : 'text-slate-400'
+          className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans ${activeTab === 'profile' ? 'text-red-600 font-bold' : 'text-slate-400'
             }`}
         >
           <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
             <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
           </svg>
-          Profile
+          Settings
         </button>
       </nav>
-
-      {/* ── Admin Footer (Hidden on mobile to keep bottom bar clean) ── */}
-      <footer className="hidden sm:block border-t border-slate-200 bg-white py-6 mt-16 text-xs font-sans text-slate-500">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p>© {new Date().getFullYear()} TheOpenBrief. Author Studio. All rights reserved.</p>
-          <div className="flex items-center gap-4 text-slate-400">
-            <span>
-              Developed by{' '}
-              <a
-                href="https://anandhukrishne.tech"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-slate-600 hover:text-black transition-colors underline"
-              >
-                45 STUDioS
-              </a>
-            </span>
-            <span>•</span>
-            <a
-              href="https://theopenbrief.app"
-              target="_blank"
-              rel="noreferrer"
-              className="text-slate-600 hover:text-black transition-colors underline"
-            >
-              theopenbrief.app ↗
-            </a>
-          </div>
-        </div>
-      </footer>
     </div>
   )
 }
@@ -2245,216 +2222,7 @@ function renderInlineFormatting(text: string) {
   })
 }
 
-interface InlineImageProps {
-  pendingImages?: Record<string, { blob: Blob; previewUrl: string; filename: string }>
-  onReplaceImage?: (oldUrl: string, caption: string) => void
-  onUpdateCaption?: (imgUrl: string, newCaption: string) => void
-  onDeleteImage?: (imgUrl: string) => void
-}
-
-function SubstackImageCard({
-  caption,
-  rawUrl,
-  previewSrc,
-  onReplaceImage,
-  onUpdateCaption,
-  onDeleteImage,
-}: {
-  caption: string
-  rawUrl: string
-  previewSrc: string
-  onReplaceImage?: (oldUrl: string, caption: string) => void
-  onUpdateCaption?: (imgUrl: string, newCaption: string) => void
-  onDeleteImage?: (imgUrl: string) => void
-}) {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [editingField, setEditingField] = useState<'caption' | 'alt' | null>(null)
-  const [draftText, setDraftText] = useState('')
-  const menuRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const handleOutside = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handleOutside)
-    return () => document.removeEventListener('mousedown', handleOutside)
-  }, [])
-
-  const saveField = () => {
-    if (editingField === 'caption' || editingField === 'alt') {
-      onUpdateCaption?.(rawUrl, draftText.trim())
-    }
-    setEditingField(null)
-  }
-
-  return (
-    <figure className="my-4 group/img relative">
-      <div className="relative rounded-lg overflow-hidden border border-slate-200 bg-slate-50">
-        <img src={previewSrc} alt={caption || 'Article image'} className="w-full h-auto max-h-[380px] object-contain mx-auto" />
-
-        {/* Substack-style Top-Right "..." Menu */}
-        {(onReplaceImage || onUpdateCaption || onDeleteImage) && (
-          <div className="absolute top-2.5 right-2.5" ref={menuRef}>
-            <button
-              type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              title="Image options"
-              className="w-8 h-8 rounded-lg bg-slate-900/80 hover:bg-slate-900 text-white flex items-center justify-center shadow-sm transition-colors"
-            >
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                <circle cx="5" cy="12" r="2" />
-                <circle cx="12" cy="12" r="2" />
-                <circle cx="19" cy="12" r="2" />
-              </svg>
-            </button>
-
-            {menuOpen && (
-              <div className="absolute right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-30 text-xs font-sans text-slate-700">
-                {onReplaceImage && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false)
-                      onReplaceImage(rawUrl, caption)
-                    }}
-                    className="w-full text-left px-3.5 py-2 hover:bg-slate-50 transition-colors"
-                  >
-                    Edit image
-                  </button>
-                )}
-                {onUpdateCaption && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMenuOpen(false)
-                        setDraftText(caption)
-                        setEditingField('caption')
-                      }}
-                      className="w-full text-left px-3.5 py-2 hover:bg-slate-50 transition-colors"
-                    >
-                      Edit caption
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMenuOpen(false)
-                        setDraftText(caption)
-                        setEditingField('alt')
-                      }}
-                      className="w-full text-left px-3.5 py-2 hover:bg-slate-50 transition-colors"
-                    >
-                      Edit alt text
-                    </button>
-                  </>
-                )}
-                {onDeleteImage && (
-                  <>
-                    <div className="my-1 border-t border-slate-100" />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMenuOpen(false)
-                        onDeleteImage(rawUrl)
-                      }}
-                      className="w-full text-left px-3.5 py-2 text-rose-600 hover:bg-rose-50 transition-colors font-medium"
-                    >
-                      Delete image
-                    </button>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
-      {editingField ? (
-        <div className="mt-2 flex items-center gap-2 max-w-md mx-auto">
-          <input
-            type="text"
-            value={draftText}
-            onChange={(e) => setDraftText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault()
-                saveField()
-              } else if (e.key === 'Escape') {
-                setEditingField(null)
-              }
-            }}
-            placeholder={editingField === 'alt' ? 'Enter alt text...' : 'Enter image caption...'}
-            autoFocus
-            className="flex-1 text-xs font-sans border border-slate-300 rounded-lg px-2.5 py-1.5 outline-none focus:border-slate-900"
-          />
-          <button
-            type="button"
-            onClick={saveField}
-            className="px-2.5 py-1.5 text-xs font-sans bg-slate-900 text-white rounded-lg hover:bg-black"
-          >
-            Save
-          </button>
-        </div>
-      ) : (
-        caption && (
-          <figcaption className="mt-2 text-xs font-sans text-slate-500 text-center">
-            {caption}
-          </figcaption>
-        )
-      )}
-    </figure>
-  )
-}
-
-function InlineImageStrip({
-  content,
-  pendingImages,
-  onReplaceImage,
-  onUpdateCaption,
-  onDeleteImage,
-}: { content: string } & InlineImageProps) {
-  const matches = Array.from(content.matchAll(/!\[(.*?)\]\((.*?)\)/g))
-  if (matches.length === 0) return null
-
-  return (
-    <div className="mt-4 pt-4 border-t border-slate-100 space-y-3">
-      <div className="flex items-center justify-between text-[11px] font-sans text-slate-500">
-        <span className="font-semibold uppercase tracking-wider text-slate-400">
-          Inline Images ({matches.length})
-        </span>
-        <span>Compressed to WebP; uploaded only when published</span>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {matches.map((m, idx) => {
-          const caption = m[1] || ''
-          const rawUrl = m[2] || ''
-          const previewSrc = pendingImages?.[rawUrl]?.previewUrl || rawUrl
-          return (
-            <SubstackImageCard
-              key={`${rawUrl}-${idx}`}
-              caption={caption}
-              rawUrl={rawUrl}
-              previewSrc={previewSrc}
-              onReplaceImage={onReplaceImage}
-              onUpdateCaption={onUpdateCaption}
-              onDeleteImage={onDeleteImage}
-            />
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
-function MarkdownViewer({
-  content,
-  pendingImages,
-  onReplaceImage,
-  onUpdateCaption,
-  onDeleteImage,
-}: { content: string } & InlineImageProps) {
+function MarkdownViewer({ content }: { content: string }) {
   if (!content) return <p className="text-slate-400 italic">No content written yet...</p>
 
   return (
@@ -2465,34 +2233,26 @@ function MarkdownViewer({
         if (text.startsWith('![') && text.includes('](')) {
           const match = text.match(/!\[(.*?)\]\((.*?)\)/)
           if (match) {
-            const caption = match[1] || ''
-            const rawUrl = match[2] || ''
-            const previewSrc = pendingImages?.[rawUrl]?.previewUrl || rawUrl
             return (
-              <SubstackImageCard
-                key={idx}
-                caption={caption}
-                rawUrl={rawUrl}
-                previewSrc={previewSrc}
-                onReplaceImage={onReplaceImage}
-                onUpdateCaption={onUpdateCaption}
-                onDeleteImage={onDeleteImage}
-              />
+              <figure key={idx} className="my-4">
+                <img src={match[2]} alt={match[1] || 'Article image'} className="w-full h-auto max-h-[380px] object-contain rounded-lg border border-slate-200 dark:border-slate-700" />
+                {match[1] && <figcaption className="mt-1.5 text-xs text-slate-500 text-center">{match[1]}</figcaption>}
+              </figure>
             )
           }
         }
         if (text === '---') {
-          return <hr key={idx} className="border-slate-200 my-6" />
+          return <hr key={idx} className="border-slate-200 dark:border-slate-700 my-6" />
         }
         if (text.startsWith('## ')) {
-          return <h2 key={idx} className="font-bold text-xl text-slate-900 mt-4 tracking-tight">{text.replace('## ', '')}</h2>
+          return <h2 key={idx} className="font-bold text-xl text-slate-900 dark:text-white mt-4 tracking-tight">{text.replace('## ', '')}</h2>
         }
         if (text.startsWith('### ')) {
-          return <h3 key={idx} className="font-bold text-lg text-slate-900 mt-3 tracking-tight">{text.replace('### ', '')}</h3>
+          return <h3 key={idx} className="font-bold text-lg text-slate-900 dark:text-white mt-3 tracking-tight">{text.replace('### ', '')}</h3>
         }
         if (text.startsWith('> ')) {
           return (
-            <blockquote key={idx} className="border-l-2 border-slate-900 pl-4 text-slate-700 my-2 font-medium">
+            <blockquote key={idx} className="border-l-2 border-slate-900 dark:border-slate-300 pl-4 text-slate-700 dark:text-slate-300 my-2 font-medium">
               {renderInlineFormatting(text.replace(/^>\s?/gm, ''))}
             </blockquote>
           )
@@ -2506,14 +2266,14 @@ function MarkdownViewer({
         }
         if (text.split('\n').every((line) => line.trim().startsWith('- '))) {
           return (
-            <ul key={idx} className="list-disc pl-5 space-y-1.5 text-slate-700">
+            <ul key={idx} className="list-disc pl-5 space-y-1.5 text-slate-700 dark:text-slate-300">
               {text.split('\n').map((line, li) => (
                 <li key={li}>{renderInlineFormatting(line.trim().slice(2))}</li>
               ))}
             </ul>
           )
         }
-        return <p key={idx} className="text-slate-700 leading-relaxed">{renderInlineFormatting(text)}</p>
+        return <p key={idx} className="text-slate-700 dark:text-slate-300 leading-relaxed">{renderInlineFormatting(text)}</p>
       })}
     </div>
   )
