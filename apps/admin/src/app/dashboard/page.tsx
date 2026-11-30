@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import WebPUploader from '@/components/WebPUploader'
 import { supabaseClient } from '@/lib/supabaseClient'
+import { compressImageToWebP } from '@/lib/imageCompressor'
 
 interface UserProfile {
   id: string
@@ -75,6 +76,10 @@ export default function Dashboard() {
 
   // Status & Notifications
   const [publishing, setPublishing] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState<{ current: number; total: number; percent: number } | null>(null)
+  const [pendingImages, setPendingImages] = useState<Record<string, { blob: Blob; previewUrl: string; filename: string }>>({})
+  const inlineImageInputRef = useRef<HTMLInputElement>(null)
+  const replaceImageTargetRef = useRef<{ oldUrl: string; caption: string } | null>(null)
   const [purgingCache, setPurgingCache] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string; link?: string } | null>(null)
@@ -392,6 +397,117 @@ export default function Dashboard() {
     }
   }
 
+  // Compress image locally to WebP and queue for upload on Publish
+  const compressAndQueueInlineImage = async (file: File, replaceTarget?: { oldUrl: string; caption: string } | null) => {
+    try {
+      const blob = await compressImageToWebP(file, 1200, 900, 0.72)
+      const previewUrl = URL.createObjectURL(blob)
+      const localKey = `local-img://${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+      const safeName = `${file.name.replace(/\.[^.]+$/, '') || 'article-image'}.webp`
+
+      setPendingImages((prev) => {
+        const next = { ...prev, [localKey]: { blob, previewUrl, filename: safeName } }
+        if (replaceTarget && prev[replaceTarget.oldUrl]) {
+          URL.revokeObjectURL(prev[replaceTarget.oldUrl].previewUrl)
+          delete next[replaceTarget.oldUrl]
+        }
+        return next
+      })
+
+      if (replaceTarget) {
+        const escapedOld = replaceTarget.oldUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        setContent((prev) => prev.replace(new RegExp(`(!\\[[^\\]]*\\]\\()${escapedOld}(\\))`, 'g'), `$1${localKey}$2`))
+      } else {
+        const textarea = textareaRef.current
+        const caption = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim() || 'Image caption'
+        const snippet = `\n\n![${caption}](${localKey})\n\n`
+        if (textarea) {
+          const start = textarea.selectionStart
+          const end = textarea.selectionEnd
+          const next = content.substring(0, start) + snippet + content.substring(end)
+          setContent(next)
+          setTimeout(() => {
+            textarea.focus()
+            const pos = start + snippet.length
+            textarea.setSelectionRange(pos, pos)
+          }, 10)
+        } else {
+          setContent((prev) => prev + snippet)
+        }
+      }
+    } catch (err: any) {
+      setMessage({ type: 'error', text: err?.message || 'Failed to compress image.' })
+    }
+  }
+
+  const handleInlineImageInputChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    const target = replaceImageTargetRef.current
+    replaceImageTargetRef.current = null
+    await compressAndQueueInlineImage(file, target)
+  }
+
+  const triggerInsertImage = () => {
+    replaceImageTargetRef.current = null
+    inlineImageInputRef.current?.click()
+  }
+
+  const triggerReplaceImage = (oldUrl: string, caption: string) => {
+    replaceImageTargetRef.current = { oldUrl, caption }
+    inlineImageInputRef.current?.click()
+  }
+
+  const updateInlineImageCaption = (imgUrl: string, newCaption: string) => {
+    const escapedUrl = imgUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    setContent((prev) =>
+      prev.replace(new RegExp(`!\\[[^\\]]*\\]\\(${escapedUrl}\\)`, 'g'), `![${newCaption}](${imgUrl})`)
+    )
+  }
+
+  const deleteInlineImage = (imgUrl: string) => {
+    const escapedUrl = imgUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    setContent((prev) =>
+      prev
+        .replace(new RegExp(`\\n*!\\[[^\\]]*\\]\\(${escapedUrl}\\)\\n*`, 'g'), '\n\n')
+        .replace(/^\n+|\n+$/g, '')
+    )
+    if (pendingImages[imgUrl]) {
+      setPendingImages((prev) => {
+        const next = { ...prev }
+        if (next[imgUrl]) {
+          URL.revokeObjectURL(next[imgUrl].previewUrl)
+          delete next[imgUrl]
+        }
+        return next
+      })
+    }
+  }
+
+  const handleEditorPaste = async (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const items = e.clipboardData?.items
+    if (!items) return
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type.startsWith('image/')) {
+        const file = items[i].getAsFile()
+        if (file) {
+          e.preventDefault()
+          await compressAndQueueInlineImage(file)
+          break
+        }
+      }
+    }
+  }
+
+  const handleEditorDrop = async (e: React.DragEvent<HTMLTextAreaElement>) => {
+    const file = e.dataTransfer?.files?.[0]
+    if (file && file.type.startsWith('image/')) {
+      e.preventDefault()
+      await compressAndQueueInlineImage(file)
+    }
+  }
+
   const handleLogout = async () => {
     try {
       localStorage.removeItem('openbrief_cached_profile')
@@ -410,6 +526,11 @@ export default function Dashboard() {
     setContent('')
     setCoverImageUrl('')
     setCoverImageCaption('')
+    setPendingImages((prev) => {
+      Object.values(prev).forEach((item) => URL.revokeObjectURL(item.previewUrl))
+      return {}
+    })
+    setUploadProgress(null)
     setEditingId(null)
     setEditingAuthorId(null)
     setMessage(null)
@@ -507,6 +628,45 @@ export default function Dashboard() {
     setMessage(null)
 
     try {
+      let finalContent = content
+
+      // Upload only pending compressed images that are still present in the article body
+      const usedPendingKeys = Object.keys(pendingImages).filter((key) => finalContent.includes(key))
+      if (usedPendingKeys.length > 0) {
+        setUploadProgress({ current: 0, total: usedPendingKeys.length, percent: 0 })
+        for (let i = 0; i < usedPendingKeys.length; i++) {
+          const key = usedPendingKeys[i]
+          const item = pendingImages[key]
+          const formData = new FormData()
+          formData.append('file', item.blob, item.filename)
+          formData.append('folder', 'articles')
+
+          const uploadRes = await fetch('/api/cdn/upload', {
+            method: 'POST',
+            body: formData,
+          })
+          const uploadData = await uploadRes.json()
+          if (!uploadRes.ok || !uploadData.url) {
+            throw new Error(uploadData.error || `Failed to upload image ${i + 1}`)
+          }
+
+          finalContent = finalContent.split(key).join(uploadData.url)
+          URL.revokeObjectURL(item.previewUrl)
+          setUploadProgress({
+            current: i + 1,
+            total: usedPendingKeys.length,
+            percent: Math.round(((i + 1) / usedPendingKeys.length) * 100),
+          })
+        }
+
+        setContent(finalContent)
+        setPendingImages((prev) => {
+          const next = { ...prev }
+          usedPendingKeys.forEach((k) => delete next[k])
+          return next
+        })
+      }
+
       const res = await fetch('/api/articles', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -517,7 +677,7 @@ export default function Dashboard() {
           section,
           is_story_of_the_day: isStoryOfTheDay,
           excerpt,
-          content,
+          content: finalContent,
           cover_image_url: coverImageUrl,
           cover_image_caption: coverImageCaption,
           read_time_minutes: Number(readTime),
@@ -539,6 +699,7 @@ export default function Dashboard() {
       setMessage({ type: 'error', text: `Publication error: ${err.message}` })
     } finally {
       setPublishing(false)
+      setUploadProgress(null)
     }
   }
 
@@ -603,97 +764,95 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] flex flex-col font-sans pb-20 sm:pb-0">
-      {/* ── Studio Navigation Header ── */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-3.5 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="flex items-center shrink-0">
-            <img src="/favicon.png" alt="TheOpenBrief" className="w-8 h-8 rounded object-contain shadow-xs" />
-          </div>
+      {/* Hidden File Input for Substack-style Inline Image Insert & Replace */}
+      <input
+        ref={inlineImageInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleInlineImageInputChange}
+        className="hidden"
+      />
 
-          {/* Desktop Tab Navigation */}
-          <div className="hidden sm:flex items-center bg-slate-100 p-0.5 rounded-lg text-xs font-medium ml-3">
-            <button
-              type="button"
-              onClick={() => setActiveTab('editor')}
-              className={`px-3 py-1.5 rounded-md transition-all flex items-center gap-1.5 ${activeTab === 'editor' ? 'bg-white text-slate-900 shadow-xs font-semibold' : 'text-slate-600 hover:text-black'
-                }`}
-            >
-              <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-              </svg>
-              Writing Desk
-            </button>
-            <button
-              type="button"
-              onClick={() => { setActiveTab('archive'); fetchArchive() }}
-              className={`px-3 py-1.5 rounded-md transition-all flex items-center gap-1.5 ${activeTab === 'archive' ? 'bg-white text-slate-900 shadow-xs font-semibold' : 'text-slate-600 hover:text-black'
-                }`}
-            >
-              <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
-              </svg>
-              Articles ({articles.length})
-            </button>
-            {isStaffManager && (
-              <button
-                type="button"
-                onClick={() => { setActiveTab('staff'); fetchStaff() }}
-                className={`px-3 py-1.5 rounded-md transition-all flex items-center gap-1.5 ${activeTab === 'staff' ? 'bg-white text-slate-900 shadow-xs font-semibold' : 'text-slate-600 hover:text-black'
-                  }`}
-              >
-                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                  <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
-                </svg>
-                Staff &amp; Access
-              </button>
-            )}
-          </div>
+      {/* ── Top Header: TOB Brand Mark Only ── */}
+      <header className="sticky top-0 z-30 h-14 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-2">
+        <div className="flex items-center shrink-0">
+          <img src="/favicon.png" alt="TheOpenBrief" className="w-8 h-8 rounded object-contain shadow-xs" />
         </div>
 
-        {/* Live Metrics & User Profile Dropdown */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        {/* Mobile-only quick actions (since sidebar is hidden on < sm) */}
+        <div className="flex sm:hidden items-center gap-2">
           {activeTab === 'editor' && editingId && (
             <button
               type="button"
               onClick={resetForm}
-              className="sm:hidden px-2.5 py-1.5 text-[11px] font-sans bg-slate-100 text-slate-700 rounded-lg border border-slate-200"
+              className="px-2.5 py-1.5 text-[11px] font-sans bg-slate-100 text-slate-700 rounded-lg border border-slate-200"
             >
               + New
             </button>
           )}
+        </div>
+      </header>
 
-          {/* User Badge with Dropdown */}
-          <div className="relative" ref={dropdownRef}>
+      {/* ── Body Shell: Vertical Left Sidebar + Main Workspace ── */}
+      <div className="flex-1 flex min-w-0">
+        {/* Desktop Vertical Left Sidebar */}
+        <aside className="hidden sm:flex w-56 lg:w-60 shrink-0 flex-col justify-between bg-white border-r border-slate-200 sticky top-14 h-[calc(100vh-3.5rem)] p-3.5">
+          {/* Top of Sidebar: Vertical Navigation */}
+          <nav className="space-y-1">
             <button
               type="button"
-              onClick={() => setProfileDropdownOpen((v) => !v)}
-              className="flex items-center gap-1.5 sm:gap-2 text-xs font-sans bg-slate-50 border border-slate-200 px-2 sm:px-2.5 py-1.5 rounded-lg hover:border-slate-400 transition-colors cursor-pointer select-none min-h-[36px]"
+              onClick={() => setActiveTab('editor')}
+              className={`w-full px-3 py-2.5 rounded-xl text-xs font-medium transition-all flex items-center gap-2.5 ${activeTab === 'editor'
+                  ? 'bg-slate-900 text-white shadow-xs font-semibold'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
             >
-              <span className="font-semibold text-slate-800 max-w-[92px] sm:max-w-[140px] truncate">
-                {profile?.name || 'Author'}
-              </span>
-              <span
-                className={`uppercase text-[10px] px-1.5 py-0.5 rounded font-bold ${profile?.role === 'admin'
-                    ? 'bg-rose-100 text-rose-800'
-                    : profile?.role === 'editor'
-                      ? 'bg-amber-100 text-amber-800'
-                      : 'bg-slate-200 text-slate-700'
-                  }`}
-              >
-                {profile?.role || 'Author'}
-              </span>
-              <svg
-                className={`w-3 h-3 text-slate-400 transition-transform ${profileDropdownOpen ? 'rotate-180' : ''}`}
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path d="M7 10l5 5 5-5z" />
+              <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
+                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
               </svg>
+              <span>Writing Desk</span>
             </button>
 
-            {/* Dropdown Menu */}
+            <button
+              type="button"
+              onClick={() => { setActiveTab('archive'); fetchArchive() }}
+              className={`w-full px-3 py-2.5 rounded-xl text-xs font-medium transition-all flex items-center justify-between gap-2 ${activeTab === 'archive'
+                  ? 'bg-slate-900 text-white shadow-xs font-semibold'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
+                  <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
+                </svg>
+                <span>Articles</span>
+              </span>
+              <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${activeTab === 'archive' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                {articles.length}
+              </span>
+            </button>
+
+            {isStaffManager && (
+              <button
+                type="button"
+                onClick={() => { setActiveTab('staff'); fetchStaff() }}
+                className={`w-full px-3 py-2.5 rounded-xl text-xs font-medium transition-all flex items-center gap-2.5 ${activeTab === 'staff'
+                    ? 'bg-slate-900 text-white shadow-xs font-semibold'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  }`}
+              >
+                <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
+                  <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+                </svg>
+                <span>Staff &amp; Access</span>
+              </button>
+            )}
+          </nav>
+
+          {/* Bottom of Sidebar: User Profile & Role Badge */}
+          <div className="relative pt-3 border-t border-slate-100" ref={dropdownRef}>
             {profileDropdownOpen && (
-              <div className="absolute right-0 mt-1.5 w-60 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50 text-xs font-sans">
+              <div className="absolute bottom-full left-0 right-0 mb-2 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50 text-xs font-sans">
                 <div className="px-3.5 py-2 border-b border-slate-100">
                   <div className="font-semibold text-slate-900 truncate">{profile?.name || 'Author'}</div>
                   <div className="text-slate-400 font-sans text-[11px] truncate">{profile?.email}</div>
@@ -743,12 +902,40 @@ export default function Dashboard() {
                 </button>
               </div>
             )}
-          </div>
-        </div>
-      </header>
 
-      {/* ── Main Tab Views ── */}
-      <div className="flex-1 max-w-7xl w-full mx-auto p-3.5 sm:p-6 lg:p-8">
+            <button
+              type="button"
+              onClick={() => setProfileDropdownOpen((v) => !v)}
+              className="w-full flex items-center justify-between gap-2 text-xs font-sans bg-slate-50 border border-slate-200 px-2.5 py-2 rounded-xl hover:border-slate-400 transition-colors cursor-pointer select-none"
+            >
+              <div className="min-w-0 text-left">
+                <div className="font-semibold text-slate-800 truncate">
+                  {profile?.name || 'Author'}
+                </div>
+                <span
+                  className={`inline-block mt-0.5 uppercase text-[9px] px-1.5 py-0.5 rounded font-bold ${profile?.role === 'admin'
+                      ? 'bg-rose-100 text-rose-800'
+                      : profile?.role === 'editor'
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-slate-200 text-slate-700'
+                    }`}
+                >
+                  {profile?.role || 'Author'}
+                </span>
+              </div>
+              <svg
+                className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${profileDropdownOpen ? 'rotate-180' : ''}`}
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <path d="M7 14l5-5 5 5z" />
+              </svg>
+            </button>
+          </div>
+        </aside>
+
+        {/* ── Main Tab Views ── */}
+        <div className="flex-1 min-w-0 max-w-6xl w-full mx-auto p-3.5 sm:p-6 lg:p-8">
         {message && (
           <div
             className={`mb-4 sm:mb-6 p-3.5 sm:p-4 rounded-xl text-xs sm:text-sm font-medium flex flex-col sm:flex-row sm:items-center justify-between gap-2 border ${message.type === 'success'
@@ -988,6 +1175,19 @@ export default function Dashboard() {
                     </svg>
                     Link
                   </button>
+                  <button
+                    type="button"
+                    onClick={triggerInsertImage}
+                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 font-sans rounded-md bg-slate-50 sm:bg-transparent hover:bg-slate-100 text-slate-700 flex items-center gap-1 shrink-0"
+                    title="Insert Image (Auto-Compressed WebP)"
+                  >
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                      <circle cx="8.5" cy="8.5" r="1.5" />
+                      <polyline points="21 15 16 10 5 21" />
+                    </svg>
+                    Image
+                  </button>
                 </div>
 
                 <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-[11px] font-sans ml-auto">
@@ -1017,15 +1217,26 @@ export default function Dashboard() {
 
               {/* Main Body Canvas */}
               {editorMode === 'edit' && (
-                <textarea
-                  ref={textareaRef}
-                  value={content}
-                  onChange={(e) => setContent(e.target.value)}
-                  required
-                  rows={15}
-                  placeholder="Write your article or technical breakdown here in clean Markdown..."
-                  className="w-full text-[15px] sm:text-base font-sans text-slate-800 placeholder:text-slate-300 border-none outline-none focus:ring-0 p-0 resize-y leading-relaxed bg-transparent min-h-[280px] sm:min-h-[380px]"
-                />
+                <>
+                  <textarea
+                    ref={textareaRef}
+                    value={content}
+                    onChange={(e) => setContent(e.target.value)}
+                    onPaste={handleEditorPaste}
+                    onDrop={handleEditorDrop}
+                    required
+                    rows={15}
+                    placeholder="Write your article or technical breakdown here in clean Markdown... (Paste or drop images to auto-compress)"
+                    className="w-full text-[15px] sm:text-base font-sans text-slate-800 placeholder:text-slate-300 border-none outline-none focus:ring-0 p-0 resize-y leading-relaxed bg-transparent min-h-[280px] sm:min-h-[380px]"
+                  />
+                  <InlineImageStrip
+                    content={content}
+                    pendingImages={pendingImages}
+                    onReplaceImage={triggerReplaceImage}
+                    onUpdateCaption={updateInlineImageCaption}
+                    onDeleteImage={deleteInlineImage}
+                  />
+                </>
               )}
 
               {editorMode === 'split' && (
@@ -1034,13 +1245,21 @@ export default function Dashboard() {
                     ref={textareaRef}
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
+                    onPaste={handleEditorPaste}
+                    onDrop={handleEditorDrop}
                     required
                     rows={18}
                     placeholder="Markdown draft..."
                     className="w-full text-sm font-sans text-slate-800 border border-slate-200 rounded-lg p-3 resize-none outline-none focus:ring-1 focus:ring-slate-900"
                   />
                   <div className="border border-slate-200 rounded-lg p-4 bg-slate-50/50 overflow-y-auto max-h-[500px] text-sm leading-relaxed space-y-4">
-                    <MarkdownViewer content={content} />
+                    <MarkdownViewer
+                      content={content}
+                      pendingImages={pendingImages}
+                      onReplaceImage={triggerReplaceImage}
+                      onUpdateCaption={updateInlineImageCaption}
+                      onDeleteImage={deleteInlineImage}
+                    />
                   </div>
                 </div>
               )}
@@ -1051,7 +1270,13 @@ export default function Dashboard() {
                     {title || 'Untitled'}
                   </h1>
                   {excerpt && <p className="text-base sm:text-lg text-slate-600 mb-5 leading-relaxed">{excerpt}</p>}
-                  <MarkdownViewer content={content} />
+                  <MarkdownViewer
+                    content={content}
+                    pendingImages={pendingImages}
+                    onReplaceImage={triggerReplaceImage}
+                    onUpdateCaption={updateInlineImageCaption}
+                    onDeleteImage={deleteInlineImage}
+                  />
                 </div>
               )}
             </div>
@@ -1066,13 +1291,32 @@ export default function Dashboard() {
                   </span>
                 </div>
 
+                {uploadProgress && (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] font-sans text-slate-600 font-medium">
+                      <span>Uploading images ({uploadProgress.current}/{uploadProgress.total})</span>
+                      <span>{uploadProgress.percent}%</span>
+                    </div>
+                    <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-slate-900 transition-all duration-200"
+                        style={{ width: `${uploadProgress.percent}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+
                 <button
                   type="submit"
                   disabled={publishing || !canEditCurrent}
                   className="w-full py-3 px-4 bg-slate-900 text-white font-semibold text-sm rounded-xl hover:bg-black transition-colors disabled:opacity-50 shadow-xs flex items-center justify-center gap-2"
                 >
                   {publishing ? (
-                    <span>Publishing...</span>
+                    <span>
+                      {uploadProgress
+                        ? `Uploading (${uploadProgress.current}/${uploadProgress.total})...`
+                        : 'Publishing...'}
+                    </span>
                   ) : (
                     <span>{editingId ? 'Update Live Article' : 'Publish Article'}</span>
                   )}
@@ -1808,22 +2052,37 @@ export default function Dashboard() {
           </div>
         )}
 
+        </div>
       </div>
 
       {/* ── Sticky Mobile Publish Action Bar (Visible on < lg when in Writing Desk) ── */}
       {activeTab === 'editor' && (
-        <div className="lg:hidden fixed bottom-[56px] inset-x-0 z-20 bg-white/95 backdrop-blur-xs border-t border-slate-200 px-3.5 py-2 flex items-center justify-between gap-2.5">
-          <div className="text-[11px] font-sans text-slate-500 truncate">
-            {editingId ? 'Editing live story' : 'Draft ready'}
+        <div className="lg:hidden fixed bottom-[56px] inset-x-0 z-20 bg-white/95 backdrop-blur-xs border-t border-slate-200 px-3.5 py-2 space-y-1.5">
+          {uploadProgress && (
+            <div className="w-full h-1 bg-slate-100 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-slate-900 transition-all duration-200"
+                style={{ width: `${uploadProgress.percent}%` }}
+              />
+            </div>
+          )}
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="text-[11px] font-sans text-slate-500 truncate">
+              {uploadProgress
+                ? `Uploading images (${uploadProgress.current}/${uploadProgress.total})...`
+                : editingId
+                  ? 'Editing live story'
+                  : 'Draft ready'}
+            </div>
+            <button
+              type="button"
+              onClick={publishArticle}
+              disabled={publishing || !canEditCurrent}
+              className="px-4 py-2 bg-slate-900 text-white font-semibold text-xs rounded-xl hover:bg-black transition-colors disabled:opacity-50 shrink-0"
+            >
+              {publishing ? 'Publishing...' : editingId ? 'Update Live' : 'Publish Live'}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={publishArticle}
-            disabled={publishing || !canEditCurrent}
-            className="px-4 py-2 bg-slate-900 text-white font-semibold text-xs rounded-xl hover:bg-black transition-colors disabled:opacity-50 shrink-0"
-          >
-            {publishing ? 'Publishing...' : editingId ? 'Update Live' : 'Publish Live'}
-          </button>
         </div>
       )}
 
@@ -1933,7 +2192,216 @@ function renderInlineFormatting(text: string) {
   })
 }
 
-function MarkdownViewer({ content }: { content: string }) {
+interface InlineImageProps {
+  pendingImages?: Record<string, { blob: Blob; previewUrl: string; filename: string }>
+  onReplaceImage?: (oldUrl: string, caption: string) => void
+  onUpdateCaption?: (imgUrl: string, newCaption: string) => void
+  onDeleteImage?: (imgUrl: string) => void
+}
+
+function SubstackImageCard({
+  caption,
+  rawUrl,
+  previewSrc,
+  onReplaceImage,
+  onUpdateCaption,
+  onDeleteImage,
+}: {
+  caption: string
+  rawUrl: string
+  previewSrc: string
+  onReplaceImage?: (oldUrl: string, caption: string) => void
+  onUpdateCaption?: (imgUrl: string, newCaption: string) => void
+  onDeleteImage?: (imgUrl: string) => void
+}) {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [editingField, setEditingField] = useState<'caption' | 'alt' | null>(null)
+  const [draftText, setDraftText] = useState('')
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleOutside)
+    return () => document.removeEventListener('mousedown', handleOutside)
+  }, [])
+
+  const saveField = () => {
+    if (editingField === 'caption' || editingField === 'alt') {
+      onUpdateCaption?.(rawUrl, draftText.trim())
+    }
+    setEditingField(null)
+  }
+
+  return (
+    <figure className="my-4 group/img relative">
+      <div className="relative rounded-lg overflow-hidden border border-slate-200 bg-slate-50">
+        <img src={previewSrc} alt={caption || 'Article image'} className="w-full h-auto max-h-[380px] object-contain mx-auto" />
+
+        {/* Substack-style Top-Right "..." Menu */}
+        {(onReplaceImage || onUpdateCaption || onDeleteImage) && (
+          <div className="absolute top-2.5 right-2.5" ref={menuRef}>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              title="Image options"
+              className="w-8 h-8 rounded-lg bg-slate-900/80 hover:bg-slate-900 text-white flex items-center justify-center shadow-sm transition-colors"
+            >
+              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                <circle cx="5" cy="12" r="2" />
+                <circle cx="12" cy="12" r="2" />
+                <circle cx="19" cy="12" r="2" />
+              </svg>
+            </button>
+
+            {menuOpen && (
+              <div className="absolute right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-30 text-xs font-sans text-slate-700">
+                {onReplaceImage && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false)
+                      onReplaceImage(rawUrl, caption)
+                    }}
+                    className="w-full text-left px-3.5 py-2 hover:bg-slate-50 transition-colors"
+                  >
+                    Edit image
+                  </button>
+                )}
+                {onUpdateCaption && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false)
+                        setDraftText(caption)
+                        setEditingField('caption')
+                      }}
+                      className="w-full text-left px-3.5 py-2 hover:bg-slate-50 transition-colors"
+                    >
+                      Edit caption
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false)
+                        setDraftText(caption)
+                        setEditingField('alt')
+                      }}
+                      className="w-full text-left px-3.5 py-2 hover:bg-slate-50 transition-colors"
+                    >
+                      Edit alt text
+                    </button>
+                  </>
+                )}
+                {onDeleteImage && (
+                  <>
+                    <div className="my-1 border-t border-slate-100" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false)
+                        onDeleteImage(rawUrl)
+                      }}
+                      className="w-full text-left px-3.5 py-2 text-rose-600 hover:bg-rose-50 transition-colors font-medium"
+                    >
+                      Delete image
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {editingField ? (
+        <div className="mt-2 flex items-center gap-2 max-w-md mx-auto">
+          <input
+            type="text"
+            value={draftText}
+            onChange={(e) => setDraftText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                saveField()
+              } else if (e.key === 'Escape') {
+                setEditingField(null)
+              }
+            }}
+            placeholder={editingField === 'alt' ? 'Enter alt text...' : 'Enter image caption...'}
+            autoFocus
+            className="flex-1 text-xs font-sans border border-slate-300 rounded-lg px-2.5 py-1.5 outline-none focus:border-slate-900"
+          />
+          <button
+            type="button"
+            onClick={saveField}
+            className="px-2.5 py-1.5 text-xs font-sans bg-slate-900 text-white rounded-lg hover:bg-black"
+          >
+            Save
+          </button>
+        </div>
+      ) : (
+        caption && (
+          <figcaption className="mt-2 text-xs font-sans text-slate-500 text-center">
+            {caption}
+          </figcaption>
+        )
+      )}
+    </figure>
+  )
+}
+
+function InlineImageStrip({
+  content,
+  pendingImages,
+  onReplaceImage,
+  onUpdateCaption,
+  onDeleteImage,
+}: { content: string } & InlineImageProps) {
+  const matches = Array.from(content.matchAll(/!\[(.*?)\]\((.*?)\)/g))
+  if (matches.length === 0) return null
+
+  return (
+    <div className="mt-4 pt-4 border-t border-slate-100 space-y-3">
+      <div className="flex items-center justify-between text-[11px] font-sans text-slate-500">
+        <span className="font-semibold uppercase tracking-wider text-slate-400">
+          Inline Images ({matches.length})
+        </span>
+        <span>Compressed to WebP; uploaded only when published</span>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {matches.map((m, idx) => {
+          const caption = m[1] || ''
+          const rawUrl = m[2] || ''
+          const previewSrc = pendingImages?.[rawUrl]?.previewUrl || rawUrl
+          return (
+            <SubstackImageCard
+              key={`${rawUrl}-${idx}`}
+              caption={caption}
+              rawUrl={rawUrl}
+              previewSrc={previewSrc}
+              onReplaceImage={onReplaceImage}
+              onUpdateCaption={onUpdateCaption}
+              onDeleteImage={onDeleteImage}
+            />
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function MarkdownViewer({
+  content,
+  pendingImages,
+  onReplaceImage,
+  onUpdateCaption,
+  onDeleteImage,
+}: { content: string } & InlineImageProps) {
   if (!content) return <p className="text-slate-400 italic">No content written yet...</p>
 
   return (
@@ -1941,6 +2409,25 @@ function MarkdownViewer({ content }: { content: string }) {
       {content.split('\n\n').map((block, idx) => {
         const text = block.trim()
         if (!text) return null
+        if (text.startsWith('![') && text.includes('](')) {
+          const match = text.match(/!\[(.*?)\]\((.*?)\)/)
+          if (match) {
+            const caption = match[1] || ''
+            const rawUrl = match[2] || ''
+            const previewSrc = pendingImages?.[rawUrl]?.previewUrl || rawUrl
+            return (
+              <SubstackImageCard
+                key={idx}
+                caption={caption}
+                rawUrl={rawUrl}
+                previewSrc={previewSrc}
+                onReplaceImage={onReplaceImage}
+                onUpdateCaption={onUpdateCaption}
+                onDeleteImage={onDeleteImage}
+              />
+            )
+          }
+        }
         if (text === '---') {
           return <hr key={idx} className="border-slate-200 my-6" />
         }

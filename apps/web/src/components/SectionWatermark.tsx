@@ -122,32 +122,26 @@ export default function SectionWatermark({ section, className = '' }: SectionWat
     case 'general':
     default:
       return (
-        <div className={`pointer-events-none select-none z-0 text-neutral-600 opacity-55 dark:text-neutral-300 dark:opacity-85 ${className}`}>
-          {/* Simple digital art stacked broadsheet articles pile */}
-          <svg viewBox="0 0 160 140" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-            {/* Bottom Sheet */}
-            <path d="M20 70L80 40L140 70L80 100Z" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="2" />
-
-            {/* Middle Sheet (slightly offset) */}
-            <path d="M20 55L80 25L140 55L80 85Z" fill="currentColor" fillOpacity="0.25" stroke="currentColor" strokeWidth="2" />
-
-            {/* Top Sheet */}
-            <path d="M20 40L80 10L140 40L80 70Z" fill="currentColor" fillOpacity="0.35" stroke="currentColor" strokeWidth="2.5" />
-
-            {/* Top Sheet Content Lines (Masthead + Columns) */}
-            {/* Masthead Bar */}
-            <line x1="45" y1="28" x2="115" y2="28" stroke="currentColor" strokeWidth="3" strokeOpacity="0.9" />
-            <line x1="45" y1="34" x2="115" y2="34" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.8" />
-
-            {/* Left Column Lines */}
-            <line x1="45" y1="42" x2="72" y2="42" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.8" />
-            <line x1="45" y1="47" x2="72" y2="47" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.8" />
-            <line x1="45" y1="52" x2="68" y2="52" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.8" />
-
-            {/* Right Column Lines */}
-            <line x1="88" y1="42" x2="115" y2="42" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.8" />
-            <line x1="88" y1="47" x2="115" y2="47" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.8" />
-            <line x1="88" y1="52" x2="108" y2="52" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.8" />
+        <div className={`pointer-events-none select-none z-0 text-neutral-600 opacity-50 dark:text-neutral-300 dark:opacity-80 ${className}`}>
+          {/* Clean flat editorial broadsheet / front-page emblem */}
+          <svg viewBox="0 0 160 130" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
+            {/* Back Page */}
+            <rect x="34" y="22" width="104" height="88" rx="6" fill="currentColor" fillOpacity="0.1" stroke="currentColor" strokeWidth="2" strokeOpacity="0.55" />
+            {/* Front Broadsheet Page */}
+            <rect x="22" y="14" width="104" height="88" rx="6" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.5" />
+            {/* Masthead */}
+            <line x1="36" y1="30" x2="112" y2="30" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+            <line x1="36" y1="39" x2="112" y2="39" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.65" />
+            {/* Lead Photo Box */}
+            <rect x="36" y="48" width="38" height="28" rx="3" fill="currentColor" fillOpacity="0.22" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.8" />
+            {/* Right Column Headlines */}
+            <line x1="82" y1="51" x2="112" y2="51" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+            <line x1="82" y1="59" x2="110" y2="59" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeOpacity="0.75" />
+            <line x1="82" y1="67" x2="104" y2="67" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeOpacity="0.75" />
+            <line x1="82" y1="75" x2="112" y2="75" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeOpacity="0.75" />
+            {/* Bottom Body Lines */}
+            <line x1="36" y1="86" x2="112" y2="86" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeOpacity="0.7" />
+            <line x1="36" y1="93" x2="94" y2="93" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeOpacity="0.7" />
           </svg>
         </div>
       )
