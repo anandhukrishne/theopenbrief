@@ -8,7 +8,9 @@
   "scripts": {
     "dev:web": "npm run dev --workspace=apps/web",
     "dev:admin": "npm run dev --workspace=apps/admin",
+    "dev:demo": "npm run dev --workspace=apps/demo",
     "build:web": "npm run build --workspace=apps/web",
-    "build:admin": "npm run build --workspace=apps/admin"
+    "build:admin": "npm run build --workspace=apps/admin",
+    "build:demo": "npm run build --workspace=apps/demo"
   }
 }
