@@ -55,7 +55,7 @@ export default function Dashboard() {
   const [savingProfile, setSavingProfile] = useState(false)
 
   // Current View
-  const [activeTab, setActiveTab] = useState<'editor' | 'archive' | 'drafts' | 'profile' | 'staff'>('editor')
+  const [activeTab, setActiveTab] = useState<'editor' | 'archive' | 'drafts' | 'profile' | 'faq' | 'staff'>('editor')
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [darkMode, setDarkMode] = useState(false)
   const [editorMode, setEditorMode] = useState<'edit' | 'split' | 'preview'>('edit')
@@ -179,10 +179,10 @@ export default function Dashboard() {
 
     try {
       const savedTheme = localStorage.getItem('openbrief_admin_theme')
-      const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)')?.matches
-      const isDark = savedTheme ? savedTheme === 'dark' : prefersDark
+      const isDark = savedTheme === 'dark'
       setDarkMode(isDark)
       document.documentElement.classList.toggle('dark', isDark)
+      document.documentElement.style.colorScheme = isDark ? 'dark' : 'light'
     } catch { }
 
     loadProfile()
@@ -195,6 +195,7 @@ export default function Dashboard() {
     setDarkMode((prev) => {
       const next = !prev
       document.documentElement.classList.toggle('dark', next)
+      document.documentElement.style.colorScheme = next ? 'dark' : 'light'
       try {
         localStorage.setItem('openbrief_admin_theme', next ? 'dark' : 'light')
       } catch { }
@@ -669,7 +670,12 @@ export default function Dashboard() {
       <header className="sticky top-0 z-30 h-14 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-xs border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 shrink-0">
           <img src="/favicon.png" alt="TheOpenBrief" className="w-8 h-8 rounded object-contain shadow-xs" />
-          <span className="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">TheOpenBrief</span>
+          <div className="flex items-center gap-2">
+            <span className="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">TheOpenBrief</span>
+            <span className="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300">
+              Studio
+            </span>
+          </div>
         </div>
 
         {/* Right Header: Mobile + New, Theme Toggle & User Avatar */}
@@ -894,8 +900,25 @@ export default function Dashboard() {
             </nav>
           </div>
 
-          {/* Bottom of Sidebar: Settings + Sign Out */}
+          {/* Bottom of Sidebar: FAQ + Settings + Sign Out */}
           <div className="space-y-1 pt-3 border-t border-slate-200/80 dark:border-slate-800">
+            <button
+              type="button"
+              onClick={() => setActiveTab('faq')}
+              title="FAQ"
+              className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-2.5' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'faq'
+                  ? 'bg-red-600 text-white shadow-xs font-semibold'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                }`}
+            >
+              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+              {sidebarOpen && <span>FAQ</span>}
+            </button>
+
             <button
               type="button"
               onClick={() => setActiveTab('profile')}
@@ -953,7 +976,7 @@ export default function Dashboard() {
         {activeTab === 'editor' && (
           <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
             {/* Primary Writing Area (8 cols) */}
-            <div className="lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
+            <div className="lg:col-span-8 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
               {/* Publication Pillar Selector (Horizontal scroll on mobile, 5-col grid on sm+) */}
               <div>
                 <div className="flex items-center justify-between mb-2">
@@ -1036,9 +1059,9 @@ export default function Dashboard() {
               </div>
 
               {/* Story of the Day Toggle */}
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between gap-3">
+              <div className="p-3 bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-xl flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <span className="text-xs font-sans font-bold text-slate-900 block">
+                  <span className="text-xs font-sans font-bold text-slate-900 dark:text-slate-100 block">
                     Feature as Story of the Day
                   </span>
                 </div>
@@ -1049,16 +1072,16 @@ export default function Dashboard() {
                     onChange={(e) => setIsStoryOfTheDay(e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-red-600"></div>
+                  <div className="w-9 h-5 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-red-600"></div>
                 </label>
               </div>
 
               {/* Author Attribution Card */}
-              <div className="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-xs font-sans text-slate-600">
+              <div className="px-3 py-2.5 bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-xl flex items-center justify-between text-xs font-sans text-slate-600 dark:text-slate-300">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                   <span className="truncate">
-                    Byline: <strong className="text-slate-900">{profile?.name || 'Verified Author'}</strong>
+                    Byline: <strong className="text-slate-900 dark:text-white">{profile?.name || 'Verified Author'}</strong>
                   </span>
                 </div>
                 <span className="hidden sm:inline text-[11px] text-slate-400 shrink-0">
@@ -1074,7 +1097,7 @@ export default function Dashboard() {
                   onChange={handleTitleChange}
                   required
                   placeholder="Article Headline..."
-                  className="w-full text-xl sm:text-4xl font-extrabold text-slate-900 placeholder:text-slate-300 border-none outline-none focus:ring-0 p-0 leading-tight bg-transparent tracking-tight"
+                  className="w-full text-xl sm:text-4xl font-extrabold text-slate-900 dark:text-white placeholder:text-slate-300 dark:placeholder:text-slate-600 border-none outline-none focus:ring-0 p-0 leading-tight bg-transparent tracking-tight"
                 />
               </div>
 
@@ -1085,17 +1108,17 @@ export default function Dashboard() {
                   onChange={(e) => setExcerpt(e.target.value)}
                   rows={2}
                   placeholder="Standfirst / Excerpt — A sharp 2-3 sentence overview..."
-                  className="w-full text-sm sm:text-lg text-slate-600 placeholder:text-slate-300 border-none outline-none focus:ring-0 p-0 bg-transparent resize-none leading-relaxed"
+                  className="w-full text-sm sm:text-lg text-slate-600 dark:text-slate-300 placeholder:text-slate-300 dark:placeholder:text-slate-600 border-none outline-none focus:ring-0 p-0 bg-transparent resize-none leading-relaxed"
                 />
               </div>
 
               {/* Formatting Toolbar (Touch-sized on mobile) */}
-              <div className="sticky top-[53px] sm:top-[61px] z-20 bg-white/95 backdrop-blur-xs border-t border-b border-slate-100 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+              <div className="sticky top-[53px] sm:top-[56px] z-20 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-xs border-t border-b border-slate-100 dark:border-slate-800 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1 text-xs overflow-x-auto pb-0.5 sm:pb-0 max-w-full">
                   <button
                     type="button"
                     onClick={() => insertMarkdown('## ')}
-                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 font-bold rounded-md bg-slate-50 sm:bg-transparent hover:bg-slate-100 text-slate-700 shrink-0"
+                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 font-bold rounded-md bg-slate-50 sm:bg-transparent dark:bg-slate-800/60 dark:sm:bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0"
                     title="Heading 2"
                   >
                     H2
@@ -1103,7 +1126,7 @@ export default function Dashboard() {
                   <button
                     type="button"
                     onClick={() => insertMarkdown('### ')}
-                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 font-bold rounded-md bg-slate-50 sm:bg-transparent hover:bg-slate-100 text-slate-700 shrink-0"
+                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 font-bold rounded-md bg-slate-50 sm:bg-transparent dark:bg-slate-800/60 dark:sm:bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0"
                     title="Heading 3"
                   >
                     H3
@@ -1111,7 +1134,7 @@ export default function Dashboard() {
                   <button
                     type="button"
                     onClick={() => insertMarkdown('**', '**')}
-                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 font-extrabold rounded-md bg-slate-50 sm:bg-transparent hover:bg-slate-100 text-slate-700 shrink-0"
+                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 font-extrabold rounded-md bg-slate-50 sm:bg-transparent dark:bg-slate-800/60 dark:sm:bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0"
                     title="Bold"
                   >
                     B
@@ -1119,7 +1142,7 @@ export default function Dashboard() {
                   <button
                     type="button"
                     onClick={() => insertMarkdown('*', '*')}
-                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 italic rounded-md bg-slate-50 sm:bg-transparent hover:bg-slate-100 text-slate-700 shrink-0"
+                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 italic rounded-md bg-slate-50 sm:bg-transparent dark:bg-slate-800/60 dark:sm:bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0"
                     title="Italic"
                   >
                     I
@@ -1127,7 +1150,7 @@ export default function Dashboard() {
                   <button
                     type="button"
                     onClick={() => insertMarkdown('> ')}
-                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 rounded-md bg-slate-50 sm:bg-transparent hover:bg-slate-100 text-slate-700 font-medium shrink-0"
+                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 rounded-md bg-slate-50 sm:bg-transparent dark:bg-slate-800/60 dark:sm:bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium shrink-0"
                     title="Quote"
                   >
                     “ ”
@@ -1135,7 +1158,7 @@ export default function Dashboard() {
                   <button
                     type="button"
                     onClick={() => insertMarkdown('- ')}
-                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 rounded-md bg-slate-50 sm:bg-transparent hover:bg-slate-100 text-slate-700 shrink-0"
+                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 rounded-md bg-slate-50 sm:bg-transparent dark:bg-slate-800/60 dark:sm:bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0"
                     title="Bullet List"
                   >
                     • List
@@ -1143,7 +1166,7 @@ export default function Dashboard() {
                   <button
                     type="button"
                     onClick={() => insertMarkdown('```\n', '\n```')}
-                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 font-sans rounded-md bg-slate-50 sm:bg-transparent hover:bg-slate-100 text-slate-700 shrink-0"
+                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 font-sans rounded-md bg-slate-50 sm:bg-transparent dark:bg-slate-800/60 dark:sm:bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0"
                     title="Code Block"
                   >
                     &lt;/&gt;
@@ -1151,7 +1174,7 @@ export default function Dashboard() {
                   <button
                     type="button"
                     onClick={() => insertMarkdown('\n\n---\n\n')}
-                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 font-sans rounded-md bg-slate-50 sm:bg-transparent hover:bg-slate-100 text-slate-700 shrink-0"
+                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 font-sans rounded-md bg-slate-50 sm:bg-transparent dark:bg-slate-800/60 dark:sm:bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0"
                     title="Divider"
                   >
                     —
@@ -1159,7 +1182,7 @@ export default function Dashboard() {
                   <button
                     type="button"
                     onClick={insertLink}
-                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 font-sans rounded-md bg-slate-50 sm:bg-transparent hover:bg-slate-100 text-slate-700 flex items-center gap-1 shrink-0"
+                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 font-sans rounded-md bg-slate-50 sm:bg-transparent dark:bg-slate-800/60 dark:sm:bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center gap-1 shrink-0"
                     title="Insert Link"
                   >
                     <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -1285,7 +1308,7 @@ export default function Dashboard() {
               </div>
 
               {/* Cover Image Card (Collapsible on mobile) */}
-              <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-xs space-y-3">
+              <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-3">
                 <button
                   type="button"
                   onClick={() => setMobileCoverOpen((v) => !v)}
@@ -1309,7 +1332,7 @@ export default function Dashboard() {
                       slug={slug || title || 'article'}
                     />
                     <div className="pt-1">
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                         Cover Image Caption / Label (Optional)
                       </label>
                       <input
@@ -1317,7 +1340,7 @@ export default function Dashboard() {
                         value={coverImageCaption}
                         onChange={(e) => setCoverImageCaption(e.target.value)}
                         placeholder="e.g. Photo courtesy of Warner Bros."
-                        className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900"
+                        className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400"
                       />
                     </div>
                   </div>
@@ -1325,11 +1348,11 @@ export default function Dashboard() {
               </div>
 
               {/* Metadata Details Card (Collapsible on mobile) */}
-              <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
+              <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
                 <button
                   type="button"
                   onClick={() => setMobileMetaOpen((v) => !v)}
-                  className="w-full flex items-center justify-between text-left lg:pb-2 lg:border-b lg:border-slate-100 lg:pointer-events-none"
+                  className="w-full flex items-center justify-between text-left lg:pb-2 lg:border-b lg:border-slate-100 dark:lg:border-slate-800 lg:pointer-events-none"
                 >
                   <span className="text-xs font-sans uppercase tracking-widest text-slate-400 font-semibold">
                     Metadata &amp; URL Slug
@@ -1342,7 +1365,7 @@ export default function Dashboard() {
                 {(mobileMetaOpen || typeof window === 'undefined') && (
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                         URL Slug
                       </label>
                       <input
@@ -1351,12 +1374,12 @@ export default function Dashboard() {
                         onChange={(e) => setSlug(e.target.value)}
                         required
                         placeholder="article-slug"
-                        className="w-full px-3 py-2 text-xs font-sans border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900"
+                        className="w-full px-3 py-2 text-xs font-sans bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                         Read Time (Minutes)
                       </label>
                       <input
@@ -1364,7 +1387,7 @@ export default function Dashboard() {
                         value={readTime}
                         onChange={(e) => setReadTime(Number(e.target.value))}
                         min={1}
-                        className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900"
+                        className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400"
                       />
                     </div>
                   </div>
@@ -1374,7 +1397,7 @@ export default function Dashboard() {
                 {!mobileMetaOpen && (
                   <div className="hidden lg:block space-y-4">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                         URL Slug
                       </label>
                       <input
@@ -1383,12 +1406,12 @@ export default function Dashboard() {
                         onChange={(e) => setSlug(e.target.value)}
                         required
                         placeholder="article-slug"
-                        className="w-full px-3 py-2 text-xs font-sans border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900"
+                        className="w-full px-3 py-2 text-xs font-sans bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                         Read Time (Minutes)
                       </label>
                       <input
@@ -1396,7 +1419,7 @@ export default function Dashboard() {
                         value={readTime}
                         onChange={(e) => setReadTime(Number(e.target.value))}
                         min={1}
-                        className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900"
+                        className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400"
                       />
                     </div>
                   </div>
@@ -1650,17 +1673,17 @@ export default function Dashboard() {
         {activeTab === 'profile' && (
           <div className="w-full bg-white dark:bg-[#111827] border border-red-200/70 dark:border-slate-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-6">
             <div>
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">My Profile</h2>
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">My Profile</h2>
             </div>
 
             <form onSubmit={handleSaveProfile} className="space-y-6">
               {/* Avatar Row: Small Circular Preview + Compact Change/Remove Buttons */}
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4 pb-5 border-b border-slate-100">
-                <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-red-200 bg-red-50 flex items-center justify-center shrink-0">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
+                <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950 flex items-center justify-center shrink-0">
                   {profileAvatarUrl ? (
                     <img src={profileAvatarUrl} alt={profileName} className="w-full h-full object-cover" />
                   ) : (
-                    <span className="font-bold text-red-700 text-lg">
+                    <span className="font-bold text-red-700 dark:text-red-300 text-lg">
                       {(profileName || 'A').slice(0, 2).toUpperCase()}
                     </span>
                   )}
@@ -1680,7 +1703,7 @@ export default function Dashboard() {
               {/* Side-by-Side Name & Tag */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                     Display Name
                   </label>
                   <input
@@ -1689,12 +1712,12 @@ export default function Dashboard() {
                     onChange={(e) => setProfileName(e.target.value)}
                     required
                     placeholder="e.g. Anandhu Krishna"
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 transition-all"
+                    className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 transition-all"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                     Tag
                   </label>
                   <input
@@ -1702,14 +1725,14 @@ export default function Dashboard() {
                     value={profileBeat}
                     onChange={(e) => setProfileBeat(e.target.value)}
                     placeholder="e.g. Technology & Systems, Lead Columnist"
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 transition-all"
+                    className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 transition-all"
                   />
                 </div>
               </div>
 
               {/* Author Bio */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                   Author Bio
                 </label>
                 <textarea
@@ -1717,33 +1740,33 @@ export default function Dashboard() {
                   onChange={(e) => setProfileBio(e.target.value)}
                   rows={3}
                   placeholder="A short sentence or two about your editorial background or focus area..."
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 transition-all leading-relaxed"
+                  className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 transition-all leading-relaxed"
                 />
               </div>
 
               {/* Side-by-Side Account Email & Editorial Role */}
-              <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                     Account Email
                   </label>
                   <input
                     type="text"
                     value={profile?.email || ''}
                     disabled
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 text-slate-500 border border-slate-200 rounded-xl cursor-not-allowed font-sans"
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 dark:bg-slate-900/70 text-slate-500 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-xl cursor-not-allowed font-sans"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                     Editorial Role
                   </label>
-                  <div className="flex flex-wrap items-center gap-2.5 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                  <div className="flex flex-wrap items-center gap-2.5 px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 rounded-xl">
                     <span className="px-2.5 py-0.5 text-[11px] font-sans uppercase font-bold rounded-md bg-red-600 text-white">
                       {profile?.role}
                     </span>
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-slate-500 dark:text-slate-300">
                       {profile?.role === 'admin'
                         ? 'Full system access'
                         : profile?.role === 'editor'
@@ -1788,6 +1811,52 @@ export default function Dashboard() {
                   theopenbrief.app ↗
                 </a>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── TAB 3.5: Author Studio FAQ ── */}
+        {activeTab === 'faq' && (
+          <div className="w-full bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-6">
+            <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">Author Studio FAQ</h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[
+                {
+                  q: 'How do Drafts vs Publish Article work?',
+                  a: 'Clicking Save Draft stores your story privately in the Drafts tab without publishing it to theopenbrief.app. Click Publish Article whenever you are ready to go live.',
+                },
+                {
+                  q: 'How are Cover Images optimized?',
+                  a: 'Every uploaded Cover Image or Avatar is automatically resized and compressed to WebP in your browser before being stored in Supabase Storage.',
+                },
+                {
+                  q: 'What does Feature as Story of the Day do?',
+                  a: 'Enabling this toggle pins your story to the lead hero slot on the homepage. Only one article is pinned at a time.',
+                },
+                {
+                  q: 'What Markdown formatting is supported?',
+                  a: 'Use H2/H3 headings, **bold**, *italic*, > blockquotes, - bullet lists, code blocks, --- dividers, and [label](url) links. Use Split or Preview to inspect your layout.',
+                },
+                {
+                  q: 'What are the editorial roles?',
+                  a: 'Writers can draft and manage their own articles. Editors can edit or delete any article and manage staff. Admins have full system access.',
+                },
+                {
+                  q: 'How do I update my public byline and avatar?',
+                  a: 'Open Settings from the sidebar or your top-right avatar menu to update your Display Name, Tag, Author Bio, and Avatar.',
+                },
+              ].map((item, idx) => (
+                <div
+                  key={idx}
+                  className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 space-y-1.5"
+                >
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">{item.q}</h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{item.a}</p>
+                </div>
+              ))}
             </div>
           </div>
         )}

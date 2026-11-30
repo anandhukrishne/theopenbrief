@@ -120,7 +120,7 @@ export default function WebPUploader({
             <button
               type="button"
               onClick={onRemove}
-              className="px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+              className="px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white transition-colors"
             >
               Remove Image
             </button>

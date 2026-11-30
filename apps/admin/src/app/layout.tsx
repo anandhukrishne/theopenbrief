@@ -20,12 +20,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`light ${plusJakartaSans.variable}`} style={{ colorScheme: 'light' }}>
+    <html lang="en" className={plusJakartaSans.variable} suppressHydrationWarning>
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
         <link rel="icon" type="image/png" href="/favicon.png" />
       </head>
-      <body className="min-h-screen bg-[#F8F9FA] text-slate-900 antialiased font-sans">
+      <body className="min-h-screen bg-[#F8F9FA] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 antialiased font-sans">
         {children}
       </body>
     </html>
