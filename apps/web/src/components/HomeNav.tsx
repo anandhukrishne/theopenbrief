@@ -16,7 +16,7 @@ export default function HomeNav() {
   const [open, setOpen] = useState(false)
 
   return (
-    <nav className="border-b border-neutral-300 dark:border-neutral-800 bg-white dark:bg-[#0B101B]">
+    <nav className="border-b border-neutral-300 dark:border-neutral-800 bg-white dark:bg-[#141414]">
       {/* Desktop nav */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-center gap-4 text-xs sm:text-sm font-bold tracking-wider uppercase text-neutral-800 dark:text-neutral-200">
         {/* Desktop links — hidden on mobile */}
@@ -66,7 +66,7 @@ export default function HomeNav() {
 
       {/* Mobile drawer */}
       {open && (
-        <div className="md:hidden border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0B101B] px-3 py-3 flex flex-col gap-1.5">
+        <div className="md:hidden border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141414] px-3 py-3 flex flex-col gap-1.5">
           <Link
             href="/"
             onClick={() => setOpen(false)}

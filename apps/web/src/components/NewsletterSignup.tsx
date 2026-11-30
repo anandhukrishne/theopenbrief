@@ -99,7 +99,7 @@ export default function NewsletterSignup({ variant = 'about', className = '' }: 
 
   return (
     <section
-      className={`relative overflow-hidden border border-neutral-300 dark:border-neutral-800 bg-[#F9FAFB] dark:bg-[#0D1320] rounded-xs ${isHome ? 'my-12 p-6 sm:p-8' : 'mt-12 p-6 sm:p-7'
+      className={`relative overflow-hidden border border-neutral-300 dark:border-neutral-800 bg-[#F9FAFB] dark:bg-[#181818] rounded-xs ${isHome ? 'my-12 p-6 sm:p-8' : 'mt-12 p-6 sm:p-7'
         } ${className}`}
     >
       {/* Subtle Envelope & Dispatch Sheet Watermark */}
@@ -152,7 +152,7 @@ export default function NewsletterSignup({ variant = 'about', className = '' }: 
               placeholder="you@example.com"
               aria-label="Email address"
               disabled={status === 'loading'}
-              className="flex-1 px-4 py-2.5 text-sm bg-white dark:bg-[#080C14] border border-neutral-300 dark:border-neutral-700 rounded-full text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:border-red-600 dark:focus:border-red-400 transition-colors disabled:opacity-60"
+              className="flex-1 px-4 py-2.5 text-sm bg-white dark:bg-[#121212] border border-neutral-300 dark:border-neutral-700 rounded-full text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:border-red-600 dark:focus:border-red-400 transition-colors disabled:opacity-60"
             />
             <div className="relative inline-flex shrink-0">
               {confettiKey > 0 && (

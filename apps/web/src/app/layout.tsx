@@ -81,7 +81,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body className="min-h-screen flex flex-col justify-between bg-[#FCFCFD] dark:bg-[#080C14] text-neutral-900 dark:text-neutral-100 antialiased font-sans">
+      <body className="min-h-screen flex flex-col justify-between bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 antialiased font-sans">
         <div className="flex-1">{children}</div>
 
         {/* ── Universal Site-Wide Footer ── */}

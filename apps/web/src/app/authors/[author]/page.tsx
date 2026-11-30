@@ -76,7 +76,7 @@ export default async function AuthorProfilePage({ params }: Props) {
     .toUpperCase() || 'TOB'
 
   return (
-    <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#080C14] text-neutral-900 dark:text-neutral-100 transition-colors">
+    <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors">
       {/* ── Standardized Responsive Site Header ── */}
       <SiteHeader section={null} />
 

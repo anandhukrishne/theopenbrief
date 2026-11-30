@@ -82,7 +82,9 @@ export default function Dashboard() {
   const [publishMenuOpen, setPublishMenuOpen] = useState(false)
   const publishMenuRef = useRef<HTMLDivElement>(null)
   const [styleMenuOpen, setStyleMenuOpen] = useState(false)
+  const [styleMenuPos, setStyleMenuPos] = useState<{ top: number; left: number }>({ top: 56, left: 16 })
   const styleMenuRef = useRef<HTMLDivElement>(null)
+  const savedSnapshotRef = useRef<string>('')
   const historyRef = useRef<string[]>([''])
   const historyIdxRef = useRef<number>(0)
   const [purgingCache, setPurgingCache] = useState(false)
@@ -108,6 +110,58 @@ export default function Dashboard() {
   const staffRoleMenuRef = useRef<HTMLDivElement>(null)
   const [editRoleMenuOpen, setEditRoleMenuOpen] = useState(false)
   const editRoleMenuRef = useRef<HTMLDivElement>(null)
+
+  // Initialize baseline snapshot & native beforeunload prompt for unsaved edits
+  const getCurrentSnapshot = () =>
+    JSON.stringify({
+      title,
+      slug,
+      section,
+      isStoryOfTheDay,
+      excerpt,
+      content,
+      coverImageUrl,
+      coverImageCaption,
+      readTime,
+    })
+
+  useEffect(() => {
+    if (!savedSnapshotRef.current) {
+      savedSnapshotRef.current = JSON.stringify({
+        title: '',
+        slug: '',
+        section: 'journal',
+        isStoryOfTheDay: false,
+        excerpt: '',
+        content: '',
+        coverImageUrl: '',
+        coverImageCaption: '',
+        readTime: 5,
+      })
+    }
+  }, [])
+
+  const hasUnsavedChanges = Boolean(savedSnapshotRef.current) && getCurrentSnapshot() !== savedSnapshotRef.current
+
+  // Switch Published/Draft status to Editing immediately on any single character change
+  useEffect(() => {
+    if (!savedSnapshotRef.current) return
+    if (getCurrentSnapshot() !== savedSnapshotRef.current && editingStatus !== 'new') {
+      setEditingStatus('new')
+    }
+  }, [title, slug, section, isStoryOfTheDay, excerpt, content, coverImageUrl, coverImageCaption, readTime])
+
+  // Prompt user natively before exiting if there are unsaved changes
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (hasUnsavedChanges) {
+        e.preventDefault()
+        e.returnValue = ''
+      }
+    }
+    window.addEventListener('beforeunload', handleBeforeUnload)
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload)
+  }, [hasUnsavedChanges])
 
   // Auto-dismiss status/success notifications after 15 seconds
   useEffect(() => {
@@ -520,6 +574,17 @@ export default function Dashboard() {
     setEditingId(null)
     setEditingAuthorId(null)
     setEditingStatus('new')
+    savedSnapshotRef.current = JSON.stringify({
+      title: '',
+      slug: '',
+      section,
+      isStoryOfTheDay: false,
+      excerpt: '',
+      content: '',
+      coverImageUrl: '',
+      coverImageCaption: '',
+      readTime: 5,
+    })
     setPublishMenuOpen(false)
     setMessage(null)
   }
@@ -530,18 +595,37 @@ export default function Dashboard() {
       if (!res.ok) throw new Error('Failed to fetch article')
       const data = await res.json()
       const art: ArticleItem = data.docs?.[0] || data
+      const nextSection = (art.section as any) === 'editions' ? 'standalone' : art.section
+      const nextStory = Boolean(art.is_story_of_the_day)
+      const nextExcerpt = art.excerpt || ''
+      const loadedContent = art.content || ''
+      const nextCover = art.cover_image_url || ''
+      const nextCaption = art.cover_image_caption || ''
+      const nextRead = art.read_time_minutes || 5
+
+      savedSnapshotRef.current = JSON.stringify({
+        title: art.title,
+        slug: art.slug,
+        section: nextSection,
+        isStoryOfTheDay: nextStory,
+        excerpt: nextExcerpt,
+        content: loadedContent,
+        coverImageUrl: nextCover,
+        coverImageCaption: nextCaption,
+        readTime: nextRead,
+      })
+
       setTitle(art.title)
       setSlug(art.slug)
-      setSection((art.section as any) === 'editions' ? 'standalone' : art.section)
-      setIsStoryOfTheDay(Boolean(art.is_story_of_the_day))
-      setExcerpt(art.excerpt || '')
-      const loadedContent = art.content || ''
+      setSection(nextSection)
+      setIsStoryOfTheDay(nextStory)
+      setExcerpt(nextExcerpt)
       setContent(loadedContent)
       historyRef.current = [loadedContent]
       historyIdxRef.current = 0
-      setCoverImageUrl(art.cover_image_url || '')
-      setCoverImageCaption(art.cover_image_caption || '')
-      setReadTime(art.read_time_minutes || 5)
+      setCoverImageUrl(nextCover)
+      setCoverImageCaption(nextCaption)
+      setReadTime(nextRead)
       setEditingId(art.id)
       setEditingAuthorId(art.author_id || null)
       setEditingStatus(art.status === 'draft' ? 'draft' : 'published')
@@ -655,6 +739,7 @@ export default function Dashboard() {
 
       if (targetStatus === 'draft') {
         if (data.article?.id) setEditingId(data.article.id)
+        savedSnapshotRef.current = getCurrentSnapshot()
         setEditingStatus('draft')
         setMessage({
           type: 'success',
@@ -663,6 +748,7 @@ export default function Dashboard() {
         fetchDrafts()
       } else {
         if (data.article?.id) setEditingId(data.article.id)
+        savedSnapshotRef.current = getCurrentSnapshot()
         setEditingStatus('published')
         setMessage({
           type: 'success',
@@ -741,11 +827,11 @@ export default function Dashboard() {
   const isStaffManager = profile?.role === 'admin' || profile?.role === 'editor'
 
   return (
-    <div className="min-h-screen bg-[#FCFCFD] dark:bg-[#080C14] text-neutral-900 dark:text-neutral-100 flex flex-col font-sans pb-20 sm:pb-0 transition-colors">
+    <div className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 flex flex-col font-sans pb-20 sm:pb-0 transition-colors">
       {/* ── Hierarchy: Full-Height Sidebar -> Sticky Header -> Body ── */}
       {/* Desktop Full-Height Collapsible Vertical Left Sidebar */}
       <aside
-        className={`hidden sm:flex fixed left-0 top-0 bottom-0 z-30 flex-col justify-between bg-[#F4F6FA] dark:bg-[#0B101B] border-r border-neutral-200 dark:border-neutral-800 transition-all duration-200 ${sidebarOpen ? 'w-56 p-3' : 'w-16 p-2'
+        className={`hidden sm:flex fixed left-0 top-0 bottom-0 z-30 flex-col justify-between bg-[#F4F6FA] dark:bg-[#141414] border-r border-neutral-200 dark:border-neutral-800 transition-all duration-200 ${sidebarOpen ? 'w-56 p-3' : 'w-16 p-2'
           }`}
       >
         {/* Top of Sidebar: Menu Toggle + Vertical Navigation */}
@@ -915,10 +1001,10 @@ export default function Dashboard() {
       {/* Main Column (to the right of Sidebar) */}
       <div className={`flex-1 flex flex-col min-w-0 transition-all duration-200 ${sidebarOpen ? 'sm:pl-56' : 'sm:pl-16'}`}>
         {/* Sticky Header (Toolbar + Publish on Editor, Brand Logo elsewhere) */}
-        <header className="sticky top-0 z-20 min-h-[56px] bg-white/95 dark:bg-[#0D1320]/95 backdrop-blur-xs border-b border-neutral-200 dark:border-neutral-800 px-3.5 sm:px-6 py-2 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-20 min-h-[56px] bg-white/95 dark:bg-[#181818]/95 backdrop-blur-xs border-b border-neutral-200 dark:border-neutral-800 px-3 sm:px-6 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3">
           {activeTab === 'editor' ? (
-            <div className="flex items-center gap-2 min-w-0 flex-1 overflow-x-auto">
-              <div className="flex items-center gap-0.5 text-xs shrink-0">
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-0.5 text-xs">
                 <button
                   type="button"
                   onClick={handleUndo}
@@ -947,8 +1033,14 @@ export default function Dashboard() {
                 <div className="relative shrink-0" ref={styleMenuRef}>
                   <button
                     type="button"
-                    onClick={() => setStyleMenuOpen((v) => !v)}
-                    className="px-2 py-1.5 rounded-md hover:bg-[#E6EBF6]/70 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium flex items-center gap-1 transition-colors"
+                    onClick={() => {
+                      const rect = styleMenuRef.current?.getBoundingClientRect()
+                      if (rect) {
+                        setStyleMenuPos({ top: rect.bottom + 8, left: Math.max(12, rect.left) })
+                      }
+                      setStyleMenuOpen((v) => !v)
+                    }}
+                    className="px-2 py-1.5 rounded-md hover:bg-[#E6EBF6]/70 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 font-medium flex items-center gap-1 transition-colors"
                     title="Text Style"
                   >
                     <span>Style</span>
@@ -957,25 +1049,28 @@ export default function Dashboard() {
                     </svg>
                   </button>
                   {styleMenuOpen && (
-                    <div className="absolute left-0 mt-1 w-36 bg-white dark:bg-[#111827] border border-[#D3D5D7] dark:border-slate-700 rounded-xl shadow-lg py-1 z-40 text-xs">
+                    <div
+                      style={{ top: styleMenuPos.top, left: styleMenuPos.left }}
+                      className="fixed z-50 w-40 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-xl py-1.5 text-xs"
+                    >
                       <button
                         type="button"
                         onClick={() => { setStyleMenuOpen(false); insertMarkdown('') }}
-                        className="w-full text-left px-3 py-1.5 hover:bg-[#E6EBF6]/60 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200"
+                        className="w-full text-left px-3.5 py-2 hover:bg-[#E6EBF6]/60 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200"
                       >
                         Normal text
                       </button>
                       <button
                         type="button"
                         onClick={() => { setStyleMenuOpen(false); insertMarkdown('## ') }}
-                        className="w-full text-left px-3 py-1.5 hover:bg-[#E6EBF6]/60 dark:hover:bg-slate-800 font-bold text-slate-900 dark:text-white"
+                        className="w-full text-left px-3.5 py-2 hover:bg-[#E6EBF6]/60 dark:hover:bg-neutral-800 font-bold text-neutral-900 dark:text-white"
                       >
                         Heading 2
                       </button>
                       <button
                         type="button"
                         onClick={() => { setStyleMenuOpen(false); insertMarkdown('### ') }}
-                        className="w-full text-left px-3 py-1.5 hover:bg-[#E6EBF6]/60 dark:hover:bg-slate-800 font-semibold text-slate-800 dark:text-slate-100"
+                        className="w-full text-left px-3.5 py-2 hover:bg-[#E6EBF6]/60 dark:hover:bg-neutral-800 font-semibold text-neutral-800 dark:text-neutral-100"
                       >
                         Heading 3
                       </button>
@@ -1147,7 +1242,7 @@ export default function Dashboard() {
                 </div>
 
                 {publishMenuOpen && (
-                  <div className="absolute right-0 mt-1.5 w-48 bg-white dark:bg-[#111827] border border-[#D3D5D7] dark:border-slate-700 rounded-xl shadow-lg py-1.5 z-40 text-xs font-sans">
+                  <div className="absolute right-0 mt-1.5 w-48 bg-white dark:bg-[#181818] border border-[#D3D5D7] dark:border-slate-700 rounded-xl shadow-lg py-1.5 z-40 text-xs font-sans">
                     <button
                       type="button"
                       onClick={() => publishArticle('draft')}
@@ -1242,7 +1337,7 @@ export default function Dashboard() {
         {activeTab === 'editor' && (
           <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
             {/* Primary Writing Area (9 cols) */}
-            <div className="lg:col-span-9 bg-white dark:bg-[#0D1320] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
+            <div className="lg:col-span-9 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
               {/* Traffic-Light Article Status Box (Green Shield Check / Red Warning / Yellow Info) */}
               <div className="flex items-center justify-between gap-3">
                 <div className="inline-flex items-center">
@@ -1421,7 +1516,7 @@ export default function Dashboard() {
             {/* Sidebar Controls (3 cols): Unified Media & Metadata */}
             <div className="lg:col-span-3 space-y-4 sm:space-y-5">
               {/* Unified Media & Metadata Card */}
-              <div className="bg-white dark:bg-[#111827] border border-[#D3D5D7] dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
+              <div className="bg-white dark:bg-[#181818] border border-[#D3D5D7] dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
                 <button
                   type="button"
                   onClick={() => setMobileCoverOpen((v) => !v)}
@@ -1537,7 +1632,7 @@ export default function Dashboard() {
 
         {/* ── TAB 2: Articles Archive ── */}
         {activeTab === 'archive' && (
-          <div className="bg-white dark:bg-[#0D1320] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
+          <div className="bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
             <div className="pb-4 sm:pb-5 border-b border-neutral-200 dark:border-neutral-800">
               <h2 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-white tracking-tight">Published Articles</h2>
             </div>
@@ -1677,7 +1772,7 @@ export default function Dashboard() {
 
         {/* ── TAB 2.5: Saved Drafts ── */}
         {activeTab === 'drafts' && (
-          <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5">
+          <div className="bg-white dark:bg-[#181818] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5">
             <div className="flex items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
               <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">Saved Drafts</h2>
               <button
@@ -1763,7 +1858,7 @@ export default function Dashboard() {
 
         {/* ── TAB 3: My Profile ── */}
         {activeTab === 'profile' && (
-          <div className="w-full bg-white dark:bg-[#111827] border border-red-200/70 dark:border-slate-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-6">
+          <div className="w-full bg-white dark:bg-[#181818] border border-red-200/70 dark:border-slate-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-6">
             <div>
               <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">My Profile</h2>
             </div>
@@ -1909,7 +2004,7 @@ export default function Dashboard() {
 
         {/* ── TAB 3.5: Author Studio FAQ ── */}
         {activeTab === 'faq' && (
-          <div className="w-full bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-6">
+          <div className="w-full bg-white dark:bg-[#181818] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-6">
             <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
               <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">Author Studio FAQ</h2>
             </div>
@@ -1957,10 +2052,10 @@ export default function Dashboard() {
         {activeTab === 'staff' && isStaffManager && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
             {/* Left Form: Add a Member (5 cols) */}
-            <div className="lg:col-span-5 bg-white dark:bg-[#111827] border border-[#D3D5D7] dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-5">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Add a Member</h3>
-                <span className="text-[11px] text-slate-400">* indicates required</span>
+            <div className="lg:col-span-5 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-5">
+              <div className="hidden sm:flex items-center justify-between gap-2">
+                <h3 className="text-lg font-bold text-neutral-900 dark:text-white tracking-tight">Add a Member</h3>
+                <span className="text-[11px] text-neutral-400">* indicates required</span>
               </div>
               <form onSubmit={handleCreateStaff} className="space-y-4">
                 <div>
@@ -2028,7 +2123,7 @@ export default function Dashboard() {
                     </button>
 
                     {staffRoleMenuOpen && (
-                      <div className="absolute left-0 right-0 mt-1.5 bg-white dark:bg-[#111827] border border-[#D3D5D7] dark:border-slate-700 rounded-xl shadow-lg py-1.5 z-30 text-xs">
+                      <div className="absolute left-0 right-0 mt-1.5 bg-white dark:bg-[#181818] border border-[#D3D5D7] dark:border-slate-700 rounded-xl shadow-lg py-1.5 z-30 text-xs">
                         {[
                           { value: 'writer', label: 'Staff Writer (Draft & Submit Only)' },
                           { value: 'editor', label: 'Editor (Review & Edit All)' },
@@ -2083,7 +2178,7 @@ export default function Dashboard() {
             </div>
 
             {/* Right Team: Mobile Cards + Desktop Table (7 cols) */}
-            <div className="lg:col-span-7 bg-white dark:bg-[#111827] border border-[#D3D5D7] dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
+            <div className="lg:col-span-7 bg-white dark:bg-[#181818] border border-[#D3D5D7] dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
               <div>
                 <h3 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Authorized Newsroom Team</h3>
               </div>
@@ -2095,30 +2190,30 @@ export default function Dashboard() {
               ) : (
                 <>
                   {/* Mobile Staff Cards (< md) */}
-                  <div className="md:hidden divide-y divide-slate-100">
+                  <div className="md:hidden divide-y divide-neutral-100 dark:divide-neutral-800">
                     {staffList.map((m) => {
                       const isSelf = m.id === profile?.id
                       return (
                         <div key={m.id} className="py-3.5 space-y-2.5">
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <div className="font-bold text-sm text-slate-900 truncate">{m.name}</div>
-                              <div className="text-xs text-slate-500 truncate">
+                              <div className="font-bold text-sm text-neutral-900 dark:text-white truncate">{m.name}</div>
+                              <div className="text-xs text-neutral-500 dark:text-neutral-400 truncate">
                                 {m.beat || (m.role === 'admin' ? 'Editor-in-Chief' : 'Staff Contributor')}
                               </div>
                             </div>
                             <span
                               className={`uppercase text-[10px] px-2 py-0.5 rounded font-bold shrink-0 font-sans ${m.role === 'admin'
-                                  ? 'bg-rose-100 text-rose-800'
+                                  ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
                                   : m.role === 'editor'
-                                    ? 'bg-amber-100 text-amber-800'
-                                    : 'bg-slate-200 text-slate-700'
+                                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                                    : 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'
                                 }`}
                             >
                               {m.role}
                             </span>
                           </div>
-                          <div className="text-[11px] font-sans text-slate-500 truncate">{m.email}</div>
+                          <div className="text-[11px] font-sans text-neutral-500 dark:text-neutral-400 truncate">{m.email}</div>
                           <div className="flex items-center gap-2 pt-1">
                             <button
                               type="button"
@@ -2127,7 +2222,7 @@ export default function Dashboard() {
                                 setEditPasswordValue('')
                                 setEditRoleValue(m.role)
                               }}
-                              className="flex-1 py-2 text-xs font-sans border border-slate-200 rounded-lg text-slate-700 hover:border-black"
+                              className="flex-1 py-2 text-xs font-sans border border-neutral-200 dark:border-neutral-700 rounded-lg text-neutral-700 dark:text-neutral-200 hover:border-black dark:hover:border-neutral-400"
                             >
                               Edit Role / Password
                             </button>
@@ -2234,7 +2329,7 @@ export default function Dashboard() {
             {/* Modal: Edit Staff Member's Password & Role */}
             {editingStaffMember && (
               <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-                <div className="bg-white dark:bg-[#0D1320] rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-neutral-200 dark:border-neutral-800 space-y-4">
+                <div className="bg-white dark:bg-[#181818] rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-neutral-200 dark:border-neutral-800 space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-neutral-800">
                     <div className="min-w-0 pr-2">
                       <h4 className="font-bold text-neutral-900 dark:text-white">Edit Staff Credentials</h4>
@@ -2290,7 +2385,7 @@ export default function Dashboard() {
                           </svg>
                         </button>
                         {editRoleMenuOpen && (
-                          <div className="absolute left-0 right-0 mt-1 bg-white dark:bg-[#111827] border border-[#D3D5D7] dark:border-slate-700 rounded-xl shadow-lg py-1 z-30 text-xs">
+                          <div className="absolute left-0 right-0 mt-1 bg-white dark:bg-[#181818] border border-[#D3D5D7] dark:border-slate-700 rounded-xl shadow-lg py-1 z-30 text-xs">
                             {[
                               { value: 'writer', label: 'Staff Writer' },
                               { value: 'editor', label: 'Editor' },
@@ -2349,89 +2444,131 @@ export default function Dashboard() {
 
       {/* ── Sticky Mobile Publish Action Bar (Visible on < lg when in Writing Desk) ── */}
       {activeTab === 'editor' && (
-        <div className="lg:hidden fixed bottom-[56px] inset-x-0 z-20 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-xs border-t border-slate-200 dark:border-slate-800 px-3.5 py-2 flex items-center justify-between gap-2">
+        <div className="lg:hidden fixed bottom-[56px] inset-x-0 z-20 bg-white/95 dark:bg-[#181818]/95 backdrop-blur-xs border-t border-neutral-200 dark:border-neutral-800 px-3.5 py-2 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => publishArticle('draft')}
             disabled={savingDraft || publishing || !canEditCurrent}
-            className="px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold text-xs rounded-xl border border-slate-200 dark:border-slate-700 disabled:opacity-50 shrink-0"
+            className="px-3 py-2 bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-100 font-semibold text-xs rounded-xl border border-neutral-200 dark:border-neutral-700 disabled:opacity-50 shrink-0"
           >
             {savingDraft ? 'Saving...' : 'Save Draft'}
           </button>
+
+          <button
+            type="button"
+            onClick={() => setEditorMode((m) => (m === 'preview' ? 'edit' : 'preview'))}
+            className={`px-3.5 py-2 font-semibold text-xs rounded-xl border transition-colors shrink-0 ${editorMode === 'preview'
+                ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border-neutral-900 dark:border-white'
+                : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-100 border-neutral-200 dark:border-neutral-700'
+              }`}
+          >
+            {editorMode === 'preview' ? 'Write' : 'Preview'}
+          </button>
+
           <button
             type="button"
             onClick={() => publishArticle('published')}
             disabled={publishing || savingDraft || !canEditCurrent}
-            className="px-4 py-2 bg-red-600 text-white font-semibold text-xs rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 shrink-0"
+            className="px-4 py-2 bg-[#D60B19] text-white font-semibold text-xs rounded-xl hover:bg-[#B30915] transition-colors disabled:opacity-50 shrink-0"
           >
-            {publishing ? 'Publishing...' : editingId ? 'Update Live' : 'Publish Live'}
+            {publishing ? 'Publishing...' : editingId ? 'Update' : 'Publish'}
           </button>
         </div>
       )}
 
-      {/* ── Fixed Mobile Bottom Tab Bar (< sm) ── */}
-      <nav className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white dark:bg-[#111827] border-t border-slate-200 dark:border-slate-800 h-[56px] flex items-stretch">
+      {/* ── Fixed Mobile Bottom Tab Bar (< sm) with Squircle Bookmark Active Tag ── */}
+      <nav className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white dark:bg-[#181818] border-t border-neutral-200 dark:border-neutral-800 h-[56px] px-1.5 flex items-end overflow-hidden">
         <button
           type="button"
           onClick={() => setActiveTab('editor')}
-          className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans ${activeTab === 'editor' ? 'text-red-600 font-bold' : 'text-slate-400'
-            }`}
+          className="flex-1 flex items-center justify-center h-full pt-1"
         >
-          <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-            <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-          </svg>
-          Write
+          <span
+            className={`w-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-all ${activeTab === 'editor'
+                ? 'bg-[#D60B19]/12 dark:bg-white/10 text-[#D60B19] dark:text-white font-bold rounded-t-2xl px-2 pt-1.5 pb-2 -mb-1'
+                : 'text-neutral-400 dark:text-neutral-500 pb-1.5'
+              }`}
+          >
+            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+              <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+            </svg>
+            Write
+          </span>
         </button>
 
         <button
           type="button"
           onClick={() => { setActiveTab('archive'); fetchArchive() }}
-          className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans ${activeTab === 'archive' ? 'text-red-600 font-bold' : 'text-slate-400'
-            }`}
+          className="flex-1 flex items-center justify-center h-full pt-1"
         >
-          <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
-          </svg>
-          Articles
+          <span
+            className={`w-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-all ${activeTab === 'archive'
+                ? 'bg-[#D60B19]/12 dark:bg-white/10 text-[#D60B19] dark:text-white font-bold rounded-t-2xl px-2 pt-1.5 pb-2 -mb-1'
+                : 'text-neutral-400 dark:text-neutral-500 pb-1.5'
+              }`}
+          >
+            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+              <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
+            </svg>
+            Articles
+          </span>
         </button>
 
         <button
           type="button"
           onClick={() => { setActiveTab('drafts'); fetchDrafts() }}
-          className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans ${activeTab === 'drafts' ? 'text-red-600 font-bold' : 'text-slate-400'
-            }`}
+          className="flex-1 flex items-center justify-center h-full pt-1"
         >
-          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            <polyline points="14 2 14 8 20 8" />
-          </svg>
-          Drafts
+          <span
+            className={`w-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-all ${activeTab === 'drafts'
+                ? 'bg-[#D60B19]/12 dark:bg-white/10 text-[#D60B19] dark:text-white font-bold rounded-t-2xl px-2 pt-1.5 pb-2 -mb-1'
+                : 'text-neutral-400 dark:text-neutral-500 pb-1.5'
+              }`}
+          >
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+            </svg>
+            Drafts
+          </span>
         </button>
 
         {isStaffManager && (
           <button
             type="button"
             onClick={() => { setActiveTab('staff'); fetchStaff() }}
-            className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans ${activeTab === 'staff' ? 'text-red-600 font-bold' : 'text-slate-400'
-              }`}
+            className="flex-1 flex items-center justify-center h-full pt-1"
           >
-            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-              <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
-            </svg>
-            Staff
+            <span
+              className={`w-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-all ${activeTab === 'staff'
+                  ? 'bg-[#D60B19]/12 dark:bg-white/10 text-[#D60B19] dark:text-white font-bold rounded-t-2xl px-2 pt-1.5 pb-2 -mb-1'
+                  : 'text-neutral-400 dark:text-neutral-500 pb-1.5'
+                }`}
+            >
+              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+              </svg>
+              Staff
+            </span>
           </button>
         )}
 
         <button
           type="button"
           onClick={() => setActiveTab('profile')}
-          className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans ${activeTab === 'profile' ? 'text-red-600 font-bold' : 'text-slate-400'
-            }`}
+          className="flex-1 flex items-center justify-center h-full pt-1"
         >
-          <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
-          </svg>
-          Settings
+          <span
+            className={`w-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-all ${activeTab === 'profile'
+                ? 'bg-[#D60B19]/12 dark:bg-white/10 text-[#D60B19] dark:text-white font-bold rounded-t-2xl px-2 pt-1.5 pb-2 -mb-1'
+                : 'text-neutral-400 dark:text-neutral-500 pb-1.5'
+              }`}
+          >
+            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+            </svg>
+            Settings
+          </span>
         </button>
       </nav>
     </div>

@@ -103,7 +103,7 @@ export default function ShareButton({ title, slug, excerpt }: ShareButtonProps) 
       <div
         role="menu"
         aria-label="Share options"
-        className={`absolute bottom-full left-0 sm:left-auto sm:right-0 mb-2.5 z-30 max-w-[calc(100vw-2rem)] flex items-center gap-1.5 p-1.5 rounded-xl bg-white dark:bg-[#111827] border border-neutral-200 dark:border-neutral-700 shadow-xl transition-all duration-200 ease-out origin-bottom-left sm:origin-bottom-right ${
+        className={`absolute bottom-full left-0 sm:left-auto sm:right-0 mb-2.5 z-30 max-w-[calc(100vw-2rem)] flex items-center gap-1.5 p-1.5 rounded-xl bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-700 shadow-xl transition-all duration-200 ease-out origin-bottom-left sm:origin-bottom-right ${
           open
             ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
             : 'opacity-0 translate-y-2 scale-95 pointer-events-none'
@@ -227,7 +227,7 @@ export default function ShareButton({ title, slug, excerpt }: ShareButtonProps) 
         onClick={handleMainClick}
         aria-expanded={open}
         aria-label="Share article (copies title and link)"
-        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#0D1320] text-neutral-700 dark:text-neutral-200 hover:border-neutral-900 dark:hover:border-neutral-400 hover:text-black dark:hover:text-white active:scale-95 transition-all text-xs font-sans font-semibold"
+        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#181818] text-neutral-700 dark:text-neutral-200 hover:border-neutral-900 dark:hover:border-neutral-400 hover:text-black dark:hover:text-white active:scale-95 transition-all text-xs font-sans font-semibold"
       >
         {copied ? (
           <>

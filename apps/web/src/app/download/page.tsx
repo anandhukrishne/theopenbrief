@@ -8,11 +8,11 @@ export const metadata = {
 
 export default function DownloadPage() {
   return (
-    <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#080C14] text-neutral-900 dark:text-neutral-100 transition-colors">
+    <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors">
       <SiteHeader section={null} />
 
       <div className="max-w-3xl mx-auto px-6 py-24 sm:py-32 text-center">
-        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl border border-neutral-300 dark:border-neutral-800 bg-white dark:bg-[#0D1320] mb-6 shadow-xs">
+        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl border border-neutral-300 dark:border-neutral-800 bg-white dark:bg-[#181818] mb-6 shadow-xs">
           {/* Newspaper / Article Icon */}
           <svg
             className="w-7 h-7 text-neutral-900 dark:text-neutral-100"

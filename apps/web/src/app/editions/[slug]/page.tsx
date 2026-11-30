@@ -136,7 +136,7 @@ export default async function EditionDetailPage({ params }: Props) {
   })
 
   return (
-    <main className={`min-h-screen bg-[#FCFCFD] dark:bg-[#080C14] text-neutral-900 dark:text-neutral-100 transition-colors`}>
+    <main className={`min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors`}>
       <SiteHeader section="editions" />
 
       {/* Thematic Top Background Glow */}

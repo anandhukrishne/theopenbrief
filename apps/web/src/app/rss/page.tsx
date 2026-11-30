@@ -14,7 +14,7 @@ export default async function RssPage() {
   const feedUrl = 'https://theopenbrief.app/rss.xml'
 
   return (
-    <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#080C14] text-neutral-900 dark:text-neutral-100 transition-colors">
+    <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors">
       <SiteHeader section={null} />
 
       <div className="max-w-3xl mx-auto px-6 py-16 sm:py-24">

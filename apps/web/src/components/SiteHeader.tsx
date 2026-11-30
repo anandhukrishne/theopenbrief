@@ -16,7 +16,7 @@ export default function SiteHeader({ section }: { section?: string | null }) {
   const [open, setOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-30 border-b border-neutral-300 dark:border-neutral-800 bg-white/95 dark:bg-[#0B101B]/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-neutral-300 dark:border-neutral-800 bg-white/95 dark:bg-[#141414]/95 backdrop-blur">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
         {/* Brand Logo — always the main logo, never section-specific */}
         <Link href="/" className="shrink-0 flex items-center">
@@ -85,7 +85,7 @@ export default function SiteHeader({ section }: { section?: string | null }) {
 
       {/* Mobile Drawer */}
       {open && (
-        <div className="md:hidden border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0B101B] px-3 py-3 flex flex-col gap-1.5">
+        <div className="md:hidden border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141414] px-3 py-3 flex flex-col gap-1.5">
           <Link
             href="/"
             onClick={() => setOpen(false)}

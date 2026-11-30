@@ -134,13 +134,13 @@ export default function WebPUploader({
   return (
     <div className="space-y-3 font-sans">
       {coverImageUrl ? (
-        <div className="relative group border border-neutral-200 dark:border-neutral-800 rounded-xl overflow-hidden bg-white dark:bg-[#0D1320] shadow-xs">
+        <div className="relative group border border-neutral-200 dark:border-neutral-800 rounded-xl overflow-hidden bg-white dark:bg-[#181818] shadow-xs">
           <img
             src={coverImageUrl}
             alt="Cover preview"
             className="w-full aspect-[16/9] object-cover"
           />
-          <div className="p-3 bg-white dark:bg-[#0D1320] border-t border-neutral-100 dark:border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+          <div className="p-3 bg-white dark:bg-[#181818] border-t border-neutral-100 dark:border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
             <div className="space-y-0.5">
               {fileSizeInfo && <p className="text-[11px] font-sans text-neutral-400">{fileSizeInfo}</p>}
             </div>
@@ -179,7 +179,7 @@ export default function WebPUploader({
           onDragLeave={() => setDragOver(false)}
           onDrop={handleDrop}
           className={`border-2 border-dashed rounded-xl p-5 sm:p-6 text-center transition-all ${
-            dragOver ? 'border-neutral-900 dark:border-neutral-400 bg-neutral-100 dark:bg-neutral-800' : 'border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#0D1320] hover:border-neutral-400 dark:hover:border-neutral-500'
+            dragOver ? 'border-neutral-900 dark:border-neutral-400 bg-neutral-100 dark:bg-neutral-800' : 'border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#181818] hover:border-neutral-400 dark:hover:border-neutral-500'
           }`}
         >
           <input
