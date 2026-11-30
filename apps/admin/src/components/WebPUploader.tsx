@@ -134,21 +134,21 @@ export default function WebPUploader({
   return (
     <div className="space-y-3 font-sans">
       {coverImageUrl ? (
-        <div className="relative group border border-slate-200 rounded-xl overflow-hidden bg-white shadow-xs">
+        <div className="relative group border border-neutral-200 dark:border-neutral-800 rounded-xl overflow-hidden bg-white dark:bg-[#0D1320] shadow-xs">
           <img
             src={coverImageUrl}
             alt="Cover preview"
             className="w-full aspect-[16/9] object-cover"
           />
-          <div className="p-3 bg-white border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+          <div className="p-3 bg-white dark:bg-[#0D1320] border-t border-neutral-100 dark:border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
             <div className="space-y-0.5">
-              {fileSizeInfo && <p className="text-[11px] font-sans text-slate-400">{fileSizeInfo}</p>}
+              {fileSizeInfo && <p className="text-[11px] font-sans text-neutral-400">{fileSizeInfo}</p>}
             </div>
 
             <div className="flex items-center gap-2">
               <label
                 htmlFor={replaceInputId}
-                className="flex-1 sm:flex-none text-center px-3 py-2 sm:py-1 text-slate-700 hover:text-black font-medium border border-slate-200 rounded-lg bg-slate-50 cursor-pointer transition-colors"
+                className="flex-1 sm:flex-none text-center px-3 py-2 sm:py-1 text-neutral-700 dark:text-neutral-200 hover:text-black dark:hover:text-white font-medium border border-neutral-200 dark:border-neutral-700 rounded-lg bg-neutral-50 dark:bg-neutral-800 cursor-pointer transition-colors"
               >
                 {isBusy ? 'Uploading...' : 'Replace'}
               </label>
@@ -165,7 +165,7 @@ export default function WebPUploader({
                   type="button"
                   onClick={onRemove}
                   disabled={isBusy}
-                  className="flex-1 sm:flex-none text-center px-3 py-2 sm:py-1 text-red-600 hover:text-red-800 font-medium border border-red-100 rounded-lg hover:bg-red-50 transition-colors"
+                  className="flex-1 sm:flex-none text-center px-3 py-2 sm:py-1 text-[#D60B19] dark:text-red-400 hover:text-[#B30915] font-medium border border-red-200 dark:border-red-900/60 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
                 >
                   Remove
                 </button>
@@ -179,7 +179,7 @@ export default function WebPUploader({
           onDragLeave={() => setDragOver(false)}
           onDrop={handleDrop}
           className={`border-2 border-dashed rounded-xl p-5 sm:p-6 text-center transition-all ${
-            dragOver ? 'border-slate-900 bg-slate-100' : 'border-slate-200 bg-white hover:border-slate-400'
+            dragOver ? 'border-neutral-900 dark:border-neutral-400 bg-neutral-100 dark:bg-neutral-800' : 'border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#0D1320] hover:border-neutral-400 dark:hover:border-neutral-500'
           }`}
         >
           <input
@@ -191,18 +191,18 @@ export default function WebPUploader({
             className="hidden"
           />
           <label htmlFor={inputId} className="cursor-pointer block space-y-2">
-            <div className="mx-auto w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 text-lg">
+            <div className="mx-auto w-10 h-10 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-600 dark:text-neutral-300 text-lg">
               {isBusy ? (
-                <svg className="w-5 h-5 text-slate-600 animate-spin fill-current" viewBox="0 0 24 24">
+                <svg className="w-5 h-5 animate-spin fill-current" viewBox="0 0 24 24">
                   <path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/>
                 </svg>
               ) : (
-                <svg className="w-5 h-5 text-slate-600 fill-current" viewBox="0 0 24 24">
+                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
                   <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
                 </svg>
               )}
             </div>
-            <div className="text-sm font-semibold text-slate-800">
+            <div className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
               {statusLabel || 'Tap to Upload Image (WebP)'}
             </div>
           </label>

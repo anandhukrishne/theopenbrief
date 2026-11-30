@@ -415,6 +415,7 @@ export default function Dashboard() {
   }
 
   const handleUndo = () => {
+    if (editorMode === 'preview') setEditorMode('edit')
     if (historyIdxRef.current > 0) {
       historyIdxRef.current -= 1
       setContent(historyRef.current[historyIdxRef.current])
@@ -422,58 +423,77 @@ export default function Dashboard() {
   }
 
   const handleRedo = () => {
+    if (editorMode === 'preview') setEditorMode('edit')
     if (historyIdxRef.current < historyRef.current.length - 1) {
       historyIdxRef.current += 1
       setContent(historyRef.current[historyIdxRef.current])
     }
   }
 
-  // Insert markdown shortcut
+  // Insert markdown shortcut (auto-switches from Preview to Write if needed)
   const insertMarkdown = (before: string, after: string = '') => {
-    const textarea = textareaRef.current
-    if (!textarea) return
+    const apply = () => {
+      const textarea = textareaRef.current
+      if (!textarea) return
 
-    const start = textarea.selectionStart
-    const end = textarea.selectionEnd
-    const selectedText = content.substring(start, end)
-    const replacement = before + selectedText + after
+      const start = textarea.selectionStart
+      const end = textarea.selectionEnd
+      const selectedText = content.substring(start, end)
+      const replacement = before + selectedText + after
 
-    const newContent = content.substring(0, start) + replacement + content.substring(end)
-    updateContentWithHistory(newContent)
+      const newContent = content.substring(0, start) + replacement + content.substring(end)
+      updateContentWithHistory(newContent)
 
-    setTimeout(() => {
-      textarea.focus()
-      textarea.setSelectionRange(start + before.length, end + before.length)
-    }, 0)
+      setTimeout(() => {
+        textarea.focus()
+        textarea.setSelectionRange(start + before.length, end + before.length)
+      }, 0)
+    }
+
+    if (editorMode === 'preview') {
+      setEditorMode('edit')
+      setTimeout(apply, 20)
+    } else {
+      apply()
+    }
   }
 
-  // Insert markdown link
+  // Insert markdown link (auto-switches from Preview to Write if needed)
   const insertLink = () => {
-    const textarea = textareaRef.current
-    if (!textarea) return
+    const apply = () => {
+      const textarea = textareaRef.current
+      if (!textarea) return
 
-    const start = textarea.selectionStart
-    const end = textarea.selectionEnd
-    const selectedText = content.substring(start, end)
+      const start = textarea.selectionStart
+      const end = textarea.selectionEnd
+      const selectedText = content.substring(start, end)
 
-    if (selectedText.trim()) {
-      const replacement = `[${selectedText}](https://)`
-      const newContent = content.substring(0, start) + replacement + content.substring(end)
-      updateContentWithHistory(newContent)
-      setTimeout(() => {
-        textarea.focus()
-        const urlStart = start + selectedText.length + 3
-        const urlEnd = urlStart + 8
-        textarea.setSelectionRange(urlStart, urlEnd)
-      }, 10)
+      if (selectedText.trim()) {
+        const replacement = `[${selectedText}](https://)`
+        const newContent = content.substring(0, start) + replacement + content.substring(end)
+        updateContentWithHistory(newContent)
+        setTimeout(() => {
+          textarea.focus()
+          const urlStart = start + selectedText.length + 3
+          const urlEnd = urlStart + 8
+          textarea.setSelectionRange(urlStart, urlEnd)
+        }, 10)
+      } else {
+        const replacement = `[link text](https://)`
+        const newContent = content.substring(0, start) + replacement + content.substring(end)
+        updateContentWithHistory(newContent)
+        setTimeout(() => {
+          textarea.focus()
+          textarea.setSelectionRange(start + 1, start + 10)
+        }, 10)
+      }
+    }
+
+    if (editorMode === 'preview') {
+      setEditorMode('edit')
+      setTimeout(apply, 20)
     } else {
-      const replacement = `[link text](https://)`
-      const newContent = content.substring(0, start) + replacement + content.substring(end)
-      updateContentWithHistory(newContent)
-      setTimeout(() => {
-        textarea.focus()
-        textarea.setSelectionRange(start + 1, start + 10)
-      }, 10)
+      apply()
     }
   }
 
@@ -721,11 +741,11 @@ export default function Dashboard() {
   const isStaffManager = profile?.role === 'admin' || profile?.role === 'editor'
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 flex flex-col font-sans pb-20 sm:pb-0 transition-colors">
+    <div className="min-h-screen bg-[#FCFCFD] dark:bg-[#080C14] text-neutral-900 dark:text-neutral-100 flex flex-col font-sans pb-20 sm:pb-0 transition-colors">
       {/* ── Hierarchy: Full-Height Sidebar -> Sticky Header -> Body ── */}
       {/* Desktop Full-Height Collapsible Vertical Left Sidebar */}
       <aside
-        className={`hidden sm:flex fixed left-0 top-0 bottom-0 z-30 flex-col justify-between bg-[#E6EBF6]/55 dark:bg-[#111827] border-r border-[#D3D5D7] dark:border-slate-800 transition-all duration-200 ${sidebarOpen ? 'w-56 p-3' : 'w-16 p-2'
+        className={`hidden sm:flex fixed left-0 top-0 bottom-0 z-30 flex-col justify-between bg-[#F4F6FA] dark:bg-[#0B101B] border-r border-neutral-200 dark:border-neutral-800 transition-all duration-200 ${sidebarOpen ? 'w-56 p-3' : 'w-16 p-2'
           }`}
       >
         {/* Top of Sidebar: Menu Toggle + Vertical Navigation */}
@@ -734,7 +754,7 @@ export default function Dashboard() {
             type="button"
             onClick={() => setSidebarOpen((v) => !v)}
             title={sidebarOpen ? 'Collapse menu' : 'Expand menu'}
-            className={`w-full flex items-center ${sidebarOpen ? 'gap-3 px-3' : 'justify-center px-2'} py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors`}
+            className={`w-full flex items-center ${sidebarOpen ? 'gap-3 px-3' : 'justify-center px-2'} py-2.5 rounded-xl text-xs font-semibold text-neutral-500 dark:text-neutral-400 hover:bg-white dark:hover:bg-neutral-800/70 hover:text-neutral-900 dark:hover:text-white transition-colors`}
           >
             <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <line x1="3" y1="6" x2="21" y2="6" />
@@ -751,7 +771,7 @@ export default function Dashboard() {
               title="Writing Desk"
               className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-3' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'editor'
                   ? 'bg-[#D60B19] text-white shadow-xs font-semibold'
-                  : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                  : 'text-neutral-400 dark:text-neutral-500 hover:bg-white dark:hover:bg-neutral-800/70 hover:text-neutral-900 dark:hover:text-white'
                 }`}
             >
               <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
@@ -766,7 +786,7 @@ export default function Dashboard() {
               title={`Articles (${articles.length})`}
               className={`relative w-full ${sidebarOpen ? 'px-3 justify-start gap-3' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'archive'
                   ? 'bg-[#D60B19] text-white shadow-xs font-semibold'
-                  : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                  : 'text-neutral-400 dark:text-neutral-500 hover:bg-white dark:hover:bg-neutral-800/70 hover:text-neutral-900 dark:hover:text-white'
                 }`}
             >
               <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
@@ -775,7 +795,7 @@ export default function Dashboard() {
               {sidebarOpen ? (
                 <span className="flex items-center gap-2">
                   <span>Articles</span>
-                  <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${activeTab === 'archive' ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-800 text-[#003A9F] dark:text-slate-300 border border-[#D3D5D7] dark:border-slate-700'}`}>
+                  <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${activeTab === 'archive' ? 'bg-white/20 text-white' : 'bg-white dark:bg-neutral-800 text-[#003A9F] dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700'}`}>
                     {articles.length}
                   </span>
                 </span>
@@ -795,7 +815,7 @@ export default function Dashboard() {
                 title="Staff & Access"
                 className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-3' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'staff'
                     ? 'bg-[#D60B19] text-white shadow-xs font-semibold'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                    : 'text-neutral-400 dark:text-neutral-500 hover:bg-white dark:hover:bg-neutral-800/70 hover:text-neutral-900 dark:hover:text-white'
                   }`}
               >
                 <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
@@ -811,7 +831,7 @@ export default function Dashboard() {
               title={`Drafts (${drafts.length})`}
               className={`relative w-full ${sidebarOpen ? 'px-3 justify-start gap-3' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'drafts'
                   ? 'bg-[#D60B19] text-white shadow-xs font-semibold'
-                  : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                  : 'text-neutral-400 dark:text-neutral-500 hover:bg-white dark:hover:bg-neutral-800/70 hover:text-neutral-900 dark:hover:text-white'
                 }`}
             >
               <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -823,7 +843,7 @@ export default function Dashboard() {
               {sidebarOpen ? (
                 <span className="flex items-center gap-2">
                   <span>Drafts</span>
-                  <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${activeTab === 'drafts' ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-800 text-[#003A9F] dark:text-slate-300 border border-[#D3D5D7] dark:border-slate-700'}`}>
+                  <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${activeTab === 'drafts' ? 'bg-white/20 text-white' : 'bg-white dark:bg-neutral-800 text-[#003A9F] dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700'}`}>
                     {drafts.length}
                   </span>
                 </span>
@@ -839,14 +859,14 @@ export default function Dashboard() {
         </div>
 
         {/* Bottom of Sidebar: FAQ + Profile Photo (Settings) + Sign Out */}
-        <div className="space-y-1.5 pt-3 border-t border-[#D3D5D7] dark:border-slate-800">
+        <div className="space-y-1.5 pt-3 border-t border-neutral-200 dark:border-neutral-800">
           <button
             type="button"
             onClick={() => setActiveTab('faq')}
             title="FAQ"
             className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-3' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'faq'
                 ? 'bg-[#D60B19] text-white shadow-xs font-semibold'
-                : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                : 'text-neutral-400 dark:text-neutral-500 hover:bg-white dark:hover:bg-neutral-800/70 hover:text-neutral-900 dark:hover:text-white'
               }`}
           >
             <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -863,14 +883,14 @@ export default function Dashboard() {
             title="Profile & Settings"
             className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-3' : 'px-2 justify-center'} py-2 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'profile'
                 ? 'bg-[#D60B19] text-white shadow-xs font-semibold'
-                : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                : 'text-neutral-400 dark:text-neutral-500 hover:bg-white dark:hover:bg-neutral-800/70 hover:text-neutral-900 dark:hover:text-white'
               }`}
           >
-            <div className={`w-6 h-6 rounded-full overflow-hidden border shrink-0 flex items-center justify-center ${activeTab === 'profile' ? 'border-white/60 bg-white/20' : 'border-[#D3D5D7] dark:border-slate-700 bg-white dark:bg-slate-800'}`}>
+            <div className={`w-6 h-6 rounded-full overflow-hidden border shrink-0 flex items-center justify-center ${activeTab === 'profile' ? 'border-white/60 bg-white/20' : 'border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800'}`}>
               {profileAvatarUrl ? (
                 <img src={profileAvatarUrl} alt={profile?.name || 'Profile'} className="w-full h-full object-cover" />
               ) : (
-                <span className={`text-[10px] font-bold ${activeTab === 'profile' ? 'text-white' : 'text-[#003A9F] dark:text-slate-200'}`}>
+                <span className={`text-[10px] font-bold ${activeTab === 'profile' ? 'text-white' : 'text-[#003A9F] dark:text-neutral-200'}`}>
                   {(profile?.name || 'A').slice(0, 2).toUpperCase()}
                 </span>
               )}
@@ -882,7 +902,7 @@ export default function Dashboard() {
             type="button"
             onClick={handleLogout}
             title="Sign Out"
-            className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-3' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-[#D60B19] dark:hover:text-rose-400 transition-all flex items-center`}
+            className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-3' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium text-neutral-400 dark:text-neutral-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-[#D60B19] dark:hover:text-rose-400 transition-all flex items-center`}
           >
             <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
               <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
@@ -894,8 +914,8 @@ export default function Dashboard() {
 
       {/* Main Column (to the right of Sidebar) */}
       <div className={`flex-1 flex flex-col min-w-0 transition-all duration-200 ${sidebarOpen ? 'sm:pl-56' : 'sm:pl-16'}`}>
-        {/* Sticky Header (No Logo; Toolbar + Publish on Editor, Clean Page Title elsewhere) */}
-        <header className="sticky top-0 z-20 min-h-[56px] bg-white/95 dark:bg-[#111827]/95 backdrop-blur-xs border-b border-[#D3D5D7] dark:border-slate-800 px-3.5 sm:px-6 py-2 flex items-center justify-between gap-3">
+        {/* Sticky Header (Toolbar + Publish on Editor, Brand Logo elsewhere) */}
+        <header className="sticky top-0 z-20 min-h-[56px] bg-white/95 dark:bg-[#0D1320]/95 backdrop-blur-xs border-b border-neutral-200 dark:border-neutral-800 px-3.5 sm:px-6 py-2 flex items-center justify-between gap-3">
           {activeTab === 'editor' ? (
             <div className="flex items-center gap-2 min-w-0 flex-1 overflow-x-auto">
               <div className="flex items-center gap-0.5 text-xs shrink-0">
@@ -1081,16 +1101,14 @@ export default function Dashboard() {
               </div>
             </div>
           ) : (
-            <div className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">
-              {activeTab === 'archive'
-                ? 'Published Articles'
-                : activeTab === 'drafts'
-                  ? 'Saved Drafts'
-                  : activeTab === 'staff'
-                    ? 'Staff & Access'
-                    : activeTab === 'faq'
-                      ? 'Author Studio FAQ'
-                      : 'Profile & Settings'}
+            <div className="flex items-center gap-2.5 shrink-0">
+              <img src="/favicon.png" alt="TheOpenBrief" className="w-7 h-7 rounded object-contain shadow-xs" />
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-sm sm:text-base tracking-tight text-neutral-900 dark:text-white">TheOpenBrief</span>
+                <span className="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#E6EBF6] dark:bg-neutral-800 text-[#003A9F] dark:text-neutral-300">
+                  Studio
+                </span>
+              </div>
             </div>
           )}
 
@@ -1098,12 +1116,12 @@ export default function Dashboard() {
           <div className="flex items-center gap-2.5 shrink-0">
             {activeTab === 'editor' && (
               <div className="hidden sm:block relative" ref={publishMenuRef}>
-                <div className="flex items-stretch rounded-xl overflow-hidden shadow-xs">
+                <div className="inline-flex items-stretch h-9 rounded-lg overflow-hidden shadow-xs border border-[#B30915]">
                   <button
                     type="button"
                     onClick={() => publishArticle('published')}
                     disabled={publishing || savingDraft || !canEditCurrent}
-                    className="py-2 px-4 bg-[#D60B19] hover:bg-[#B30915] text-white font-semibold text-xs transition-colors disabled:opacity-50"
+                    className="px-4 bg-[#D60B19] hover:bg-[#B30915] text-white font-semibold text-xs transition-colors disabled:opacity-50"
                   >
                     {publishing
                       ? 'Publishing...'
@@ -1120,7 +1138,7 @@ export default function Dashboard() {
                     disabled={publishing || savingDraft || !canEditCurrent}
                     title="More publishing actions"
                     aria-label="More publishing actions"
-                    className="px-2.5 py-2 bg-[#D60B19] hover:bg-[#B30915] text-white transition-colors disabled:opacity-50 flex items-center justify-center"
+                    className="px-2.5 bg-[#D60B19] hover:bg-[#B30915] text-white transition-colors disabled:opacity-50 flex items-center justify-center"
                   >
                     <svg className={`w-3.5 h-3.5 transition-transform ${publishMenuOpen ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="currentColor">
                       <path d="M7 10l5 5 5-5z" />
@@ -1224,12 +1242,12 @@ export default function Dashboard() {
         {activeTab === 'editor' && (
           <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
             {/* Primary Writing Area (9 cols) */}
-            <div className="lg:col-span-9 bg-white dark:bg-[#111827] border border-[#D3D5D7] dark:border-slate-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
-              {/* Traffic-Light Article Status Pill (No dots: Green Shield Check / Red Warning / Yellow Info) */}
+            <div className="lg:col-span-9 bg-white dark:bg-[#0D1320] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
+              {/* Traffic-Light Article Status Box (Green Shield Check / Red Warning / Yellow Info) */}
               <div className="flex items-center justify-between gap-3">
                 <div className="inline-flex items-center">
                   {editingStatus === 'published' ? (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                       <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                         <polyline points="9 12 11 14 15 10" />
@@ -1237,7 +1255,7 @@ export default function Dashboard() {
                       <span>Published</span>
                     </span>
                   ) : editingStatus === 'draft' ? (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
                       <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                         <circle cx="12" cy="12" r="10" />
                         <line x1="12" y1="16" x2="12" y2="12" />
@@ -1246,7 +1264,7 @@ export default function Dashboard() {
                       <span>Draft Saved</span>
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-50 dark:bg-red-950/50 text-[#D60B19] dark:text-red-300 border border-red-200 dark:border-red-800">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-red-50 dark:bg-red-950/50 text-[#D60B19] dark:text-red-300 border border-red-200 dark:border-red-800">
                       <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                         <line x1="12" y1="9" x2="12" y2="13" />
@@ -1256,23 +1274,16 @@ export default function Dashboard() {
                     </span>
                   )}
                 </div>
-
-                <span className="text-[11px] font-sans text-slate-400">
-                  {wordCount} words • {readTime} min read
-                </span>
               </div>
 
               {/* Publication Pillar Selector (Horizontal scroll on mobile, 5-col grid on sm+) */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-[11px] font-sans uppercase tracking-widest text-slate-400 font-semibold">
+                  <label className="text-[11px] font-sans uppercase tracking-widest text-neutral-400 font-semibold">
                     Section
                   </label>
-                  <span className="text-[11px] font-sans text-slate-400 sm:hidden">
-                    {wordCount}w • {readTime}m
-                  </span>
                 </div>
-                <div className="flex sm:grid sm:grid-cols-6 gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x">
+                <div className="flex sm:grid sm:grid-cols-5 gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x">
                   {[
                     {
                       id: 'journal',
@@ -1343,37 +1354,6 @@ export default function Dashboard() {
                 </div>
               </div>
 
-              {/* Story of the Day Toggle */}
-              <div className="p-3 bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-xl flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <span className="text-xs font-sans font-bold text-slate-900 dark:text-slate-100 block">
-                    Feature as Story of the Day
-                  </span>
-                </div>
-                <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                  <input
-                    type="checkbox"
-                    checked={isStoryOfTheDay}
-                    onChange={(e) => setIsStoryOfTheDay(e.target.checked)}
-                    className="sr-only peer"
-                  />
-                  <div className="w-9 h-5 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-red-600"></div>
-                </label>
-              </div>
-
-              {/* Author Attribution Card */}
-              <div className="px-3 py-2.5 bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-xl flex items-center justify-between text-xs font-sans text-slate-600 dark:text-slate-300">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                  <span className="truncate">
-                    Byline: <strong className="text-slate-900 dark:text-white">{profile?.name || 'Verified Author'}</strong>
-                  </span>
-                </div>
-                <span className="hidden sm:inline text-[11px] text-slate-400 shrink-0">
-                  {wordCount} words • {readTime} min read
-                </span>
-              </div>
-
               {/* Title Input */}
               <div>
                 <input
@@ -1382,7 +1362,7 @@ export default function Dashboard() {
                   onChange={handleTitleChange}
                   required
                   placeholder="Article Headline..."
-                  className="w-full text-xl sm:text-4xl font-extrabold text-slate-900 dark:text-white placeholder:text-slate-300 dark:placeholder:text-slate-600 border-none outline-none focus:ring-0 p-0 leading-tight bg-transparent tracking-tight"
+                  className="w-full text-xl sm:text-4xl font-extrabold text-neutral-900 dark:text-white placeholder:text-neutral-300 dark:placeholder:text-neutral-600 border-none outline-none focus:ring-0 p-0 leading-tight bg-transparent tracking-tight"
                 />
               </div>
 
@@ -1478,7 +1458,23 @@ export default function Dashboard() {
                       />
                     </div>
 
-                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+                    {/* Story of the Day Toggle (moved into Media & Metadata) */}
+                    <div className="p-2.5 bg-neutral-50 dark:bg-neutral-900/70 border border-neutral-200 dark:border-neutral-800 rounded-xl flex items-center justify-between gap-3">
+                      <span className="text-xs font-sans font-semibold text-neutral-800 dark:text-neutral-200">
+                        Story of the Day
+                      </span>
+                      <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                        <input
+                          type="checkbox"
+                          checked={isStoryOfTheDay}
+                          onChange={(e) => setIsStoryOfTheDay(e.target.checked)}
+                          className="sr-only peer"
+                        />
+                        <div className="w-9 h-5 bg-neutral-300 dark:bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neutral-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#D60B19]"></div>
+                      </label>
+                    </div>
+
+                    <div className="pt-2 border-t border-neutral-100 dark:border-neutral-800">
                       <button
                         type="button"
                         onClick={() => setShowSlugMeta((v) => !v)}
@@ -1541,9 +1537,9 @@ export default function Dashboard() {
 
         {/* ── TAB 2: Articles Archive ── */}
         {activeTab === 'archive' && (
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
-            <div className="pb-4 sm:pb-6 border-b border-slate-200">
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Published Articles</h2>
+          <div className="bg-white dark:bg-[#0D1320] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
+            <div className="pb-4 sm:pb-5 border-b border-neutral-200 dark:border-neutral-800">
+              <h2 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-white tracking-tight">Published Articles</h2>
             </div>
 
             {/* Filter Strip */}
@@ -1553,9 +1549,9 @@ export default function Dashboard() {
                   key={sec}
                   type="button"
                   onClick={() => setArchiveFilter(sec)}
-                  className={`px-3 py-1.5 rounded-lg border capitalize shrink-0 ${archiveFilter === sec
-                      ? 'bg-slate-900 text-white border-slate-900'
-                      : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
+                  className={`px-3 py-1.5 rounded-lg border capitalize shrink-0 transition-colors ${archiveFilter === sec
+                      ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border-neutral-900 dark:border-white font-semibold'
+                      : 'bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 hover:border-neutral-400 dark:hover:border-neutral-500'
                     }`}
                 >
                   {sec === 'standalone' ? 'General' : sec}
@@ -1564,22 +1560,22 @@ export default function Dashboard() {
             </div>
 
             {loadingArticles ? (
-              <div className="py-12 text-center text-sm font-sans text-slate-400">
+              <div className="py-12 text-center text-sm font-sans text-neutral-400">
                 Loading published articles...
               </div>
             ) : filteredArticles.length === 0 ? (
-              <div className="py-12 text-center text-sm text-slate-500 space-y-3">
+              <div className="py-12 text-center text-sm text-neutral-500 dark:text-neutral-400 space-y-3">
                 <p>No articles found in this section.</p>
                 <button
                   type="button"
                   onClick={() => setActiveTab('editor')}
-                  className="px-4 py-2 bg-slate-900 text-white rounded-lg text-xs font-sans"
+                  className="px-4 py-2 bg-[#D60B19] text-white rounded-lg text-xs font-sans font-semibold hover:bg-[#B30915]"
                 >
                   Draft First Article →
                 </button>
               </div>
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-neutral-100 dark:divide-neutral-800 space-y-2">
                 {filteredArticles.map((art) => {
                   const canManage =
                     profile?.role === 'admin' ||
@@ -1589,40 +1585,40 @@ export default function Dashboard() {
                   return (
                     <div
                       key={art.id}
-                      className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/50 sm:p-3 rounded-xl transition-colors"
+                      className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-neutral-50/70 dark:hover:bg-neutral-900/50 sm:px-3 rounded-xl transition-colors"
                     >
-                      <div className="space-y-1 min-w-0">
+                      <div className="space-y-1.5 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[10px] font-sans uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
+                          <span className="text-[10px] font-sans uppercase tracking-wider px-2 py-0.5 rounded bg-[#E6EBF6] dark:bg-neutral-800 text-[#003A9F] dark:text-neutral-200 font-semibold">
                             {art.section === 'standalone' ? 'general' : art.section}
                           </span>
                           {art.is_story_of_the_day && (
-                            <span className="text-[10px] font-sans uppercase tracking-wider px-2 py-0.5 rounded bg-red-600 text-white font-bold">
+                            <span className="text-[10px] font-sans uppercase tracking-wider px-2 py-0.5 rounded bg-[#D60B19] text-white font-bold">
                               Story of the Day
                             </span>
                           )}
-                          <span className="text-xs font-sans text-slate-400">
+                          <span className="text-xs font-sans text-neutral-400">
                             {new Date(art.published_at).toLocaleDateString()}
                           </span>
                         </div>
-                        <h3 className="font-bold text-slate-900 text-base leading-snug">{art.title}</h3>
-                        <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 font-sans">
+                        <h3 className="font-bold text-neutral-900 dark:text-white text-base leading-snug">{art.title}</h3>
+                        <div className="hidden sm:flex flex-wrap items-center gap-4 text-xs text-neutral-500 dark:text-neutral-400 font-sans">
                           <span className="inline-flex items-center gap-1.5">
-                            <svg className="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <svg className="w-3.5 h-3.5 text-neutral-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                               <circle cx="12" cy="7" r="4" />
                             </svg>
                             {art.author_name}
                           </span>
                           <span className="inline-flex items-center gap-1.5">
-                            <svg className="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <svg className="w-3.5 h-3.5 text-neutral-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                               <circle cx="12" cy="12" r="10" />
                               <polyline points="12 6 12 12 16 14" />
                             </svg>
                             {art.read_time_minutes} min
                           </span>
                           <span className="inline-flex items-center gap-1.5 break-all">
-                            <svg className="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <svg className="w-3.5 h-3.5 text-neutral-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                               <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
                               <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
                             </svg>
@@ -1638,8 +1634,8 @@ export default function Dashboard() {
                               type="button"
                               onClick={() => handleToggleStoryOfTheDay(art.id, Boolean(art.is_story_of_the_day))}
                               className={`px-3 py-2 sm:py-1.5 text-xs font-sans border rounded-lg transition-colors text-center ${art.is_story_of_the_day
-                                  ? 'bg-red-50 text-red-700 border-red-300 hover:bg-red-100'
-                                  : 'bg-white text-slate-700 border-slate-200 hover:border-slate-900'
+                                  ? 'bg-red-50 dark:bg-red-950/40 text-[#D60B19] dark:text-red-300 border-red-300 dark:border-red-900 hover:bg-red-100'
+                                  : 'bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-200 border-neutral-200 dark:border-neutral-700 hover:border-neutral-900 dark:hover:border-neutral-400'
                                 }`}
                             >
                               {art.is_story_of_the_day ? 'Unpin Lead' : 'Set as Lead'}
@@ -1647,26 +1643,26 @@ export default function Dashboard() {
                             <button
                               type="button"
                               onClick={() => editArticle(art.id)}
-                              className="flex-1 sm:flex-none px-3.5 py-2 sm:py-1.5 text-xs font-sans bg-white border border-slate-200 rounded-lg hover:border-black transition-colors text-center"
+                              className="flex-1 sm:flex-none px-3.5 py-2 sm:py-1.5 text-xs font-sans bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-lg hover:border-black dark:hover:border-neutral-400 transition-colors text-center"
                             >
                               Edit
                             </button>
                             <button
                               type="button"
                               onClick={() => handleDeleteArticle(art.id, art.title)}
-                              className="flex-1 sm:flex-none px-3.5 py-2 sm:py-1.5 text-xs font-sans text-red-600 bg-white border border-red-200 rounded-lg hover:bg-red-50 transition-colors text-center"
+                              className="flex-1 sm:flex-none px-3.5 py-2 sm:py-1.5 text-xs font-sans text-[#D60B19] dark:text-red-400 bg-white dark:bg-neutral-900 border border-red-200 dark:border-red-900/60 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors text-center"
                             >
                               Delete
                             </button>
                           </>
                         ) : (
-                          <span className="text-xs font-sans text-slate-400 italic">Read-only</span>
+                          <span className="text-xs font-sans text-neutral-400 italic">Read-only</span>
                         )}
                         <a
                           href={`https://theopenbrief.app/articles/${art.slug}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="px-3 py-2 sm:py-1.5 text-xs font-sans text-slate-600 border border-slate-200 sm:border-transparent rounded-lg hover:text-black shrink-0"
+                          className="px-3 py-2 sm:py-1.5 text-xs font-sans text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 sm:border-transparent rounded-lg hover:text-black dark:hover:text-white shrink-0"
                         >
                           Live ↗
                         </a>
@@ -2156,7 +2152,7 @@ export default function Dashboard() {
                   <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-slate-200 text-slate-400 font-sans text-[10px] uppercase tracking-wider">
+                        <tr className="border-b border-neutral-200 dark:border-neutral-800 text-neutral-400 font-sans text-[10px] uppercase tracking-wider">
                           <th className="pb-3 font-semibold">Staff Member</th>
                           <th className="pb-3 font-semibold">Username</th>
                           <th className="pb-3 font-semibold">Password</th>
@@ -2164,32 +2160,32 @@ export default function Dashboard() {
                           <th className="pb-3 font-semibold text-right">Manage</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
                         {staffList.map((m) => {
                           const isSelf = m.id === profile?.id
                           return (
-                            <tr key={m.id} className="hover:bg-slate-50/50 transition-colors">
+                            <tr key={m.id} className="hover:bg-neutral-50/50 dark:hover:bg-neutral-900/40 transition-colors">
                               <td className="py-3.5 pr-3">
-                                <div className="font-bold text-slate-900">{m.name}</div>
-                                <div className="text-[11px] text-slate-500 font-normal">
+                                <div className="font-bold text-neutral-900 dark:text-white">{m.name}</div>
+                                <div className="text-[11px] text-neutral-500 dark:text-neutral-400 font-normal">
                                   {m.beat || (m.role === 'admin' ? 'Editor-in-Chief' : 'Staff Contributor')}
                                 </div>
                               </td>
-                              <td className="py-3.5 pr-3 font-sans text-slate-600 text-[11px]">
+                              <td className="py-3.5 pr-3 font-sans text-neutral-600 dark:text-neutral-300 text-[11px]">
                                 {m.email}
                               </td>
-                              <td className="py-3.5 pr-3 font-sans text-slate-700">
-                                <span className="bg-slate-100 text-slate-500 px-2 py-0.5 rounded text-[10px] uppercase font-semibold">
+                              <td className="py-3.5 pr-3 font-sans text-neutral-700 dark:text-neutral-300">
+                                <span className="bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-300 px-2 py-0.5 rounded text-[10px] uppercase font-semibold">
                                   Supabase Auth (Hashed)
                                 </span>
                               </td>
                               <td className="py-3.5 pr-3">
                                 <span
                                   className={`uppercase text-[10px] px-2 py-0.5 rounded font-bold inline-block font-sans ${m.role === 'admin'
-                                      ? 'bg-rose-100 text-rose-800'
+                                      ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
                                       : m.role === 'editor'
-                                        ? 'bg-amber-100 text-amber-800'
-                                        : 'bg-slate-200 text-slate-700'
+                                        ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                                        : 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'
                                     }`}
                                 >
                                   {m.role}
@@ -2203,7 +2199,7 @@ export default function Dashboard() {
                                     setEditPasswordValue('')
                                     setEditRoleValue(m.role)
                                   }}
-                                  className="p-1.5 text-slate-500 hover:text-black hover:bg-slate-100 rounded transition-colors inline-block"
+                                  className="p-1.5 text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded transition-colors inline-block"
                                   title="Edit Password / Role"
                                 >
                                   <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -2211,12 +2207,12 @@ export default function Dashboard() {
                                   </svg>
                                 </button>
                                 {isSelf ? (
-                                  <span className="text-[10px] font-sans text-slate-400 italic">(You)</span>
+                                  <span className="text-[10px] font-sans text-neutral-400 italic">(You)</span>
                                 ) : (
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteStaff(m.id, m.name)}
-                                    className="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded transition-colors inline-block"
+                                    className="p-1.5 text-[#D60B19] dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded transition-colors inline-block"
                                     title="Revoke Access"
                                   >
                                     <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -2237,19 +2233,19 @@ export default function Dashboard() {
 
             {/* Modal: Edit Staff Member's Password & Role */}
             {editingStaffMember && (
-              <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-                <div className="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-slate-200 space-y-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+                <div className="bg-white dark:bg-[#0D1320] rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-neutral-200 dark:border-neutral-800 space-y-4">
+                  <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-neutral-800">
                     <div className="min-w-0 pr-2">
-                      <h4 className="font-bold text-slate-900">Edit Staff Credentials</h4>
-                      <p className="text-xs text-slate-500 font-sans mt-0.5 truncate">
+                      <h4 className="font-bold text-neutral-900 dark:text-white">Edit Staff Credentials</h4>
+                      <p className="text-xs text-neutral-500 dark:text-neutral-400 font-sans mt-0.5 truncate">
                         {editingStaffMember.name} ({editingStaffMember.email})
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setEditingStaffMember(null)}
-                      className="p-1.5 text-slate-400 hover:text-slate-700"
+                      className="p-1.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
                     >
                       <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                         <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
