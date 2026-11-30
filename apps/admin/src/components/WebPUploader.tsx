@@ -9,6 +9,7 @@ interface Props {
   onRemove?: () => void
   folder?: 'articles' | 'avatars'
   slug?: string
+  compact?: boolean
 }
 
 function dataUrlToBlob(dataUrl: string): Blob {
@@ -29,6 +30,7 @@ export default function WebPUploader({
   onRemove,
   folder = 'articles',
   slug = 'image',
+  compact = false,
 }: Props) {
   const inputId = useId()
   const replaceInputId = useId()
@@ -94,6 +96,40 @@ export default function WebPUploader({
   }
 
   const isBusy = Boolean(statusLabel)
+
+  if (compact) {
+    return (
+      <div className="space-y-1.5 font-sans">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <label
+            htmlFor={coverImageUrl ? replaceInputId : inputId}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-red-600 hover:bg-red-700 text-white cursor-pointer transition-colors shadow-xs"
+          >
+            <span>+</span>
+            <span>{isBusy ? statusLabel : coverImageUrl ? 'Change Image' : 'Upload Image'}</span>
+          </label>
+          <input
+            type="file"
+            id={coverImageUrl ? replaceInputId : inputId}
+            accept="image/*"
+            onChange={handleFileChange}
+            disabled={isBusy}
+            className="hidden"
+          />
+          {coverImageUrl && onRemove && (
+            <button
+              type="button"
+              onClick={onRemove}
+              className="px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+            >
+              Remove Image
+            </button>
+          )}
+        </div>
+        {errorMsg && <p className="text-[11px] text-rose-600">{errorMsg}</p>}
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-3 font-sans">

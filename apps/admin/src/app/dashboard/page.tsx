@@ -57,6 +57,7 @@ export default function Dashboard() {
 
   // Current View
   const [activeTab, setActiveTab] = useState<'editor' | 'archive' | 'profile' | 'staff'>('editor')
+  const [sidebarOpen, setSidebarOpen] = useState(true)
   const [editorMode, setEditorMode] = useState<'edit' | 'split' | 'preview'>('edit')
   const [mobileCoverOpen, setMobileCoverOpen] = useState(true)
   const [mobileMetaOpen, setMobileMetaOpen] = useState(false)
@@ -773,89 +774,53 @@ export default function Dashboard() {
         className="hidden"
       />
 
-      {/* ── Top Header: TOB Brand Mark Only ── */}
+      {/* ── Top Header: TOB Brand Mark + Title + User Avatar ── */}
       <header className="sticky top-0 z-30 h-14 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-2">
-        <div className="flex items-center shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
           <img src="/favicon.png" alt="TheOpenBrief" className="w-8 h-8 rounded object-contain shadow-xs" />
+          <span className="font-bold text-sm sm:text-base tracking-tight text-slate-900">TheOpenBrief</span>
         </div>
 
-        {/* Mobile-only quick actions (since sidebar is hidden on < sm) */}
-        <div className="flex sm:hidden items-center gap-2">
+        {/* Right Header: Mobile + New & User Avatar */}
+        <div className="flex items-center gap-2.5">
           {activeTab === 'editor' && editingId && (
             <button
               type="button"
               onClick={resetForm}
-              className="px-2.5 py-1.5 text-[11px] font-sans bg-slate-100 text-slate-700 rounded-lg border border-slate-200"
+              className="sm:hidden px-2.5 py-1.5 text-[11px] font-sans bg-slate-100 text-slate-700 rounded-lg border border-slate-200"
             >
               + New
             </button>
           )}
-        </div>
-      </header>
 
-      {/* ── Body Shell: Vertical Left Sidebar + Main Workspace ── */}
-      <div className="flex-1 flex min-w-0">
-        {/* Desktop Vertical Left Sidebar */}
-        <aside className="hidden sm:flex w-56 lg:w-60 shrink-0 flex-col justify-between bg-white border-r border-slate-200 sticky top-14 h-[calc(100vh-3.5rem)] p-3.5">
-          {/* Top of Sidebar: Vertical Navigation */}
-          <nav className="space-y-1">
+          <div className="relative" ref={dropdownRef}>
             <button
               type="button"
-              onClick={() => setActiveTab('editor')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-medium transition-all flex items-center gap-2.5 ${activeTab === 'editor'
-                  ? 'bg-slate-900 text-white shadow-xs font-semibold'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
+              onClick={() => setProfileDropdownOpen((v) => !v)}
+              title={profile?.name || 'Author'}
+              className="flex items-center gap-2 p-1 rounded-full hover:bg-slate-100 transition-colors cursor-pointer"
             >
-              <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
-                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-              </svg>
-              <span>Writing Desk</span>
+              <div className="w-8 h-8 rounded-full overflow-hidden border border-red-200 bg-red-50 flex items-center justify-center shrink-0">
+                {profileAvatarUrl ? (
+                  <img src={profileAvatarUrl} alt={profile?.name || 'Author'} className="w-full h-full object-cover" />
+                ) : (
+                  <span className="text-xs font-bold text-red-700">
+                    {(profile?.name || 'A').slice(0, 2).toUpperCase()}
+                  </span>
+                )}
+              </div>
             </button>
 
-            <button
-              type="button"
-              onClick={() => { setActiveTab('archive'); fetchArchive() }}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-medium transition-all flex items-center justify-between gap-2 ${activeTab === 'archive'
-                  ? 'bg-slate-900 text-white shadow-xs font-semibold'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-            >
-              <span className="flex items-center gap-2.5">
-                <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
-                  <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
-                </svg>
-                <span>Articles</span>
-              </span>
-              <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${activeTab === 'archive' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}`}>
-                {articles.length}
-              </span>
-            </button>
-
-            {isStaffManager && (
-              <button
-                type="button"
-                onClick={() => { setActiveTab('staff'); fetchStaff() }}
-                className={`w-full px-3 py-2.5 rounded-xl text-xs font-medium transition-all flex items-center gap-2.5 ${activeTab === 'staff'
-                    ? 'bg-slate-900 text-white shadow-xs font-semibold'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                  }`}
-              >
-                <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
-                  <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
-                </svg>
-                <span>Staff &amp; Access</span>
-              </button>
-            )}
-          </nav>
-
-          {/* Bottom of Sidebar: User Profile & Role Badge */}
-          <div className="relative pt-3 border-t border-slate-100" ref={dropdownRef}>
             {profileDropdownOpen && (
-              <div className="absolute bottom-full left-0 right-0 mb-2 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50 text-xs font-sans">
+              <div className="absolute right-0 mt-1.5 w-60 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50 text-xs font-sans">
                 <div className="px-3.5 py-2 border-b border-slate-100">
-                  <div className="font-semibold text-slate-900 truncate">{profile?.name || 'Author'}</div>
-                  <div className="text-slate-400 font-sans text-[11px] truncate">{profile?.email}</div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-slate-900 truncate">{profile?.name || 'Author'}</span>
+                    <span className="uppercase text-[9px] px-1.5 py-0.5 rounded font-bold bg-red-100 text-red-700 shrink-0">
+                      {profile?.role || 'Author'}
+                    </span>
+                  </div>
+                  <div className="text-slate-400 font-sans text-[11px] truncate mt-0.5">{profile?.email}</div>
                 </div>
 
                 <button
@@ -884,7 +849,7 @@ export default function Dashboard() {
                     <svg className="w-4 h-4 fill-current text-slate-400" viewBox="0 0 24 24">
                       <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
                     </svg>
-                    Staff &amp; Password Access
+                    Staff &amp; Access
                   </button>
                 )}
 
@@ -902,34 +867,118 @@ export default function Dashboard() {
                 </button>
               </div>
             )}
+          </div>
+        </div>
+      </header>
+
+      {/* ── Body Shell: Collapsible Vertical Left Sidebar + Main Workspace ── */}
+      <div className="flex-1 flex min-w-0">
+        {/* Desktop Collapsible Vertical Left Sidebar */}
+        <aside
+          className={`hidden sm:flex shrink-0 flex-col justify-between bg-[#F3F4F6] border-r border-slate-200 sticky top-14 h-[calc(100vh-3.5rem)] transition-all duration-200 ${sidebarOpen ? 'w-56 p-3' : 'w-16 p-2'
+            }`}
+        >
+          {/* Top of Sidebar: Menu Toggle + Vertical Navigation */}
+          <div className="space-y-3">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen((v) => !v)}
+              title={sidebarOpen ? 'Collapse menu' : 'Expand menu'}
+              className={`w-full flex items-center ${sidebarOpen ? 'gap-2.5 px-3' : 'justify-center px-2'} py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-white/70 hover:text-slate-900 transition-colors`}
+            >
+              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+              {sidebarOpen && <span>Menu</span>}
+            </button>
+
+            <nav className="space-y-1">
+              <button
+                type="button"
+                onClick={() => setActiveTab('editor')}
+                title="Writing Desk"
+                className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-2.5' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'editor'
+                    ? 'bg-red-600 text-white shadow-xs font-semibold'
+                    : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'
+                  }`}
+              >
+                <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
+                  <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                </svg>
+                {sidebarOpen && <span>Writing Desk</span>}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => { setActiveTab('archive'); fetchArchive() }}
+                title={`Articles (${articles.length})`}
+                className={`w-full ${sidebarOpen ? 'px-3 justify-between gap-2' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'archive'
+                    ? 'bg-red-600 text-white shadow-xs font-semibold'
+                    : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'
+                  }`}
+              >
+                <span className={`flex items-center ${sidebarOpen ? 'gap-2.5' : ''}`}>
+                  <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
+                    <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
+                  </svg>
+                  {sidebarOpen && <span>Articles</span>}
+                </span>
+                {sidebarOpen && (
+                  <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${activeTab === 'archive' ? 'bg-white/20 text-white' : 'bg-white text-slate-600'}`}>
+                    {articles.length}
+                  </span>
+                )}
+              </button>
+
+              {isStaffManager && (
+                <button
+                  type="button"
+                  onClick={() => { setActiveTab('staff'); fetchStaff() }}
+                  title="Staff & Access"
+                  className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-2.5' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'staff'
+                      ? 'bg-red-600 text-white shadow-xs font-semibold'
+                      : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'
+                    }`}
+                >
+                  <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
+                    <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+                  </svg>
+                  {sidebarOpen && <span>Staff &amp; Access</span>}
+                </button>
+              )}
+            </nav>
+          </div>
+
+          {/* Bottom of Sidebar: Profile & Settings + Sign Out */}
+          <div className="space-y-1 pt-3 border-t border-slate-200/80">
+            <button
+              type="button"
+              onClick={() => setActiveTab('profile')}
+              title="Profile & Settings"
+              className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-2.5' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'profile'
+                  ? 'bg-red-600 text-white shadow-xs font-semibold'
+                  : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'
+                }`}
+            >
+              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+              {sidebarOpen && <span>Settings</span>}
+            </button>
 
             <button
               type="button"
-              onClick={() => setProfileDropdownOpen((v) => !v)}
-              className="w-full flex items-center justify-between gap-2 text-xs font-sans bg-slate-50 border border-slate-200 px-2.5 py-2 rounded-xl hover:border-slate-400 transition-colors cursor-pointer select-none"
+              onClick={handleLogout}
+              title="Sign Out"
+              className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-2.5' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition-all flex items-center`}
             >
-              <div className="min-w-0 text-left">
-                <div className="font-semibold text-slate-800 truncate">
-                  {profile?.name || 'Author'}
-                </div>
-                <span
-                  className={`inline-block mt-0.5 uppercase text-[9px] px-1.5 py-0.5 rounded font-bold ${profile?.role === 'admin'
-                      ? 'bg-rose-100 text-rose-800'
-                      : profile?.role === 'editor'
-                        ? 'bg-amber-100 text-amber-800'
-                        : 'bg-slate-200 text-slate-700'
-                    }`}
-                >
-                  {profile?.role || 'Author'}
-                </span>
-              </div>
-              <svg
-                className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${profileDropdownOpen ? 'rotate-180' : ''}`}
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path d="M7 14l5-5 5 5z" />
+              <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
+                <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
               </svg>
+              {sidebarOpen && <span>Sign Out</span>}
             </button>
           </div>
         </aside>
@@ -1030,8 +1079,8 @@ export default function Dashboard() {
                       type="button"
                       onClick={() => setSection(p.id as any)}
                       className={`text-left p-2.5 sm:p-3 rounded-xl border transition-all shrink-0 min-w-[132px] sm:min-w-0 snap-start ${section === p.id
-                          ? 'border-slate-900 bg-slate-900 text-white shadow-xs'
-                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                          ? 'border-red-600 bg-red-600 text-white shadow-xs'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-red-300'
                         }`}
                     >
                       <div className="flex items-center gap-1.5">
@@ -1299,7 +1348,7 @@ export default function Dashboard() {
                     </div>
                     <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-slate-900 transition-all duration-200"
+                        className="h-full bg-red-600 transition-all duration-200"
                         style={{ width: `${uploadProgress.percent}%` }}
                       />
                     </div>
@@ -1309,7 +1358,7 @@ export default function Dashboard() {
                 <button
                   type="submit"
                   disabled={publishing || !canEditCurrent}
-                  className="w-full py-3 px-4 bg-slate-900 text-white font-semibold text-sm rounded-xl hover:bg-black transition-colors disabled:opacity-50 shadow-xs flex items-center justify-center gap-2"
+                  className="w-full py-3 px-4 bg-red-600 text-white font-semibold text-sm rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 shadow-xs flex items-center justify-center gap-2"
                 >
                   {publishing ? (
                     <span>
@@ -1624,95 +1673,66 @@ export default function Dashboard() {
 
         {/* ── TAB 3: My Profile ── */}
         {activeTab === 'profile' && (
-          <div className="w-full bg-white border border-slate-200 rounded-2xl p-4 sm:p-8 shadow-xs space-y-6">
+          <div className="w-full bg-white border border-red-200/70 rounded-2xl p-4 sm:p-8 shadow-xs space-y-6">
             <div>
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Your Author Profile</h2>
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">My Profile</h2>
             </div>
 
-            <form onSubmit={handleSaveProfile} className="space-y-5">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Account Email
-                </label>
-                <input
-                  type="text"
-                  value={profile?.email || ''}
-                  disabled
-                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 text-slate-500 border border-slate-200 rounded-xl cursor-not-allowed font-sans"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Editorial Role
-                </label>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-3 py-1 text-xs font-sans uppercase font-bold rounded-lg bg-slate-900 text-white">
-                    {profile?.role}
-                  </span>
-                  <span className="text-xs text-slate-400">
-                    {profile?.role === 'admin'
-                      ? 'Full system access'
-                      : profile?.role === 'editor'
-                        ? 'Edit/delete any article'
-                        : 'Manage your own articles'}
-                  </span>
+            <form onSubmit={handleSaveProfile} className="space-y-6">
+              {/* Avatar Row: Small Circular Preview + Compact Change/Remove Buttons */}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4 pb-5 border-b border-slate-100">
+                <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-red-200 bg-red-50 flex items-center justify-center shrink-0">
+                  {profileAvatarUrl ? (
+                    <img src={profileAvatarUrl} alt={profileName} className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="font-bold text-red-700 text-lg">
+                      {(profileName || 'A').slice(0, 2).toUpperCase()}
+                    </span>
+                  )}
+                </div>
+                <div className="flex-1">
+                  <WebPUploader
+                    coverImageUrl={profileAvatarUrl}
+                    onUploadComplete={(url) => setProfileAvatarUrl(url)}
+                    onRemove={() => setProfileAvatarUrl('')}
+                    folder="avatars"
+                    slug={profile?.id || 'avatar'}
+                    compact
+                  />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Author Photo / Avatar
-                </label>
-                <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                  <div className="w-16 h-16 rounded-full overflow-hidden border border-slate-300 bg-slate-100 flex items-center justify-center shrink-0">
-                    {profileAvatarUrl ? (
-                      <img src={profileAvatarUrl} alt={profileName} className="w-full h-full object-cover" />
-                    ) : (
-                      <span className="font-bold text-slate-400 text-lg">
-                        {(profileName || 'A').slice(0, 2).toUpperCase()}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    <WebPUploader
-                      coverImageUrl={profileAvatarUrl}
-                      onUploadComplete={(url) => setProfileAvatarUrl(url)}
-                      onRemove={() => setProfileAvatarUrl('')}
-                      folder="avatars"
-                      slug={profile?.id || 'avatar'}
-                    />
-                  </div>
+              {/* Side-by-Side Name & Tag */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Display Name
+                  </label>
+                  <input
+                    type="text"
+                    value={profileName}
+                    onChange={(e) => setProfileName(e.target.value)}
+                    required
+                    placeholder="e.g. Anandhu Krishna"
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 transition-all"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Tag
+                  </label>
+                  <input
+                    type="text"
+                    value={profileBeat}
+                    onChange={(e) => setProfileBeat(e.target.value)}
+                    placeholder="e.g. Technology & Systems, Lead Columnist"
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 transition-all"
+                  />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Display Name
-                </label>
-                <input
-                  type="text"
-                  value={profileName}
-                  onChange={(e) => setProfileName(e.target.value)}
-                  required
-                  placeholder="e.g. Anandhu Krishna"
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 transition-all"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Tag
-                </label>
-                <input
-                  type="text"
-                  value={profileBeat}
-                  onChange={(e) => setProfileBeat(e.target.value)}
-                  placeholder="e.g. Technology & Systems, Cinema & Culture, Lead Columnist"
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 transition-all"
-                />
-              </div>
-
+              {/* Author Bio */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Author Bio
@@ -1722,14 +1742,47 @@ export default function Dashboard() {
                   onChange={(e) => setProfileBio(e.target.value)}
                   rows={3}
                   placeholder="A short sentence or two about your editorial background or focus area..."
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 transition-all leading-relaxed"
+                  className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 transition-all leading-relaxed"
                 />
+              </div>
+
+              {/* Side-by-Side Account Email & Editorial Role */}
+              <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Account Email
+                  </label>
+                  <input
+                    type="text"
+                    value={profile?.email || ''}
+                    disabled
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 text-slate-500 border border-slate-200 rounded-xl cursor-not-allowed font-sans"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Editorial Role
+                  </label>
+                  <div className="flex flex-wrap items-center gap-2.5 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                    <span className="px-2.5 py-0.5 text-[11px] font-sans uppercase font-bold rounded-md bg-red-600 text-white">
+                      {profile?.role}
+                    </span>
+                    <span className="text-xs text-slate-500">
+                      {profile?.role === 'admin'
+                        ? 'Full system access'
+                        : profile?.role === 'editor'
+                          ? 'Edit/delete any article'
+                          : 'Manage your own articles'}
+                    </span>
+                  </div>
+                </div>
               </div>
 
               <button
                 type="submit"
                 disabled={savingProfile}
-                className="w-full sm:w-auto py-3 sm:py-2.5 px-6 bg-slate-900 text-white font-semibold text-sm rounded-xl hover:bg-black transition-colors disabled:opacity-50"
+                className="w-full sm:w-auto py-3 sm:py-2.5 px-6 bg-red-600 text-white font-semibold text-sm rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 shadow-xs"
               >
                 {savingProfile ? 'Saving Profile...' : 'Save Profile Changes'}
               </button>
@@ -2061,7 +2114,7 @@ export default function Dashboard() {
           {uploadProgress && (
             <div className="w-full h-1 bg-slate-100 rounded-full overflow-hidden">
               <div
-                className="h-full bg-slate-900 transition-all duration-200"
+                className="h-full bg-red-600 transition-all duration-200"
                 style={{ width: `${uploadProgress.percent}%` }}
               />
             </div>
@@ -2078,7 +2131,7 @@ export default function Dashboard() {
               type="button"
               onClick={publishArticle}
               disabled={publishing || !canEditCurrent}
-              className="px-4 py-2 bg-slate-900 text-white font-semibold text-xs rounded-xl hover:bg-black transition-colors disabled:opacity-50 shrink-0"
+              className="px-4 py-2 bg-red-600 text-white font-semibold text-xs rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 shrink-0"
             >
               {publishing ? 'Publishing...' : editingId ? 'Update Live' : 'Publish Live'}
             </button>

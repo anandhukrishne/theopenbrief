@@ -207,16 +207,15 @@ export default function ShareButton({ title, slug, excerpt }: ShareButtonProps) 
             title="More share options"
             aria-label="More share options"
             style={{ transitionDelay: open ? '250ms' : '0ms' }}
-            className={`group w-9 h-9 rounded-lg border border-neutral-300 dark:border-neutral-600 flex items-center justify-center text-neutral-700 dark:text-neutral-200 hover:border-neutral-900 dark:hover:border-white hover:bg-neutral-50 dark:hover:bg-neutral-800/60 transition-all duration-200 ease-out ${
+            className={`group w-9 h-9 rounded-lg border border-sky-500/40 bg-sky-500/10 flex items-center justify-center text-sky-600 dark:text-sky-400 hover:border-sky-500 hover:bg-sky-500/15 transition-all duration-200 ease-out ${
               open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
             }`}
           >
-            <svg className="w-4 h-4 transition-transform duration-150 ease-out group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="18" cy="5" r="3" />
-              <circle cx="6" cy="12" r="3" />
-              <circle cx="18" cy="19" r="3" />
-              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+            <svg className="w-5 h-5 transition-transform duration-150 ease-out group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="12" r="10" />
+              <circle cx="7.5" cy="12" r="1.4" fill="white" />
+              <circle cx="12" cy="12" r="1.4" fill="white" />
+              <circle cx="16.5" cy="12" r="1.4" fill="white" />
             </svg>
           </button>
         )}
