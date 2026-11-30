@@ -74,15 +74,20 @@ export default function Dashboard() {
   const [readTime, setReadTime] = useState(5)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editingAuthorId, setEditingAuthorId] = useState<string | null>(null)
+  const [editingStatus, setEditingStatus] = useState<'new' | 'draft' | 'published'>('new')
 
   // Status & Notifications
   const [publishing, setPublishing] = useState(false)
   const [savingDraft, setSavingDraft] = useState(false)
+  const [publishMenuOpen, setPublishMenuOpen] = useState(false)
+  const publishMenuRef = useRef<HTMLDivElement>(null)
+  const [styleMenuOpen, setStyleMenuOpen] = useState(false)
+  const styleMenuRef = useRef<HTMLDivElement>(null)
+  const historyRef = useRef<string[]>([''])
+  const historyIdxRef = useRef<number>(0)
   const [purgingCache, setPurgingCache] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string; link?: string } | null>(null)
-  const [profileDropdownOpen, setProfileDropdownOpen] = useState(false)
-  const dropdownRef = useRef<HTMLDivElement>(null)
   const [drafts, setDrafts] = useState<ArticleItem[]>([])
   const [loadingDrafts, setLoadingDrafts] = useState(false)
 
@@ -110,8 +115,11 @@ export default function Dashboard() {
   // Close profile dropdown on click outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setProfileDropdownOpen(false)
+      if (publishMenuRef.current && !publishMenuRef.current.contains(e.target as Node)) {
+        setPublishMenuOpen(false)
+      }
+      if (styleMenuRef.current && !styleMenuRef.current.contains(e.target as Node)) {
+        setStyleMenuOpen(false)
       }
     }
     document.addEventListener('mousedown', handleClickOutside)
@@ -385,6 +393,31 @@ export default function Dashboard() {
     }
   }
 
+  const updateContentWithHistory = (next: string) => {
+    const trimmed = historyRef.current.slice(0, historyIdxRef.current + 1)
+    if (trimmed[trimmed.length - 1] !== next) {
+      trimmed.push(next)
+      if (trimmed.length > 50) trimmed.shift()
+      historyRef.current = trimmed
+      historyIdxRef.current = trimmed.length - 1
+    }
+    setContent(next)
+  }
+
+  const handleUndo = () => {
+    if (historyIdxRef.current > 0) {
+      historyIdxRef.current -= 1
+      setContent(historyRef.current[historyIdxRef.current])
+    }
+  }
+
+  const handleRedo = () => {
+    if (historyIdxRef.current < historyRef.current.length - 1) {
+      historyIdxRef.current += 1
+      setContent(historyRef.current[historyIdxRef.current])
+    }
+  }
+
   // Insert markdown shortcut
   const insertMarkdown = (before: string, after: string = '') => {
     const textarea = textareaRef.current
@@ -396,7 +429,7 @@ export default function Dashboard() {
     const replacement = before + selectedText + after
 
     const newContent = content.substring(0, start) + replacement + content.substring(end)
-    setContent(newContent)
+    updateContentWithHistory(newContent)
 
     setTimeout(() => {
       textarea.focus()
@@ -416,7 +449,7 @@ export default function Dashboard() {
     if (selectedText.trim()) {
       const replacement = `[${selectedText}](https://)`
       const newContent = content.substring(0, start) + replacement + content.substring(end)
-      setContent(newContent)
+      updateContentWithHistory(newContent)
       setTimeout(() => {
         textarea.focus()
         const urlStart = start + selectedText.length + 3
@@ -426,7 +459,7 @@ export default function Dashboard() {
     } else {
       const replacement = `[link text](https://)`
       const newContent = content.substring(0, start) + replacement + content.substring(end)
-      setContent(newContent)
+      updateContentWithHistory(newContent)
       setTimeout(() => {
         textarea.focus()
         textarea.setSelectionRange(start + 1, start + 10)
@@ -450,10 +483,14 @@ export default function Dashboard() {
     setIsStoryOfTheDay(false)
     setExcerpt('')
     setContent('')
+    historyRef.current = ['']
+    historyIdxRef.current = 0
     setCoverImageUrl('')
     setCoverImageCaption('')
     setEditingId(null)
     setEditingAuthorId(null)
+    setEditingStatus('new')
+    setPublishMenuOpen(false)
     setMessage(null)
   }
 
@@ -468,12 +505,17 @@ export default function Dashboard() {
       setSection((art.section as any) === 'editions' ? 'standalone' : art.section)
       setIsStoryOfTheDay(Boolean(art.is_story_of_the_day))
       setExcerpt(art.excerpt || '')
-      setContent(art.content || '')
+      const loadedContent = art.content || ''
+      setContent(loadedContent)
+      historyRef.current = [loadedContent]
+      historyIdxRef.current = 0
       setCoverImageUrl(art.cover_image_url || '')
       setCoverImageCaption(art.cover_image_caption || '')
       setReadTime(art.read_time_minutes || 5)
       setEditingId(art.id)
       setEditingAuthorId(art.author_id || null)
+      setEditingStatus(art.status === 'draft' ? 'draft' : 'published')
+      setPublishMenuOpen(false)
       setActiveTab('editor')
       setMessage(null)
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -583,12 +625,15 @@ export default function Dashboard() {
 
       if (targetStatus === 'draft') {
         if (data.article?.id) setEditingId(data.article.id)
+        setEditingStatus('draft')
         setMessage({
           type: 'success',
           text: `Draft "${title}" saved.`,
         })
         fetchDrafts()
       } else {
+        if (data.article?.id) setEditingId(data.article.id)
+        setEditingStatus('published')
         setMessage({
           type: 'success',
           text: `Article "${title}" published live!`,
@@ -597,6 +642,7 @@ export default function Dashboard() {
         fetchArchive()
         fetchDrafts()
       }
+      setPublishMenuOpen(false)
     } catch (err: any) {
       setMessage({ type: 'error', text: `Save error: ${err.message}` })
     } finally {
@@ -666,25 +712,25 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 flex flex-col font-sans pb-20 sm:pb-0 transition-colors">
-      {/* ── Top Header: TOB Brand Mark + Title + Theme Toggle + User Avatar ── */}
-      <header className="sticky top-0 z-30 h-14 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-xs border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5 shrink-0">
+      {/* ── Top Header: Brand Group + Theme Toggle ── */}
+      <header className="sticky top-0 z-30 h-14 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-xs border-b border-[#D3D5D7] dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-2">
+        <div className={`flex items-center gap-2.5 shrink-0 transition-all duration-200 ${sidebarOpen ? 'sm:pl-52' : 'sm:pl-12'}`}>
           <img src="/favicon.png" alt="TheOpenBrief" className="w-8 h-8 rounded object-contain shadow-xs" />
           <div className="flex items-center gap-2">
             <span className="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">TheOpenBrief</span>
-            <span className="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300">
+            <span className="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#E6EBF6] dark:bg-slate-800 text-[#003A9F] dark:text-slate-300">
               Studio
             </span>
           </div>
         </div>
 
-        {/* Right Header: Mobile + New, Theme Toggle & User Avatar */}
+        {/* Right Header: Mobile + New & Theme Toggle */}
         <div className="flex items-center gap-2">
           {activeTab === 'editor' && editingId && (
             <button
               type="button"
               onClick={resetForm}
-              className="sm:hidden px-2.5 py-1.5 text-[11px] font-sans bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-lg border border-slate-200 dark:border-slate-700"
+              className="sm:hidden px-2.5 py-1.5 text-[11px] font-sans bg-[#E6EBF6] dark:bg-slate-800 text-[#003A9F] dark:text-slate-200 rounded-lg border border-[#D3D5D7] dark:border-slate-700 font-semibold"
             >
               + New
             </button>
@@ -696,7 +742,7 @@ export default function Dashboard() {
             onClick={toggleTheme}
             title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-amber-300 hover:border-slate-300 dark:hover:border-slate-600 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-full border border-[#D3D5D7] dark:border-slate-700 bg-[#E6EBF6]/60 dark:bg-slate-800 text-[#003A9F] dark:text-amber-300 hover:bg-[#E6EBF6] dark:hover:border-slate-600 flex items-center justify-center transition-colors cursor-pointer"
           >
             {darkMode ? (
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -716,82 +762,6 @@ export default function Dashboard() {
               </svg>
             )}
           </button>
-
-          <div className="relative" ref={dropdownRef}>
-            <button
-              type="button"
-              onClick={() => setProfileDropdownOpen((v) => !v)}
-              title={profile?.name || 'Author'}
-              className="flex items-center gap-2 p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            >
-              <div className="w-8 h-8 rounded-full overflow-hidden border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950 flex items-center justify-center shrink-0">
-                {profileAvatarUrl ? (
-                  <img src={profileAvatarUrl} alt={profile?.name || 'Author'} className="w-full h-full object-cover" />
-                ) : (
-                  <span className="text-xs font-bold text-red-700 dark:text-red-300">
-                    {(profile?.name || 'A').slice(0, 2).toUpperCase()}
-                  </span>
-                )}
-              </div>
-            </button>
-
-            {profileDropdownOpen && (
-              <div className="absolute right-0 mt-1.5 w-60 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg py-1.5 z-50 text-xs font-sans">
-                <div className="px-3.5 py-2 border-b border-slate-100 dark:border-slate-800">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-slate-900 dark:text-white truncate">{profile?.name || 'Author'}</span>
-                    <span className="uppercase text-[9px] px-1.5 py-0.5 rounded font-bold bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300 shrink-0">
-                      {profile?.role || 'Author'}
-                    </span>
-                  </div>
-                  <div className="text-slate-400 font-sans text-[11px] truncate mt-0.5">{profile?.email}</div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('profile')
-                    setProfileDropdownOpen(false)
-                  }}
-                  className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center gap-2 transition-colors font-medium"
-                >
-                  <svg className="w-4 h-4 fill-current text-slate-400" viewBox="0 0 24 24">
-                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
-                  </svg>
-                  My Profile &amp; Settings
-                </button>
-
-                {isStaffManager && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('staff')
-                      setProfileDropdownOpen(false)
-                    }}
-                    className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center gap-2 transition-colors font-medium"
-                  >
-                    <svg className="w-4 h-4 fill-current text-slate-400" viewBox="0 0 24 24">
-                      <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
-                    </svg>
-                    Staff &amp; Access
-                  </button>
-                )}
-
-                <div className="my-1 border-t border-slate-100 dark:border-slate-800" />
-
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="w-full text-left px-3.5 py-2.5 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center gap-2 transition-colors font-medium"
-                >
-                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                    <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
-                  </svg>
-                  Sign Out
-                </button>
-              </div>
-            )}
-          </div>
         </div>
       </header>
 
@@ -799,7 +769,7 @@ export default function Dashboard() {
       <div className={`flex-1 flex min-w-0 transition-all duration-200 ${sidebarOpen ? 'sm:pl-56' : 'sm:pl-16'}`}>
         {/* Desktop Fixed Collapsible Vertical Left Sidebar */}
         <aside
-          className={`hidden sm:flex fixed left-0 top-14 bottom-0 z-20 flex-col justify-between bg-[#F3F4F6] dark:bg-[#111827] border-r border-slate-200 dark:border-slate-800 transition-all duration-200 ${sidebarOpen ? 'w-56 p-3' : 'w-16 p-2'
+          className={`hidden sm:flex fixed left-0 top-14 bottom-0 z-20 flex-col justify-between bg-[#E6EBF6]/55 dark:bg-[#111827] border-r border-[#D3D5D7] dark:border-slate-800 transition-all duration-200 ${sidebarOpen ? 'w-56 p-3' : 'w-16 p-2'
             }`}
         >
           {/* Top of Sidebar: Menu Toggle + Vertical Navigation */}
@@ -808,9 +778,9 @@ export default function Dashboard() {
               type="button"
               onClick={() => setSidebarOpen((v) => !v)}
               title={sidebarOpen ? 'Collapse menu' : 'Expand menu'}
-              className={`w-full flex items-center ${sidebarOpen ? 'gap-2.5 px-3' : 'justify-center px-2'} py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors`}
+              className={`w-full flex items-center ${sidebarOpen ? 'gap-3 px-3' : 'justify-center px-2'} py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors`}
             >
-              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="3" y1="6" x2="21" y2="6" />
                 <line x1="3" y1="12" x2="21" y2="12" />
                 <line x1="3" y1="18" x2="21" y2="18" />
@@ -818,17 +788,17 @@ export default function Dashboard() {
               {sidebarOpen && <span>Menu</span>}
             </button>
 
-            <nav className="space-y-1">
+            <nav className="space-y-1.5">
               <button
                 type="button"
                 onClick={() => setActiveTab('editor')}
                 title="Writing Desk"
-                className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-2.5' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'editor'
-                    ? 'bg-red-600 text-white shadow-xs font-semibold'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-3' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'editor'
+                    ? 'bg-[#D60B19] text-white shadow-xs font-semibold'
+                    : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                   }`}
               >
-                <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
+                <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
                   <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
                 </svg>
                 {sidebarOpen && <span>Writing Desk</span>}
@@ -838,21 +808,27 @@ export default function Dashboard() {
                 type="button"
                 onClick={() => { setActiveTab('archive'); fetchArchive() }}
                 title={`Articles (${articles.length})`}
-                className={`w-full ${sidebarOpen ? 'px-3 justify-between gap-2' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'archive'
-                    ? 'bg-red-600 text-white shadow-xs font-semibold'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                className={`relative w-full ${sidebarOpen ? 'px-3 justify-start gap-3' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'archive'
+                    ? 'bg-[#D60B19] text-white shadow-xs font-semibold'
+                    : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                   }`}
               >
-                <span className={`flex items-center ${sidebarOpen ? 'gap-2.5' : ''}`}>
-                  <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
-                    <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
-                  </svg>
-                  {sidebarOpen && <span>Articles</span>}
-                </span>
-                {sidebarOpen && (
-                  <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${activeTab === 'archive' ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>
-                    {articles.length}
+                <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+                  <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
+                </svg>
+                {sidebarOpen ? (
+                  <span className="flex items-center gap-2">
+                    <span>Articles</span>
+                    <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${activeTab === 'archive' ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-800 text-[#003A9F] dark:text-slate-300 border border-[#D3D5D7] dark:border-slate-700'}`}>
+                      {articles.length}
+                    </span>
                   </span>
+                ) : (
+                  articles.length > 0 && (
+                    <span className={`absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-bold flex items-center justify-center ${activeTab === 'archive' ? 'bg-white text-[#D60B19]' : 'bg-[#003A9F] text-white'}`}>
+                      {articles.length}
+                    </span>
+                  )
                 )}
               </button>
 
@@ -861,12 +837,12 @@ export default function Dashboard() {
                   type="button"
                   onClick={() => { setActiveTab('staff'); fetchStaff() }}
                   title="Staff & Access"
-                  className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-2.5' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'staff'
-                      ? 'bg-red-600 text-white shadow-xs font-semibold'
-                      : 'text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                  className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-3' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'staff'
+                      ? 'bg-[#D60B19] text-white shadow-xs font-semibold'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                     }`}
                 >
-                  <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
                     <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
                   </svg>
                   {sidebarOpen && <span>Staff &amp; Access</span>}
@@ -877,41 +853,47 @@ export default function Dashboard() {
                 type="button"
                 onClick={() => { setActiveTab('drafts'); fetchDrafts() }}
                 title={`Drafts (${drafts.length})`}
-                className={`w-full ${sidebarOpen ? 'px-3 justify-between gap-2' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'drafts'
-                    ? 'bg-red-600 text-white shadow-xs font-semibold'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                className={`relative w-full ${sidebarOpen ? 'px-3 justify-start gap-3' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'drafts'
+                    ? 'bg-[#D60B19] text-white shadow-xs font-semibold'
+                    : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                   }`}
               >
-                <span className={`flex items-center ${sidebarOpen ? 'gap-2.5' : ''}`}>
-                  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                    <line x1="16" y1="13" x2="8" y2="13" />
-                    <line x1="16" y1="17" x2="8" y2="17" />
-                  </svg>
-                  {sidebarOpen && <span>Drafts</span>}
-                </span>
-                {sidebarOpen && (
-                  <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${activeTab === 'drafts' ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>
-                    {drafts.length}
+                <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="16" y1="13" x2="8" y2="13" />
+                  <line x1="16" y1="17" x2="8" y2="17" />
+                </svg>
+                {sidebarOpen ? (
+                  <span className="flex items-center gap-2">
+                    <span>Drafts</span>
+                    <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${activeTab === 'drafts' ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-800 text-[#003A9F] dark:text-slate-300 border border-[#D3D5D7] dark:border-slate-700'}`}>
+                      {drafts.length}
+                    </span>
                   </span>
+                ) : (
+                  drafts.length > 0 && (
+                    <span className={`absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-bold flex items-center justify-center ${activeTab === 'drafts' ? 'bg-white text-[#D60B19]' : 'bg-[#009FAF] text-white'}`}>
+                      {drafts.length}
+                    </span>
+                  )
                 )}
               </button>
             </nav>
           </div>
 
           {/* Bottom of Sidebar: FAQ + Settings + Sign Out */}
-          <div className="space-y-1 pt-3 border-t border-slate-200/80 dark:border-slate-800">
+          <div className="space-y-1.5 pt-3 border-t border-[#D3D5D7] dark:border-slate-800">
             <button
               type="button"
               onClick={() => setActiveTab('faq')}
               title="FAQ"
-              className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-2.5' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'faq'
-                  ? 'bg-red-600 text-white shadow-xs font-semibold'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+              className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-3' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'faq'
+                  ? 'bg-[#D60B19] text-white shadow-xs font-semibold'
+                  : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                 }`}
             >
-              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="12" r="10" />
                 <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
                 <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -923,12 +905,12 @@ export default function Dashboard() {
               type="button"
               onClick={() => setActiveTab('profile')}
               title="Settings"
-              className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-2.5' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'profile'
-                  ? 'bg-red-600 text-white shadow-xs font-semibold'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+              className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-3' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'profile'
+                  ? 'bg-[#D60B19] text-white shadow-xs font-semibold'
+                  : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                 }`}
             >
-              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="12" r="3" />
                 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
               </svg>
@@ -939,9 +921,9 @@ export default function Dashboard() {
               type="button"
               onClick={handleLogout}
               title="Sign Out"
-              className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-2.5' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-400 transition-all flex items-center`}
+              className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-3' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-[#D60B19] dark:hover:text-rose-400 transition-all flex items-center`}
             >
-              <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
+              <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
                 <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
               </svg>
               {sidebarOpen && <span>Sign Out</span>}
@@ -976,7 +958,44 @@ export default function Dashboard() {
         {activeTab === 'editor' && (
           <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
             {/* Primary Writing Area (8 cols) */}
-            <div className="lg:col-span-8 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
+            <div className="lg:col-span-8 bg-white dark:bg-[#111827] border border-[#D3D5D7] dark:border-slate-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
+              {/* Traffic-Light Article Status Pill (No dots: Green Shield Check / Red Warning / Yellow Info) */}
+              <div className="flex items-center justify-between gap-3">
+                <div className="inline-flex items-center">
+                  {editingStatus === 'published' ? (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                      <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        <polyline points="9 12 11 14 15 10" />
+                      </svg>
+                      <span>Published</span>
+                    </span>
+                  ) : editingStatus === 'draft' ? (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                      <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="16" x2="12" y2="12" />
+                        <line x1="12" y1="8" x2="12.01" y2="8" />
+                      </svg>
+                      <span>Draft Saved</span>
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-50 dark:bg-red-950/50 text-[#D60B19] dark:text-red-300 border border-red-200 dark:border-red-800">
+                      <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                        <line x1="12" y1="9" x2="12" y2="13" />
+                        <line x1="12" y1="17" x2="12.01" y2="17" />
+                      </svg>
+                      <span>Editing</span>
+                    </span>
+                  )}
+                </div>
+
+                <span className="text-[11px] font-sans text-slate-400">
+                  {wordCount} words • {readTime} min read
+                </span>
+              </div>
+
               {/* Publication Pillar Selector (Horizontal scroll on mobile, 5-col grid on sm+) */}
               <div>
                 <div className="flex items-center justify-between mb-2">
@@ -1112,29 +1131,82 @@ export default function Dashboard() {
                 />
               </div>
 
-              {/* Formatting Toolbar (Touch-sized on mobile) */}
-              <div className="sticky top-[53px] sm:top-[56px] z-20 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-xs border-t border-b border-slate-100 dark:border-slate-800 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1 text-xs overflow-x-auto pb-0.5 sm:pb-0 max-w-full">
+              {/* Dedicated Full-Width Substack-Style Formatting Toolbar */}
+              <div className="sticky top-[56px] z-20 -mx-4 sm:-mx-8 px-4 sm:px-8 bg-[#E6EBF6]/45 dark:bg-slate-900/95 backdrop-blur-xs border-y border-[#D3D5D7] dark:border-slate-800 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+                <div className="flex items-center gap-0.5 text-xs overflow-x-auto pb-0.5 sm:pb-0 max-w-full">
+                  {/* Undo / Redo */}
                   <button
                     type="button"
-                    onClick={() => insertMarkdown('## ')}
-                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 font-bold rounded-md bg-slate-50 sm:bg-transparent dark:bg-slate-800/60 dark:sm:bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0"
-                    title="Heading 2"
+                    onClick={handleUndo}
+                    className="p-1.5 rounded-md hover:bg-white dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0 transition-colors"
+                    title="Undo"
                   >
-                    H2
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="9 14 4 9 9 4" />
+                      <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+                    </svg>
                   </button>
                   <button
                     type="button"
-                    onClick={() => insertMarkdown('### ')}
-                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 font-bold rounded-md bg-slate-50 sm:bg-transparent dark:bg-slate-800/60 dark:sm:bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0"
-                    title="Heading 3"
+                    onClick={handleRedo}
+                    className="p-1.5 rounded-md hover:bg-white dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0 transition-colors"
+                    title="Redo"
                   >
-                    H3
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="15 14 20 9 15 4" />
+                      <path d="M4 20v-7a4 4 0 0 1 4-4h12" />
+                    </svg>
                   </button>
+
+                  <span className="h-4 w-px bg-[#D3D5D7] dark:bg-slate-700 mx-1.5 shrink-0" />
+
+                  {/* Style Dropdown */}
+                  <div className="relative shrink-0" ref={styleMenuRef}>
+                    <button
+                      type="button"
+                      onClick={() => setStyleMenuOpen((v) => !v)}
+                      className="px-2 py-1.5 rounded-md hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium flex items-center gap-1 transition-colors"
+                      title="Text Style"
+                    >
+                      <span>Style</span>
+                      <svg className="w-3 h-3 opacity-70" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M7 10l5 5 5-5z" />
+                      </svg>
+                    </button>
+                    {styleMenuOpen && (
+                      <div className="absolute left-0 mt-1 w-36 bg-white dark:bg-[#111827] border border-[#D3D5D7] dark:border-slate-700 rounded-xl shadow-lg py-1 z-30 text-xs">
+                        <button
+                          type="button"
+                          onClick={() => { setStyleMenuOpen(false); insertMarkdown('') }}
+                          className="w-full text-left px-3 py-1.5 hover:bg-[#E6EBF6]/60 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200"
+                        >
+                          Normal text
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => { setStyleMenuOpen(false); insertMarkdown('## ') }}
+                          className="w-full text-left px-3 py-1.5 hover:bg-[#E6EBF6]/60 dark:hover:bg-slate-800 font-bold text-slate-900 dark:text-white"
+                        >
+                          Heading 2
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => { setStyleMenuOpen(false); insertMarkdown('### ') }}
+                          className="w-full text-left px-3 py-1.5 hover:bg-[#E6EBF6]/60 dark:hover:bg-slate-800 font-semibold text-slate-800 dark:text-slate-100"
+                        >
+                          Heading 3
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <span className="h-4 w-px bg-[#D3D5D7] dark:bg-slate-700 mx-1.5 shrink-0" />
+
+                  {/* B, I, S, Code */}
                   <button
                     type="button"
                     onClick={() => insertMarkdown('**', '**')}
-                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 font-extrabold rounded-md bg-slate-50 sm:bg-transparent dark:bg-slate-800/60 dark:sm:bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0"
+                    className="w-7 h-7 flex items-center justify-center font-extrabold rounded-md hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0 transition-colors"
                     title="Bold"
                   >
                     B
@@ -1142,75 +1214,106 @@ export default function Dashboard() {
                   <button
                     type="button"
                     onClick={() => insertMarkdown('*', '*')}
-                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 italic rounded-md bg-slate-50 sm:bg-transparent dark:bg-slate-800/60 dark:sm:bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0"
+                    className="w-7 h-7 flex items-center justify-center italic font-serif rounded-md hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0 transition-colors"
                     title="Italic"
                   >
                     I
                   </button>
                   <button
                     type="button"
-                    onClick={() => insertMarkdown('> ')}
-                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 rounded-md bg-slate-50 sm:bg-transparent dark:bg-slate-800/60 dark:sm:bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium shrink-0"
-                    title="Quote"
+                    onClick={() => insertMarkdown('~~', '~~')}
+                    className="w-7 h-7 flex items-center justify-center line-through font-medium rounded-md hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0 transition-colors"
+                    title="Strikethrough"
                   >
-                    “ ”
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => insertMarkdown('- ')}
-                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 rounded-md bg-slate-50 sm:bg-transparent dark:bg-slate-800/60 dark:sm:bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0"
-                    title="Bullet List"
-                  >
-                    • List
+                    S
                   </button>
                   <button
                     type="button"
                     onClick={() => insertMarkdown('```\n', '\n```')}
-                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 font-sans rounded-md bg-slate-50 sm:bg-transparent dark:bg-slate-800/60 dark:sm:bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0"
+                    className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0 transition-colors"
                     title="Code Block"
                   >
-                    &lt;/&gt;
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="16 18 22 12 16 6" />
+                      <polyline points="8 6 2 12 8 18" />
+                    </svg>
+                  </button>
+
+                  <span className="h-4 w-px bg-[#D3D5D7] dark:bg-slate-700 mx-1.5 shrink-0" />
+
+                  {/* Link, Quote, Lists, Divider */}
+                  <button
+                    type="button"
+                    onClick={insertLink}
+                    className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0 transition-colors"
+                    title="Insert Link"
+                  >
+                    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                      <path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => insertMarkdown('> ')}
+                    className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0 transition-colors"
+                    title="Blockquote"
+                  >
+                    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                      <path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => insertMarkdown('- ')}
+                    className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0 transition-colors"
+                    title="Bullet List"
+                  >
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="8" y1="6" x2="21" y2="6" />
+                      <line x1="8" y1="12" x2="21" y2="12" />
+                      <line x1="8" y1="18" x2="21" y2="18" />
+                      <line x1="3" y1="6" x2="3.01" y2="6" />
+                      <line x1="3" y1="12" x2="3.01" y2="12" />
+                      <line x1="3" y1="18" x2="3.01" y2="18" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => insertMarkdown('1. ')}
+                    className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0 transition-colors font-mono text-[11px] font-bold"
+                    title="Numbered List"
+                  >
+                    1.
                   </button>
                   <button
                     type="button"
                     onClick={() => insertMarkdown('\n\n---\n\n')}
-                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 font-sans rounded-md bg-slate-50 sm:bg-transparent dark:bg-slate-800/60 dark:sm:bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0"
+                    className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0 transition-colors"
                     title="Divider"
                   >
                     —
                   </button>
-                  <button
-                    type="button"
-                    onClick={insertLink}
-                    className="px-2.5 py-1.5 sm:px-2 sm:py-1 font-sans rounded-md bg-slate-50 sm:bg-transparent dark:bg-slate-800/60 dark:sm:bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center gap-1 shrink-0"
-                    title="Insert Link"
-                  >
-                    <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                      <path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z" />
-                    </svg>
-                    Link
-                  </button>
                 </div>
 
-                <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-[11px] font-sans ml-auto">
+                <div className="flex items-center gap-1 bg-white/80 dark:bg-slate-800 p-0.5 rounded-lg text-[11px] font-sans ml-auto border border-[#D3D5D7] dark:border-slate-700">
                   <button
                     type="button"
                     onClick={() => setEditorMode('edit')}
-                    className={`px-2.5 py-1 rounded-md ${editorMode === 'edit' ? 'bg-white shadow-xs font-semibold text-slate-900' : 'text-slate-500'}`}
+                    className={`px-2.5 py-1 rounded-md ${editorMode === 'edit' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs font-semibold' : 'text-slate-500 dark:text-slate-400'}`}
                   >
                     Write
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditorMode('split')}
-                    className={`hidden md:inline-block px-2.5 py-1 rounded-md ${editorMode === 'split' ? 'bg-white shadow-xs font-semibold text-slate-900' : 'text-slate-500'}`}
+                    className={`hidden md:inline-block px-2.5 py-1 rounded-md ${editorMode === 'split' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs font-semibold' : 'text-slate-500 dark:text-slate-400'}`}
                   >
                     Split
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditorMode('preview')}
-                    className={`px-2.5 py-1 rounded-md ${editorMode === 'preview' ? 'bg-white shadow-xs font-semibold text-slate-900' : 'text-slate-500'}`}
+                    className={`px-2.5 py-1 rounded-md ${editorMode === 'preview' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs font-semibold' : 'text-slate-500 dark:text-slate-400'}`}
                   >
                     Preview
                   </button>
@@ -1259,63 +1362,88 @@ export default function Dashboard() {
             </div>
 
             {/* Sidebar Controls (4 cols) */}
-            <div className="lg:col-span-4 space-y-4 sm:space-y-6">
-              {/* Desktop Publishing Actions Card (Hidden on mobile since sticky bar handles it) */}
-              <div className="hidden lg:block bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-3">
-                <button
-                  type="button"
-                  onClick={() => publishArticle('draft')}
-                  disabled={savingDraft || publishing || !canEditCurrent}
-                  className="w-full py-2.5 px-4 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold text-xs rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50"
-                >
-                  {savingDraft ? 'Saving Draft...' : 'Save Draft'}
-                </button>
-
-                <button
-                  type="submit"
-                  disabled={publishing || savingDraft || !canEditCurrent}
-                  className="w-full py-3 px-4 bg-red-600 text-white font-semibold text-sm rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 shadow-xs flex items-center justify-center gap-2"
-                >
-                  {publishing ? (
-                    <span>Publishing...</span>
-                  ) : (
-                    <span>{editingId ? 'Update Live Article' : 'Publish Article'}</span>
-                  )}
-                </button>
-
-                {editingId && (
-                  <div className="space-y-2 pt-2 border-t border-slate-100">
+            <div className="lg:col-span-4 space-y-4 sm:space-y-5">
+              {/* Desktop Split Publish / Draft Half-Button Card */}
+              <div className="hidden lg:block bg-white dark:bg-[#111827] border border-[#D3D5D7] dark:border-slate-800 rounded-2xl p-5 shadow-xs">
+                <div className="relative" ref={publishMenuRef}>
+                  <div className="flex items-stretch rounded-xl overflow-hidden shadow-xs">
+                    <button
+                      type="submit"
+                      disabled={publishing || savingDraft || !canEditCurrent}
+                      className="flex-1 py-3 px-4 bg-[#D60B19] hover:bg-[#B30915] text-white font-semibold text-sm transition-colors disabled:opacity-50 text-center"
+                    >
+                      {publishing
+                        ? 'Publishing...'
+                        : savingDraft
+                          ? 'Saving Draft...'
+                          : editingId
+                            ? 'Update Live'
+                            : 'Publish Article'}
+                    </button>
+                    <div className="w-px bg-white/25" />
                     <button
                       type="button"
-                      onClick={resetForm}
-                      className="w-full py-2 text-xs font-sans text-slate-600 hover:text-black border border-slate-200 rounded-lg transition-colors"
+                      onClick={() => setPublishMenuOpen((v) => !v)}
+                      disabled={publishing || savingDraft || !canEditCurrent}
+                      title="More publishing actions"
+                      aria-label="More publishing actions"
+                      className="px-3.5 py-3 bg-[#D60B19] hover:bg-[#B30915] text-white transition-colors disabled:opacity-50 flex items-center justify-center"
                     >
-                      Clear &amp; Start New Blank Draft
+                      <svg className={`w-4 h-4 transition-transform ${publishMenuOpen ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M7 10l5 5 5-5z" />
+                      </svg>
                     </button>
+                  </div>
 
-                    {canEditCurrent && (
+                  {publishMenuOpen && (
+                    <div className="absolute right-0 left-0 mt-1.5 bg-white dark:bg-[#111827] border border-[#D3D5D7] dark:border-slate-700 rounded-xl shadow-lg py-1.5 z-30 text-xs font-sans">
                       <button
                         type="button"
-                        disabled={deleting}
-                        onClick={() => handleDeleteArticle(editingId, title)}
-                        className="w-full py-2 text-xs font-sans text-red-600 hover:text-red-800 border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
+                        onClick={() => publishArticle('draft')}
+                        className="w-full text-left px-3.5 py-2.5 hover:bg-[#E6EBF6]/60 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-medium flex items-center justify-between"
                       >
-                        {deleting ? 'Deleting...' : 'Delete Article'}
+                        <span>Save Draft</span>
+                        <span className="text-[10px] text-[#003A9F] dark:text-slate-400 font-semibold">Private</span>
                       </button>
-                    )}
-                  </div>
-                )}
+
+                      {editingId && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={resetForm}
+                            className="w-full text-left px-3.5 py-2.5 hover:bg-[#E6EBF6]/60 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium"
+                          >
+                            Clear &amp; Start New Draft
+                          </button>
+                          {canEditCurrent && (
+                            <>
+                              <div className="my-1 border-t border-slate-100 dark:border-slate-800" />
+                              <button
+                                type="button"
+                                disabled={deleting}
+                                onClick={() => handleDeleteArticle(editingId, title)}
+                                className="w-full text-left px-3.5 py-2.5 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-[#D60B19] dark:text-rose-400 font-semibold"
+                              >
+                                {deleting ? 'Deleting...' : 'Delete Article'}
+                              </button>
+                            </>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
 
-              {/* Cover Image Card (Collapsible on mobile) */}
-              <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-3">
+              {/* Unified Media & Metadata Card */}
+              <div className="bg-white dark:bg-[#111827] border border-[#D3D5D7] dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
                 <button
                   type="button"
                   onClick={() => setMobileCoverOpen((v) => !v)}
                   className="w-full flex items-center justify-between text-left lg:pointer-events-none"
                 >
-                  <span className="text-xs font-sans uppercase tracking-widest text-slate-400 font-semibold">
-                    Cover Image
+                  <span className="text-xs font-sans uppercase tracking-widest text-[#003A9F] dark:text-slate-400 font-bold">
+                    Media &amp; Metadata
                   </span>
                   <span className="text-xs font-sans text-slate-400 lg:hidden">
                     {mobileCoverOpen ? 'Hide −' : 'Show +'}
@@ -1323,7 +1451,7 @@ export default function Dashboard() {
                 </button>
 
                 {mobileCoverOpen && (
-                  <div className="space-y-3 pt-1">
+                  <div className="space-y-4 pt-1">
                     <WebPUploader
                       coverImageUrl={coverImageUrl}
                       onUploadComplete={(url) => setCoverImageUrl(url)}
@@ -1331,96 +1459,47 @@ export default function Dashboard() {
                       folder="articles"
                       slug={slug || title || 'article'}
                     />
-                    <div className="pt-1">
+
+                    <div>
                       <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                        Cover Image Caption / Label (Optional)
+                        Cover Image Caption (Optional)
                       </label>
                       <input
                         type="text"
                         value={coverImageCaption}
                         onChange={(e) => setCoverImageCaption(e.target.value)}
                         placeholder="e.g. Photo courtesy of Warner Bros."
-                        className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400"
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Metadata Details Card (Collapsible on mobile) */}
-              <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
-                <button
-                  type="button"
-                  onClick={() => setMobileMetaOpen((v) => !v)}
-                  className="w-full flex items-center justify-between text-left lg:pb-2 lg:border-b lg:border-slate-100 dark:lg:border-slate-800 lg:pointer-events-none"
-                >
-                  <span className="text-xs font-sans uppercase tracking-widest text-slate-400 font-semibold">
-                    Metadata &amp; URL Slug
-                  </span>
-                  <span className="text-xs font-sans text-slate-400 lg:hidden">
-                    {mobileMetaOpen ? 'Hide −' : 'Edit +'}
-                  </span>
-                </button>
-
-                {(mobileMetaOpen || typeof window === 'undefined') && (
-                  <div className="space-y-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                        URL Slug
-                      </label>
-                      <input
-                        type="text"
-                        value={slug}
-                        onChange={(e) => setSlug(e.target.value)}
-                        required
-                        placeholder="article-slug"
-                        className="w-full px-3 py-2 text-xs font-sans bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400"
+                        className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-slate-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#003A9F] dark:focus:ring-slate-400"
                       />
                     </div>
 
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                        Read Time (Minutes)
-                      </label>
-                      <input
-                        type="number"
-                        value={readTime}
-                        onChange={(e) => setReadTime(Number(e.target.value))}
-                        min={1}
-                        className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400"
-                      />
-                    </div>
-                  </div>
-                )}
+                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                          URL Slug
+                        </label>
+                        <input
+                          type="text"
+                          value={slug}
+                          onChange={(e) => setSlug(e.target.value)}
+                          required
+                          placeholder="article-slug"
+                          className="w-full px-3 py-2 text-xs font-sans bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-slate-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#003A9F] dark:focus:ring-slate-400"
+                        />
+                      </div>
 
-                {/* Always visible on desktop even if mobileMetaOpen is false */}
-                {!mobileMetaOpen && (
-                  <div className="hidden lg:block space-y-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                        URL Slug
-                      </label>
-                      <input
-                        type="text"
-                        value={slug}
-                        onChange={(e) => setSlug(e.target.value)}
-                        required
-                        placeholder="article-slug"
-                        className="w-full px-3 py-2 text-xs font-sans bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                        Read Time (Minutes)
-                      </label>
-                      <input
-                        type="number"
-                        value={readTime}
-                        onChange={(e) => setReadTime(Number(e.target.value))}
-                        min={1}
-                        className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400"
-                      />
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                          Read (min)
+                        </label>
+                        <input
+                          type="number"
+                          value={readTime}
+                          onChange={(e) => setReadTime(Number(e.target.value))}
+                          min={1}
+                          className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-slate-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#003A9F] dark:focus:ring-slate-400"
+                        />
+                      </div>
                     </div>
                   </div>
                 )}
@@ -1788,7 +1867,7 @@ export default function Dashboard() {
 
             {/* Studio Attribution & Links (Moved from main footer) */}
             <div className="pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-sans text-slate-400">
-              <p>© {new Date().getFullYear()} TheOpenBrief. Author Studio. All rights reserved.</p>
+              <p>© {new Date().getFullYear()} TheOpenBrief. All rights reserved.</p>
               <div className="flex items-center gap-3">
                 <span>
                   Developed by{' '}
@@ -1864,12 +1943,8 @@ export default function Dashboard() {
         {/* ── TAB 4: Staff & Password Access (Admin & Editor Only) ── */}
         {activeTab === 'staff' && isStaffManager && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-            {/* Left Form: Staff Access (4 cols) */}
-            <div className="lg:col-span-4 bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-xs space-y-5">
-              <div>
-                <p className="text-xs text-slate-500">Create credentials for writers or reviewers.</p>
-              </div>
-
+            {/* Left Form: Staff Access (5 cols) */}
+            <div className="lg:col-span-5 bg-white dark:bg-[#111827] border border-[#D3D5D7] dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-5">
               <form onSubmit={handleCreateStaff} className="space-y-4">
                 <div>
                   <label className="block text-[11px] font-sans uppercase tracking-wider text-slate-500 font-bold mb-1.5">
@@ -1951,10 +2026,10 @@ export default function Dashboard() {
               </form>
             </div>
 
-            {/* Right Team: Mobile Cards + Desktop Table (8 cols) */}
-            <div className="lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
+            {/* Right Team: Mobile Cards + Desktop Table (7 cols) */}
+            <div className="lg:col-span-7 bg-white dark:bg-[#111827] border border-[#D3D5D7] dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
               <div>
-                <h3 className="text-lg font-bold text-slate-900 tracking-tight">Authorized Newsroom Team</h3>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Authorized Newsroom Team</h3>
               </div>
 
               {loadingStaff ? (
@@ -2133,9 +2208,8 @@ export default function Dashboard() {
                         value={editPasswordValue}
                         onChange={(e) => setEditPasswordValue(e.target.value)}
                         placeholder="Enter new password"
-                        className="w-full px-3 py-2.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 font-sans"
+                        className="w-full px-3 py-2.5 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-slate-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#003A9F] font-sans"
                       />
-                      <p className="text-[10px] text-slate-400 mt-1">Updates the login password immediately.</p>
                     </div>
 
                     <div>
@@ -2271,18 +2345,21 @@ export default function Dashboard() {
 }
 
 function renderInlineFormatting(text: string) {
-  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\([^)]+\))/g)
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|~~[^~]+~~|\[[^\]]+\]\([^)]+\))/g)
   return parts.map((part, i) => {
     if (part.startsWith('**') && part.endsWith('**')) {
-      return <strong key={i} className="font-bold text-slate-900">{part.slice(2, -2)}</strong>
+      return <strong key={i} className="font-bold text-slate-900 dark:text-white">{part.slice(2, -2)}</strong>
     }
     if (part.startsWith('*') && part.endsWith('*')) {
       return <em key={i} className="italic">{part.slice(1, -1)}</em>
     }
+    if (part.startsWith('~~') && part.endsWith('~~')) {
+      return <del key={i} className="line-through text-slate-400">{part.slice(2, -2)}</del>
+    }
     const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/)
     if (linkMatch) {
       return (
-        <a key={i} href={linkMatch[2]} target="_blank" rel="noreferrer" className="underline text-slate-900 font-medium">
+        <a key={i} href={linkMatch[2]} target="_blank" rel="noreferrer" className="underline text-[#003A9F] dark:text-[#009FAF] font-medium">
           {linkMatch[1]}
         </a>
       )
@@ -2340,6 +2417,15 @@ function MarkdownViewer({ content }: { content: string }) {
                 <li key={li}>{renderInlineFormatting(line.trim().slice(2))}</li>
               ))}
             </ul>
+          )
+        }
+        if (text.split('\n').every((line) => /^\d+\.\s+/.test(line.trim()))) {
+          return (
+            <ol key={idx} className="list-decimal pl-5 space-y-1.5 text-slate-700 dark:text-slate-300">
+              {text.split('\n').map((line, li) => (
+                <li key={li}>{renderInlineFormatting(line.trim().replace(/^\d+\.\s+/, ''))}</li>
+              ))}
+            </ol>
           )
         }
         return <p key={idx} className="text-slate-700 dark:text-slate-300 leading-relaxed">{renderInlineFormatting(text)}</p>
