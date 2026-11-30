@@ -10,9 +10,9 @@
   }
 
   .dark {
-    --bg-page: #080C14;
+    --bg-page: #121212;
     --text-primary: #F8FAFC;
-    --border-color: #1E293B;
+    --border-color: #262626;
   }
 
   body {

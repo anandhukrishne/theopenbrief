@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import WebPUploader from '@/components/WebPUploader'
+import ThemeToggle from '@/components/ThemeToggle'
 import { supabaseClient } from '@/lib/supabaseClient'
 
 interface UserProfile {
@@ -57,10 +58,10 @@ export default function Dashboard() {
   // Current View
   const [activeTab, setActiveTab] = useState<'editor' | 'archive' | 'drafts' | 'profile' | 'faq' | 'staff'>('editor')
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [darkMode, setDarkMode] = useState(false)
   const [editorMode, setEditorMode] = useState<'edit' | 'split' | 'preview'>('edit')
   const [mobileCoverOpen, setMobileCoverOpen] = useState(true)
   const [showSlugMeta, setShowSlugMeta] = useState(false)
+  const [mobileAddMemberOpen, setMobileAddMemberOpen] = useState(false)
 
   // Form Fields
   const [title, setTitle] = useState('')
@@ -249,31 +250,11 @@ export default function Dashboard() {
       }
     } catch { }
 
-    try {
-      const savedTheme = localStorage.getItem('openbrief_admin_theme')
-      const isDark = savedTheme === 'dark'
-      setDarkMode(isDark)
-      document.documentElement.classList.toggle('dark', isDark)
-      document.documentElement.style.colorScheme = isDark ? 'dark' : 'light'
-    } catch { }
-
     loadProfile()
     fetchArchive()
     fetchDrafts()
     fetchStaff()
   }, [])
-
-  const toggleTheme = () => {
-    setDarkMode((prev) => {
-      const next = !prev
-      document.documentElement.classList.toggle('dark', next)
-      document.documentElement.style.colorScheme = next ? 'dark' : 'light'
-      try {
-        localStorage.setItem('openbrief_admin_theme', next ? 'dark' : 'light')
-      } catch { }
-      return next
-    })
-  }
 
   // Refresh Supabase session cookie whenever auth state is confirmed
   useEffect(() => {
@@ -1281,32 +1262,8 @@ export default function Dashboard() {
               </div>
             )}
 
-            {/* Theme Toggle */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              className="w-9 h-9 rounded-full border border-[#D3D5D7] dark:border-slate-700 bg-[#E6EBF6]/60 dark:bg-slate-800 text-[#003A9F] dark:text-amber-300 hover:bg-[#E6EBF6] dark:hover:border-slate-600 flex items-center justify-center transition-colors cursor-pointer"
-            >
-              {darkMode ? (
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="5" />
-                  <line x1="12" y1="1" x2="12" y2="3" />
-                  <line x1="12" y1="21" x2="12" y2="23" />
-                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                  <line x1="1" y1="12" x2="3" y2="12" />
-                  <line x1="21" y1="12" x2="23" y2="12" />
-                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-                </svg>
-              ) : (
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                </svg>
-              )}
-            </button>
+            {/* Theme Toggle (Main Web App Circular Wave) */}
+            <ThemeToggle />
           </div>
         </header>
 
@@ -2051,13 +2008,27 @@ export default function Dashboard() {
         {/* ── TAB 4: Staff & Password Access (Admin & Editor Only) ── */}
         {activeTab === 'staff' && isStaffManager && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-            {/* Left Form: Add a Member (5 cols) */}
+            {/* Left Form: Add a Member (5 cols, collapsible under "Add Member +" on mobile) */}
             <div className="lg:col-span-5 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-5">
-              <div className="hidden sm:flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setMobileAddMemberOpen((v) => !v)}
+                className="w-full flex lg:hidden items-center justify-between text-left"
+              >
+                <span className="text-base font-bold text-neutral-900 dark:text-white tracking-tight">
+                  Add Member
+                </span>
+                <span className="w-7 h-7 rounded-full border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 flex items-center justify-center text-sm font-bold text-neutral-700 dark:text-neutral-200">
+                  {mobileAddMemberOpen ? '−' : '+'}
+                </span>
+              </button>
+
+              <div className="hidden lg:flex items-center justify-between gap-2">
                 <h3 className="text-lg font-bold text-neutral-900 dark:text-white tracking-tight">Add a Member</h3>
                 <span className="text-[11px] text-neutral-400">* indicates required</span>
               </div>
-              <form onSubmit={handleCreateStaff} className="space-y-4">
+
+              <form onSubmit={handleCreateStaff} className={`${mobileAddMemberOpen ? 'block' : 'hidden'} lg:block space-y-4`}>
                 <div>
                   <label className="block text-[11px] font-sans uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold mb-1.5">
                     Full Display Name *
@@ -2485,7 +2456,7 @@ export default function Dashboard() {
         >
           <span
             className={`w-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-all ${activeTab === 'editor'
-                ? 'bg-[#D60B19]/12 dark:bg-white/10 text-[#D60B19] dark:text-white font-bold rounded-t-2xl px-2 pt-1.5 pb-2 -mb-1'
+                ? 'bg-[#D60B19]/15 dark:bg-white/15 text-[#D60B19] dark:text-white font-bold rounded-t-2xl px-2 pt-1.5 pb-2 -mb-1'
                 : 'text-neutral-400 dark:text-neutral-500 pb-1.5'
               }`}
           >
@@ -2503,7 +2474,7 @@ export default function Dashboard() {
         >
           <span
             className={`w-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-all ${activeTab === 'archive'
-                ? 'bg-[#D60B19]/12 dark:bg-white/10 text-[#D60B19] dark:text-white font-bold rounded-t-2xl px-2 pt-1.5 pb-2 -mb-1'
+                ? 'bg-[#D60B19]/15 dark:bg-white/15 text-[#D60B19] dark:text-white font-bold rounded-t-2xl px-2 pt-1.5 pb-2 -mb-1'
                 : 'text-neutral-400 dark:text-neutral-500 pb-1.5'
               }`}
           >
@@ -2521,7 +2492,7 @@ export default function Dashboard() {
         >
           <span
             className={`w-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-all ${activeTab === 'drafts'
-                ? 'bg-[#D60B19]/12 dark:bg-white/10 text-[#D60B19] dark:text-white font-bold rounded-t-2xl px-2 pt-1.5 pb-2 -mb-1'
+                ? 'bg-[#D60B19]/15 dark:bg-white/15 text-[#D60B19] dark:text-white font-bold rounded-t-2xl px-2 pt-1.5 pb-2 -mb-1'
                 : 'text-neutral-400 dark:text-neutral-500 pb-1.5'
               }`}
           >
@@ -2541,7 +2512,7 @@ export default function Dashboard() {
           >
             <span
               className={`w-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-all ${activeTab === 'staff'
-                  ? 'bg-[#D60B19]/12 dark:bg-white/10 text-[#D60B19] dark:text-white font-bold rounded-t-2xl px-2 pt-1.5 pb-2 -mb-1'
+                  ? 'bg-[#D60B19]/15 dark:bg-white/15 text-[#D60B19] dark:text-white font-bold rounded-t-2xl px-2 pt-1.5 pb-2 -mb-1'
                   : 'text-neutral-400 dark:text-neutral-500 pb-1.5'
                 }`}
             >
@@ -2560,7 +2531,7 @@ export default function Dashboard() {
         >
           <span
             className={`w-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-all ${activeTab === 'profile'
-                ? 'bg-[#D60B19]/12 dark:bg-white/10 text-[#D60B19] dark:text-white font-bold rounded-t-2xl px-2 pt-1.5 pb-2 -mb-1'
+                ? 'bg-[#D60B19]/15 dark:bg-white/15 text-[#D60B19] dark:text-white font-bold rounded-t-2xl px-2 pt-1.5 pb-2 -mb-1'
                 : 'text-neutral-400 dark:text-neutral-500 pb-1.5'
               }`}
           >
