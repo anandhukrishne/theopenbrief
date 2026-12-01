@@ -35,7 +35,6 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [infoMessage, setInfoMessage] = useState<string | null>(null)
-  const [devCode, setDevCode] = useState<string | null>(null)
   const [currentSlide, setCurrentSlide] = useState(0)
 
   const otpRefs = useRef<(HTMLInputElement | null)[]>([])
@@ -205,7 +204,7 @@ export default function LoginPage() {
           </span>
         </div>
 
-        {/* Desktop Left Column: Dark Demo Carousel (55% on lg+) */}
+        {/* Desktop Left Column: Studio Carousel (55% on lg+) */}
         <div className="hidden lg:flex w-[55%] bg-[#18181B] p-10 flex-col justify-between relative overflow-hidden select-none border-r border-neutral-800">
           <div className="flex items-center justify-between pb-4">
             <div className="flex items-center gap-2.5">
@@ -294,23 +293,6 @@ export default function LoginPage() {
           {infoMessage && (
             <div className="mb-4 p-3 text-xs text-blue-800 bg-blue-50 border border-blue-200 rounded-xl leading-relaxed">
               {infoMessage}
-            </div>
-          )}
-
-          {devCode && (
-            <div className="mb-4 p-2.5 text-xs font-sans text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between">
-              <span>Dev OTP Code: <strong>{devCode}</strong></span>
-              <button
-                type="button"
-                onClick={() => {
-                  const padded = [...devCode.split(''), '', '', '', '', '', '', ''].slice(0, 8)
-                  setOtp(padded)
-                  otpRefs.current[Math.min(devCode.length - 1, 7)]?.focus()
-                }}
-                className="text-[11px] uppercase tracking-wider font-semibold text-emerald-700 hover:underline"
-              >
-                Auto-fill
-              </button>
             </div>
           )}
 

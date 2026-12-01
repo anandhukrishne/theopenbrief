@@ -2,8 +2,8 @@ import Link from 'next/link'
 import SiteHeader from '@/components/SiteHeader'
 
 export const metadata = {
-  title: 'Privacy Policy — The Open Brief',
-  description: 'How The Open Brief handles reader privacy, newsletter subscriptions, and author data.',
+  title: 'Privacy Policy — TheOpenBrief',
+  description: 'How TheOpenBrief handles reader privacy, newsletter subscriptions, and author data.',
 }
 
 export default function PrivacyPage() {
@@ -21,7 +21,7 @@ export default function PrivacyPage() {
         </h1>
 
         <p className="text-base sm:text-lg text-neutral-600 dark:text-neutral-300 font-serif italic leading-relaxed mb-12 border-l-2 border-red-600 dark:border-red-400 pl-5">
-          We built The Open Brief to respect your attention and your privacy—zero ad trackers, zero third-party behavioral pixels, and minimal data collection.
+          We built TheOpenBrief to respect your attention and your privacy—zero ad trackers, zero third-party behavioral pixels, and minimal data collection.
         </p>
 
         <div className="divide-y divide-neutral-200 dark:divide-neutral-800 text-neutral-700 dark:text-neutral-300 leading-relaxed text-base">
@@ -30,7 +30,7 @@ export default function PrivacyPage() {
               1. Information We Collect
             </h2>
             <p className="text-sm sm:text-base leading-relaxed">
-              The Open Brief collects only the minimal data required to operate the publication. When you browse articles, standard server logs (such as IP address, user agent, and requested path) may be processed temporarily for security and reliability. If you subscribe to our weekly newsletter, we store your email address. For editorial staff using Author Studio, we store your name, email address, bio, tag, avatar, and authentication state via Supabase Auth (Email, Password, and OTP).
+              TheOpenBrief collects only the minimal data required to operate the publication. When you browse articles, standard server logs (such as IP address, user agent, and requested path) may be processed temporarily for security and reliability. If you subscribe to our weekly newsletter, we store your email address. For editorial staff using Author Studio, we store your name, email address, bio, tag, avatar, and authentication state via Supabase Auth (Email, Password, and OTP).
             </p>
           </section>
 

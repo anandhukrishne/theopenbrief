@@ -19,9 +19,9 @@ export interface SessionPayload {
 }
 
 const SESSION_SECRET =
+  process.env.SESSION_SECRET ||
   process.env.SUPABASE_SERVICE_ROLE_KEY ||
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-  'openbrief_staff_auth_secret_key_fixed'
+  ''
 
 /**
  * Creates a signed, tamper-proof session token valid for the specified number of days (default 30 days).
@@ -30,6 +30,9 @@ export function createSessionToken(
   payload: { uid: string; email: string; name?: string; role?: string },
   maxAgeDays = 30
 ): string {
+  if (!SESSION_SECRET) {
+    throw new Error('Missing SESSION_SECRET or SUPABASE_SERVICE_ROLE_KEY')
+  }
   const exp = Date.now() + maxAgeDays * 24 * 60 * 60 * 1000
   const data: SessionPayload = {
     uid: payload.uid,
@@ -48,39 +51,25 @@ export function createSessionToken(
  * Validates and decodes the session token.
  */
 export function verifySessionToken(token: string): SessionPayload | null {
+  if (!SESSION_SECRET) return null
   try {
     const parts = token.split('.')
-    if (parts.length === 2) {
-      const [base64Data, signature] = parts
-      const expectedHmac = crypto.createHmac('sha256', SESSION_SECRET).update(base64Data).digest('base64url')
-      if (signature !== expectedHmac) {
-        return null
-      }
-      const raw = Buffer.from(base64Data, 'base64url').toString('utf8')
-      const parsed: SessionPayload = JSON.parse(raw)
-      if (parsed.exp && parsed.exp > Date.now() && parsed.uid && parsed.email) {
-        return parsed
-      }
+    if (parts.length !== 2) return null
+
+    const [base64Data, signature] = parts
+    const expectedHmac = crypto.createHmac('sha256', SESSION_SECRET).update(base64Data).digest('base64url')
+    if (signature !== expectedHmac) {
       return null
     }
-
-    // Fallback: legacy Base64 JSON token
-    const raw = Buffer.from(token, 'base64').toString('utf8')
-    const parsed = JSON.parse(raw)
-    if (parsed.uid && parsed.email) {
-      if (parsed.exp && parsed.exp < Date.now()) return null
-      return {
-        uid: parsed.uid,
-        email: parsed.email,
-        name: parsed.name || '',
-        role: parsed.role || 'writer',
-        exp: parsed.exp || Date.now() + 30 * 24 * 60 * 60 * 1000,
-      }
+    const raw = Buffer.from(base64Data, 'base64url').toString('utf8')
+    const parsed: SessionPayload = JSON.parse(raw)
+    if (parsed.exp && parsed.exp > Date.now() && parsed.uid && parsed.email) {
+      return parsed
     }
+    return null
   } catch {
     return null
   }
-  return null
 }
 
 export async function getAuthUser(req: NextRequest): Promise<AuthUser | null> {

@@ -39,7 +39,6 @@ interface StaffMember {
   name: string
   role: 'admin' | 'editor' | 'writer'
   beat?: string
-  password_plain?: string
   created_at?: string
 }
 
@@ -1855,7 +1854,7 @@ export default function Dashboard() {
                     value={profileName}
                     onChange={(e) => setProfileName(e.target.value)}
                     required
-                    placeholder="e.g. Anandhu Krishna"
+                    placeholder="e.g. AnandhuKrishne"
                     className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 transition-all"
                   />
                 </div>

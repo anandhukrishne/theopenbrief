@@ -4,7 +4,7 @@
 
 /**
  * Converts an author name into a URL-safe slug
- * e.g. "Anandhu Krishna" -> "anandhu-krishna"
+ * e.g. "Anandhu Krishne" -> "anandhu-krishne"
  */
 export function getAuthorSlug(authorName: string): string {
   if (!authorName) return 'author'

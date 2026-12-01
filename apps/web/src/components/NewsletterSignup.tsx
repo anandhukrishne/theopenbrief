@@ -24,7 +24,7 @@ const VARIANT_COPY: Record<
   },
   home: {
     eyebrow: 'Weekly Digest',
-    title: 'Get The Open Brief in your inbox',
+    title: 'Get TheOpenBrief in your inbox',
     description:
       'Every week, our editorial desk sends a curated digest of our latest explainers, technology, and cinema aerticles.',
     source: 'home_banner',
@@ -188,11 +188,10 @@ export default function NewsletterSignup({ variant = 'about', className = '' }: 
 
           {feedback && (
             <p
-              className={`mt-2.5 text-xs font-sans font-medium ${
-                status === 'error'
+              className={`mt-2.5 text-xs font-sans font-medium ${status === 'error'
                   ? 'text-red-600 dark:text-red-400'
                   : 'text-emerald-700 dark:text-emerald-400'
-              }`}
+                }`}
             >
               {feedback}
             </p>

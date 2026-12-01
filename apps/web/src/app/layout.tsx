@@ -26,7 +26,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: 'TheOpenBrief — Independent Journal & Dispatches',
+    default: 'TheOpenBrief: Independent Journal & Dispatches',
     template: '%s — TheOpenBrief',
   },
   description: 'An independent digital publication featuring long-form essays in OpenBrief Plus, architectural explainers in TOB Explainers, systems analysis in TechnoBrief, cinematic essays in CinēBrief, and general articles.',

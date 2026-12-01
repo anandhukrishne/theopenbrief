@@ -2,8 +2,8 @@ import Link from 'next/link'
 import SiteHeader from '@/components/SiteHeader'
 
 export const metadata = {
-  title: 'Download — The Open Brief',
-  description: 'The Open Brief Desktop App is currently in development.',
+  title: 'Download — TheOpenBrief',
+  description: 'TheOpenBrief Desktop App is currently in development.',
 }
 
 export default function DownloadPage() {

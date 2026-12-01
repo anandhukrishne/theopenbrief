@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const decodedAuthor = decodeURIComponent(author)
   const articles = await fetchArticlesByAuthor(decodedAuthor)
   const authorName = articles[0]?.authorName || decodedAuthor.replace(/-/g, ' ')
-  const authorBio = articles[0]?.authorBio?.trim() || `Read articles by ${authorName} on The Open Brief.`
+  const authorBio = articles[0]?.authorBio?.trim() || `Read articles by ${authorName} on TheOpenBrief.`
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://theopenbrief.app').replace(/\/$/, '')
   const rawAvatar = articles[0]?.authorAvatar?.trim()
   const isValidPublicImage =
@@ -29,19 +29,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : `${siteUrl}/logo.png`
 
   return {
-    title: `${authorName} — The Open Brief`,
+    title: `${authorName} — TheOpenBrief`,
     description: authorBio,
     openGraph: {
-      title: `${authorName} — The Open Brief`,
+      title: `${authorName} — TheOpenBrief`,
       description: authorBio,
       url: `${siteUrl}/authors/${author}`,
-      siteName: 'The Open Brief',
+      siteName: 'TheOpenBrief',
       type: 'profile',
       images: [{ url: previewImageUrl, width: 1200, height: 630, alt: authorName }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${authorName} — The Open Brief`,
+      title: `${authorName} — TheOpenBrief`,
       description: authorBio,
       images: [previewImageUrl],
     },
