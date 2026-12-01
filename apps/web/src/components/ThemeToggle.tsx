@@ -104,7 +104,7 @@ export default function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      className="group relative w-9 h-9 rounded-full flex items-center justify-center bg-neutral-950 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 transition-transform duration-200 ease-out hover:scale-105 active:scale-90 shrink-0 shadow-xs border border-neutral-800 dark:border-neutral-200 overflow-hidden"
+      className="group relative w-9 h-9 rounded-full flex items-center justify-center bg-[#262522] text-[#FAF7F2] hover:bg-[#383632] dark:bg-[#EDE9DF] dark:text-[#1E1D1B] dark:hover:bg-[#E0DBD0] transition-transform duration-200 ease-out hover:scale-105 active:scale-90 shrink-0 shadow-xs border border-[#383632] dark:border-[#D9D4C8] overflow-hidden"
     >
       <span className="relative w-[18px] h-[18px] flex items-center justify-center">
         {/* Google Material Sun (light_mode) */}

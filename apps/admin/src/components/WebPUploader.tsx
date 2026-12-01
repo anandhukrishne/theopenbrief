@@ -103,7 +103,7 @@ export default function WebPUploader({
         <div className="flex flex-wrap items-center gap-2.5">
           <label
             htmlFor={coverImageUrl ? replaceInputId : inputId}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-900 cursor-pointer transition-colors shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#262522] hover:bg-[#383632] dark:bg-[#EDE9DF] dark:hover:bg-[#E0DBD0] text-[#FAF7F2] dark:text-[#1E1D1B] cursor-pointer transition-colors shadow-xs"
           >
             <span>+</span>
             <span>{isBusy ? statusLabel : coverImageUrl ? 'Change Image' : 'Upload Image'}</span>

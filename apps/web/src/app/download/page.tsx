@@ -36,7 +36,7 @@ export default function DownloadPage() {
 
         <Link
           href="/"
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 text-xs font-sans font-bold uppercase tracking-wider hover:bg-red-600 dark:hover:bg-red-600 dark:hover:text-white transition-colors"
+          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#262522] text-[#FAF7F2] dark:bg-[#EDE9DF] dark:text-[#1E1D1B] text-xs font-sans font-bold uppercase tracking-wider hover:bg-red-600 dark:hover:bg-red-600 dark:hover:text-white transition-colors"
         >
           Back
         </Link>

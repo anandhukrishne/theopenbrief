@@ -1351,21 +1351,21 @@ export default function Dashboard() {
                 <button
                   type="button"
                   onClick={() => setEditorMode('edit')}
-                  className={`px-2.5 py-1 rounded-md ${editorMode === 'edit' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs font-semibold' : 'text-slate-500 dark:text-slate-400'}`}
+                  className={`px-2.5 py-1 rounded-md ${editorMode === 'edit' ? 'bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] shadow-xs font-semibold' : 'text-slate-500 dark:text-slate-400'}`}
                 >
                   Write
                 </button>
                 <button
                   type="button"
                   onClick={() => setEditorMode('split')}
-                  className={`px-2.5 py-1 rounded-md ${editorMode === 'split' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs font-semibold' : 'text-slate-500 dark:text-slate-400'}`}
+                  className={`px-2.5 py-1 rounded-md ${editorMode === 'split' ? 'bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] shadow-xs font-semibold' : 'text-slate-500 dark:text-slate-400'}`}
                 >
                   Split
                 </button>
                 <button
                   type="button"
                   onClick={() => setEditorMode('preview')}
-                  className={`px-2.5 py-1 rounded-md ${editorMode === 'preview' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs font-semibold' : 'text-slate-500 dark:text-slate-400'}`}
+                  className={`px-2.5 py-1 rounded-md ${editorMode === 'preview' ? 'bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] shadow-xs font-semibold' : 'text-slate-500 dark:text-slate-400'}`}
                 >
                   Preview
                 </button>
@@ -1387,12 +1387,12 @@ export default function Dashboard() {
           <div className="flex items-center gap-2.5 shrink-0">
             {activeTab === 'editor' && (
               <div className="hidden sm:block relative" ref={publishMenuRef}>
-                <div className="inline-flex items-stretch h-9 rounded-lg overflow-hidden shadow-xs border border-neutral-900 dark:border-neutral-200">
+                <div className="inline-flex items-stretch h-9 rounded-lg overflow-hidden shadow-xs border border-[#262522] dark:border-[#EDE9DF]">
                   <button
                     type="button"
                     onClick={() => publishArticle('published')}
                     disabled={publishing || savingDraft || !canEditCurrent}
-                    className="px-4 bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-900 font-semibold text-xs transition-colors disabled:opacity-50"
+                    className="px-4 bg-[#262522] hover:bg-[#383632] dark:bg-[#EDE9DF] dark:hover:bg-[#E0DBD0] text-[#FAF7F2] dark:text-[#1E1D1B] font-semibold text-xs transition-colors disabled:opacity-50"
                   >
                     {publishing
                       ? 'Publishing...'
@@ -1409,7 +1409,7 @@ export default function Dashboard() {
                     disabled={publishing || savingDraft || !canEditCurrent}
                     title="More publishing actions"
                     aria-label="More publishing actions"
-                    className="px-2.5 bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-900 transition-colors disabled:opacity-50 flex items-center justify-center"
+                    className="px-2.5 bg-[#262522] hover:bg-[#383632] dark:bg-[#EDE9DF] dark:hover:bg-[#E0DBD0] text-[#FAF7F2] dark:text-[#1E1D1B] transition-colors disabled:opacity-50 flex items-center justify-center"
                   >
                     <svg className={`w-3.5 h-3.5 transition-transform ${publishMenuOpen ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="currentColor">
                       <path d="M7 10l5 5 5-5z" />
@@ -1467,21 +1467,34 @@ export default function Dashboard() {
         {message && (
           <div
             className={`mb-4 sm:mb-6 p-3.5 sm:p-4 rounded-xl text-xs sm:text-sm font-medium flex flex-col sm:flex-row sm:items-center justify-between gap-2 border ${message.type === 'success'
-                ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
-                : 'bg-red-50 text-red-900 border-red-200'
+                ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border-emerald-200 dark:border-emerald-900/60'
+                : 'bg-red-50 dark:bg-red-950/40 text-red-900 dark:text-red-200 border-red-200 dark:border-red-900/60'
               }`}
           >
             <span>{message.text}</span>
-            {message.link && (
-              <a
-                href={message.link}
-                target="_blank"
-                rel="noreferrer"
-                className="font-sans text-xs underline font-semibold text-emerald-800 hover:text-emerald-950 shrink-0"
+            <div className="flex items-center gap-3 shrink-0">
+              {message.link && (
+                <a
+                  href={message.link}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-sans text-xs underline font-semibold text-emerald-800 dark:text-emerald-300 hover:text-emerald-950 dark:hover:text-emerald-100"
+                >
+                  View Live Article ↗
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => setMessage(null)}
+                aria-label="Dismiss notification"
+                className="p-1 rounded-md opacity-70 hover:opacity-100 transition-opacity"
               >
-                View Live Article ↗
-              </a>
-            )}
+                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
           </div>
         )}
 
@@ -1588,7 +1601,7 @@ export default function Dashboard() {
                       type="button"
                       onClick={() => setSection(p.id as any)}
                       className={`text-left p-2.5 sm:p-3 rounded-xl border transition-all shrink-0 min-w-[132px] sm:min-w-0 snap-start ${section === p.id
-                          ? 'border-slate-900 bg-slate-900 dark:border-white dark:bg-white text-white dark:text-slate-900 shadow-xs'
+                          ? 'border-[#262522] bg-[#262522] dark:border-[#EDE9DF] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] shadow-xs'
                           : 'border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-800/60 text-slate-700 dark:text-slate-200 hover:border-slate-400'
                         }`}
                     >
@@ -1799,7 +1812,7 @@ export default function Dashboard() {
                   type="button"
                   onClick={() => setArchiveFilter(sec)}
                   className={`px-3 py-1.5 rounded-lg border capitalize shrink-0 transition-colors ${archiveFilter === sec
-                      ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border-neutral-900 dark:border-white font-semibold'
+                      ? 'bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] border-[#262522] dark:border-[#EDE9DF] font-semibold'
                       : 'bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 hover:border-neutral-400 dark:hover:border-neutral-500'
                     }`}
                 >
@@ -1894,11 +1907,11 @@ export default function Dashboard() {
 
                         <div className="relative flex items-stretch">
                           {canManage ? (
-                            <div className="w-full sm:w-auto inline-flex items-stretch rounded-lg overflow-hidden border border-neutral-900 dark:border-white">
+                            <div className="w-full sm:w-auto inline-flex items-stretch rounded-lg overflow-hidden border border-[#262522] dark:border-[#EDE9DF]">
                               <button
                                 type="button"
                                 onClick={() => editArticle(art.id)}
-                                className="flex-1 sm:flex-none px-3.5 py-2 sm:py-1.5 text-xs font-sans font-semibold bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 hover:bg-black dark:hover:bg-neutral-200 transition-colors text-center"
+                                className="flex-1 sm:flex-none px-3.5 py-2 sm:py-1.5 text-xs font-sans font-semibold bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] hover:bg-[#383632] dark:hover:bg-[#E0DBD0] transition-colors text-center"
                               >
                                 Edit
                               </button>
@@ -1908,7 +1921,7 @@ export default function Dashboard() {
                                 onClick={() => setOpenArticleMenuId((prev) => (prev === art.id ? null : art.id))}
                                 aria-label="More article actions"
                                 title="More actions"
-                                className="px-2.5 py-2 sm:py-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 hover:bg-black dark:hover:bg-neutral-200 transition-colors flex items-center justify-center"
+                                className="px-2.5 py-2 sm:py-1.5 bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] hover:bg-[#383632] dark:hover:bg-[#E0DBD0] transition-colors flex items-center justify-center"
                               >
                                 <svg className={`w-3.5 h-3.5 transition-transform ${openArticleMenuId === art.id ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="currentColor">
                                   <path d="M7 10l5 5 5-5z" />
@@ -1970,7 +1983,7 @@ export default function Dashboard() {
                   resetForm()
                   setActiveTab('editor')
                 }}
-                className="px-3.5 py-2 text-xs font-semibold rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 hover:bg-black dark:hover:bg-neutral-200 transition-colors"
+                className="px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] hover:bg-[#383632] dark:hover:bg-[#E0DBD0] transition-colors"
               >
                 + New Draft
               </button>
@@ -2655,7 +2668,7 @@ export default function Dashboard() {
                       <button
                         type="submit"
                         disabled={updatingStaff}
-                        className="px-4 py-2 text-xs bg-slate-900 text-white font-semibold rounded-lg hover:bg-black transition-colors disabled:opacity-50"
+                        className="px-4 py-2 text-xs bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] font-semibold rounded-lg hover:bg-[#383632] dark:hover:bg-[#E0DBD0] transition-colors disabled:opacity-50"
                       >
                         {updatingStaff ? 'Updating...' : 'Save New Password'}
                       </button>
@@ -2697,7 +2710,7 @@ export default function Dashboard() {
             type="button"
             onClick={() => publishArticle('published')}
             disabled={publishing || savingDraft || !canEditCurrent}
-            className="px-4 py-2 bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-900 font-semibold text-xs rounded-lg transition-colors disabled:opacity-50 shrink-0"
+            className="px-4 py-2 bg-[#262522] hover:bg-[#383632] dark:bg-[#EDE9DF] dark:hover:bg-[#E0DBD0] text-[#FAF7F2] dark:text-[#1E1D1B] font-semibold text-xs rounded-lg transition-colors disabled:opacity-50 shrink-0"
           >
             {publishing ? 'Publishing...' : editingId ? 'Update' : 'Publish'}
           </button>
