@@ -18,7 +18,7 @@ async function requireEditorOrAdmin(req: NextRequest) {
   return { uid: user.uid, email: user.email, role }
 }
 
-// GET /api/staff — list all newsroom staff (admin/editor only)
+// GET /api/staff:list all newsroom staff (admin/editor only)
 export async function GET(req: NextRequest) {
   try {
     const caller = await requireEditorOrAdmin(req)
@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// POST /api/staff — grant new staff access (admin/editor only)
+// POST /api/staff:grant new staff access (admin/editor only)
 export async function POST(req: NextRequest) {
   try {
     const caller = await requireEditorOrAdmin(req)
@@ -118,7 +118,7 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// PUT /api/staff — update a staff member's password, role, name, or beat (admin/editor only)
+// PUT /api/staff:update a staff member's password, role, name, or beat (admin/editor only)
 export async function PUT(req: NextRequest) {
   try {
     const caller = await requireEditorOrAdmin(req)
@@ -188,7 +188,7 @@ export async function PUT(req: NextRequest) {
   }
 }
 
-// DELETE /api/staff — revoke staff access (admin/editor only)
+// DELETE /api/staff:revoke staff access (admin/editor only)
 export async function DELETE(req: NextRequest) {
   try {
     const caller = await requireEditorOrAdmin(req)

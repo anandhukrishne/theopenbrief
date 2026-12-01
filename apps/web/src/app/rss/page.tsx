@@ -3,7 +3,7 @@ import SiteHeader from '@/components/SiteHeader'
 import { fetchArticles } from '@/lib/api'
 
 export const metadata = {
-  title: 'RSS Feed — Really Simple Syndication',
+  title: 'RSS Feed:Really Simple Syndication',
   description: 'Subscribe to TheOpenBrief via Really Simple Syndication (RSS).',
 }
 

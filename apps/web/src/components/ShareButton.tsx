@@ -65,7 +65,7 @@ export default function ShareButton({ title, slug, excerpt }: ShareButtonProps) 
     try {
       await navigator.share({
         title,
-        text: excerpt ? `${title} — ${excerpt}` : title,
+        text: excerpt ? `${title}:${excerpt}` : title,
         url: articleUrl,
       })
       setOpen(false)
@@ -103,11 +103,10 @@ export default function ShareButton({ title, slug, excerpt }: ShareButtonProps) 
       <div
         role="menu"
         aria-label="Share options"
-        className={`absolute bottom-full left-0 sm:left-auto sm:right-0 mb-2.5 z-30 max-w-[calc(100vw-2rem)] flex items-center gap-1.5 p-1.5 rounded-xl bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-700 shadow-xl transition-all duration-200 ease-out origin-bottom-left sm:origin-bottom-right ${
-          open
+        className={`absolute bottom-full left-0 sm:left-auto sm:right-0 mb-2.5 z-30 max-w-[calc(100vw-2rem)] flex items-center gap-1.5 p-1.5 rounded-xl bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-700 shadow-xl transition-all duration-200 ease-out origin-bottom-left sm:origin-bottom-right ${open
             ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
             : 'opacity-0 translate-y-2 scale-95 pointer-events-none'
-        }`}
+          }`}
       >
         {/* 1. Copy Title + Link (Default Card Copy) */}
         <button
@@ -116,9 +115,8 @@ export default function ShareButton({ title, slug, excerpt }: ShareButtonProps) 
           title="Copy title and link"
           aria-label="Copy title and link"
           style={{ transitionDelay: open ? '0ms' : '0ms' }}
-          className={`group w-9 h-9 rounded-lg border border-neutral-200 dark:border-neutral-700 flex items-center justify-center text-neutral-700 dark:text-neutral-200 hover:border-red-600 hover:text-red-600 dark:hover:border-red-400 dark:hover:text-red-400 hover:bg-neutral-50 dark:hover:bg-neutral-800/60 transition-all duration-200 ease-out ${
-            open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
-          }`}
+          className={`group w-9 h-9 rounded-lg border border-neutral-200 dark:border-neutral-700 flex items-center justify-center text-neutral-700 dark:text-neutral-200 hover:border-red-600 hover:text-red-600 dark:hover:border-red-400 dark:hover:text-red-400 hover:bg-neutral-50 dark:hover:bg-neutral-800/60 transition-all duration-200 ease-out ${open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
+            }`}
         >
           {copied ? (
             <svg className="w-4 h-4 text-emerald-600 dark:text-emerald-400 transition-transform duration-150 ease-out group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -140,9 +138,8 @@ export default function ShareButton({ title, slug, excerpt }: ShareButtonProps) 
           title="Share on X"
           aria-label="Share on X"
           style={{ transitionDelay: open ? '50ms' : '0ms' }}
-          className={`group w-9 h-9 rounded-lg border border-neutral-800 dark:border-neutral-600 flex items-center justify-center text-neutral-900 dark:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800/60 transition-all duration-200 ease-out ${
-            open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
-          }`}
+          className={`group w-9 h-9 rounded-lg border border-neutral-800 dark:border-neutral-600 flex items-center justify-center text-neutral-900 dark:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800/60 transition-all duration-200 ease-out ${open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
+            }`}
         >
           <svg className="w-4 h-4 fill-current transition-transform duration-150 ease-out group-hover:-translate-y-0.5" viewBox="0 0 24 24">
             <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
@@ -157,9 +154,8 @@ export default function ShareButton({ title, slug, excerpt }: ShareButtonProps) 
           title="Share on LinkedIn"
           aria-label="Share on LinkedIn"
           style={{ transitionDelay: open ? '100ms' : '0ms' }}
-          className={`group w-9 h-9 rounded-lg border border-[#0A66C2] flex items-center justify-center text-[#0A66C2] hover:bg-[#0A66C2]/10 transition-all duration-200 ease-out ${
-            open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
-          }`}
+          className={`group w-9 h-9 rounded-lg border border-[#0A66C2] flex items-center justify-center text-[#0A66C2] hover:bg-[#0A66C2]/10 transition-all duration-200 ease-out ${open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
+            }`}
         >
           <svg className="w-4 h-4 fill-current transition-transform duration-150 ease-out group-hover:-translate-y-0.5" viewBox="0 0 24 24">
             <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
@@ -174,9 +170,8 @@ export default function ShareButton({ title, slug, excerpt }: ShareButtonProps) 
           title="Share on WhatsApp"
           aria-label="Share on WhatsApp"
           style={{ transitionDelay: open ? '150ms' : '0ms' }}
-          className={`group w-9 h-9 rounded-lg border border-[#25D366] flex items-center justify-center text-[#16A34A] dark:text-[#25D366] hover:bg-[#25D366]/10 transition-all duration-200 ease-out ${
-            open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
-          }`}
+          className={`group w-9 h-9 rounded-lg border border-[#25D366] flex items-center justify-center text-[#16A34A] dark:text-[#25D366] hover:bg-[#25D366]/10 transition-all duration-200 ease-out ${open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
+            }`}
         >
           <svg className="w-4 h-4 fill-current transition-transform duration-150 ease-out group-hover:-translate-y-0.5" viewBox="0 0 24 24">
             <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.828 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.328-1.766-.656-3.094-1.344-5.109-4.484-5.266-4.688-.156-.203-1.25-1.672-1.25-3.188 0-1.516.797-2.266 1.078-2.578.281-.313.609-.391.813-.391.203 0 .406.016.578.016.188 0 .438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.297.5-.156.172-.328.391-.469.516-.156.141-.313.297-.141.594.172.297.766 1.266 1.656 2.047 1.141 1.016 2.094 1.328 2.391 1.484.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.141.266.109 1.719.813 2.016.953.297.141.484.219.563.344.078.125.078.719-.172 1.422z" />
@@ -189,9 +184,8 @@ export default function ShareButton({ title, slug, excerpt }: ShareButtonProps) 
           title="Share via Email"
           aria-label="Share via Email"
           style={{ transitionDelay: open ? '200ms' : '0ms' }}
-          className={`group w-9 h-9 rounded-lg border border-orange-500 flex items-center justify-center text-orange-600 dark:text-orange-400 hover:bg-orange-500/10 transition-all duration-200 ease-out ${
-            open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
-          }`}
+          className={`group w-9 h-9 rounded-lg border border-orange-500 flex items-center justify-center text-orange-600 dark:text-orange-400 hover:bg-orange-500/10 transition-all duration-200 ease-out ${open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
+            }`}
         >
           <svg className="w-4 h-4 transition-transform duration-150 ease-out group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <rect x="2" y="4" width="20" height="16" rx="2" />
@@ -207,9 +201,8 @@ export default function ShareButton({ title, slug, excerpt }: ShareButtonProps) 
             title="More share options"
             aria-label="More share options"
             style={{ transitionDelay: open ? '250ms' : '0ms' }}
-            className={`group w-9 h-9 rounded-lg border border-sky-500/40 bg-sky-500/10 flex items-center justify-center text-sky-600 dark:text-sky-400 hover:border-sky-500 hover:bg-sky-500/15 transition-all duration-200 ease-out ${
-              open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
-            }`}
+            className={`group w-9 h-9 rounded-lg border border-sky-500/40 bg-sky-500/10 flex items-center justify-center text-sky-600 dark:text-sky-400 hover:border-sky-500 hover:bg-sky-500/15 transition-all duration-200 ease-out ${open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
+              }`}
           >
             <svg className="w-5 h-5 transition-transform duration-150 ease-out group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="currentColor">
               <circle cx="12" cy="12" r="10" />

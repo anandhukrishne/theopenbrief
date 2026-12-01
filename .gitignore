@@ -10,7 +10,7 @@ out/
 # Payload generated
 src/payload-types.ts
 
-# Environment variables — NEVER commit these
+# Environment variables:NEVER commit these
 .env
 .env.local
 .env.*.local

@@ -18,7 +18,7 @@ export const revalidate = 60
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const article = await fetchArticleBySlug(slug)
-  if (!article) return { title: 'Not Found — TheOpenBrief' }
+  if (!article) return { title: 'Not Found:TheOpenBrief' }
 
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://theopenbrief.app').replace(/\/$/, '')
   const rawImage = article.coverImage?.trim()
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     article.excerpt?.trim() || `Read "${article.title}" by ${article.authorName} on TheOpenBrief.`
 
   return {
-    title: `${article.title} — TheOpenBrief`,
+    title: `${article.title}:TheOpenBrief`,
     description,
     alternates: {
       canonical: `/articles/${article.slug}`,

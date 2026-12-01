@@ -19,7 +19,7 @@ export default function HomeNav() {
     <nav className="border-b border-neutral-300 dark:border-neutral-800 bg-white dark:bg-[#141414]">
       {/* Desktop nav */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-center gap-4 text-xs sm:text-sm font-bold tracking-wider uppercase text-neutral-800 dark:text-neutral-200">
-        {/* Desktop links — hidden on mobile */}
+        {/* Desktop links:hidden on mobile */}
         <div className="hidden md:flex items-center gap-2 sm:gap-3">
           {NAV_LINKS.map((l) => (
             <Link
@@ -43,19 +43,16 @@ export default function HomeNav() {
           >
             <span className="w-5 h-3.5 relative flex flex-col justify-between">
               <span
-                className={`block h-[2px] w-full bg-current rounded-full origin-center transition-all duration-300 ease-in-out ${
-                  open ? 'translate-y-[6px] rotate-45' : ''
-                }`}
+                className={`block h-[2px] w-full bg-current rounded-full origin-center transition-all duration-300 ease-in-out ${open ? 'translate-y-[6px] rotate-45' : ''
+                  }`}
               />
               <span
-                className={`block h-[2px] w-full bg-current rounded-full transition-all duration-200 ease-in-out ${
-                  open ? 'opacity-0 scale-x-0' : 'opacity-100 scale-x-100'
-                }`}
+                className={`block h-[2px] w-full bg-current rounded-full transition-all duration-200 ease-in-out ${open ? 'opacity-0 scale-x-0' : 'opacity-100 scale-x-100'
+                  }`}
               />
               <span
-                className={`block h-[2px] w-full bg-current rounded-full origin-center transition-all duration-300 ease-in-out ${
-                  open ? '-translate-y-[6px] -rotate-45' : ''
-                }`}
+                className={`block h-[2px] w-full bg-current rounded-full origin-center transition-all duration-300 ease-in-out ${open ? '-translate-y-[6px] -rotate-45' : ''
+                  }`}
               />
             </span>
           </button>

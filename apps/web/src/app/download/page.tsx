@@ -2,7 +2,7 @@ import Link from 'next/link'
 import SiteHeader from '@/components/SiteHeader'
 
 export const metadata = {
-  title: 'Download — TheOpenBrief',
+  title: 'Download:TheOpenBrief',
   description: 'TheOpenBrief Desktop App is currently in development.',
 }
 

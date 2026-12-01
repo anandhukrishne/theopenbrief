@@ -18,7 +18,7 @@ export default function SiteHeader({ section }: { section?: string | null }) {
   return (
     <header className="sticky top-0 z-30 border-b border-neutral-300 dark:border-neutral-800 bg-white/95 dark:bg-[#141414]/95 backdrop-blur">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
-        {/* Brand Logo — always the main logo, never section-specific */}
+        {/* Brand Logo:always the main logo, never section-specific */}
         <Link href="/" className="shrink-0 flex items-center">
           <img
             src="/logo.png"

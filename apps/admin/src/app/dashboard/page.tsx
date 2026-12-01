@@ -1027,8 +1027,8 @@ export default function Dashboard() {
               onClick={() => setActiveTab('editor')}
               title="Writing Desk"
               className={`${sidebarOpen ? 'w-full px-3.5 justify-start gap-3' : 'w-10 h-10 mx-auto justify-center'} py-2 rounded-full text-xs font-medium transition-colors flex items-center ${activeTab === 'editor'
-                  ? 'text-[#003A9F] dark:text-blue-400 font-semibold'
-                  : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
+                ? 'text-[#003A9F] dark:text-blue-400 font-semibold'
+                : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
                 }`}
             >
               <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
@@ -1043,8 +1043,8 @@ export default function Dashboard() {
               onClick={() => { setActiveTab('archive'); fetchArchive() }}
               title={`Articles (${articles.length})`}
               className={`relative ${sidebarOpen ? 'w-full px-3.5 justify-start gap-3' : 'w-10 h-10 mx-auto justify-center'} py-2 rounded-full text-xs font-medium transition-colors flex items-center ${activeTab === 'archive'
-                  ? 'text-[#003A9F] dark:text-blue-400 font-semibold'
-                  : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
+                ? 'text-[#003A9F] dark:text-blue-400 font-semibold'
+                : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
                 }`}
             >
               <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
@@ -1073,8 +1073,8 @@ export default function Dashboard() {
                 onClick={() => { setActiveTab('staff'); fetchStaff() }}
                 title="Staff & Access"
                 className={`${sidebarOpen ? 'w-full px-3.5 justify-start gap-3' : 'w-10 h-10 mx-auto justify-center'} py-2 rounded-full text-xs font-medium transition-colors flex items-center ${activeTab === 'staff'
-                    ? 'text-[#003A9F] dark:text-blue-400 font-semibold'
-                    : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
+                  ? 'text-[#003A9F] dark:text-blue-400 font-semibold'
+                  : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
                   }`}
               >
                 <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
@@ -1090,8 +1090,8 @@ export default function Dashboard() {
               onClick={() => { setActiveTab('drafts'); fetchDrafts() }}
               title={`Drafts (${drafts.length})`}
               className={`relative ${sidebarOpen ? 'w-full px-3.5 justify-start gap-3' : 'w-10 h-10 mx-auto justify-center'} py-2 rounded-full text-xs font-medium transition-colors flex items-center ${activeTab === 'drafts'
-                  ? 'text-[#003A9F] dark:text-blue-400 font-semibold'
-                  : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
+                ? 'text-[#003A9F] dark:text-blue-400 font-semibold'
+                : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
                 }`}
             >
               <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1126,8 +1126,8 @@ export default function Dashboard() {
             onClick={() => setActiveTab('faq')}
             title="FAQ"
             className={`${sidebarOpen ? 'w-full px-3.5 justify-start gap-3' : 'w-10 h-10 mx-auto justify-center'} py-2 rounded-full text-xs font-medium transition-colors flex items-center ${activeTab === 'faq'
-                ? 'text-[#003A9F] dark:text-blue-400 font-semibold'
-                : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
+              ? 'text-[#003A9F] dark:text-blue-400 font-semibold'
+              : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
               }`}
           >
             <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1144,8 +1144,8 @@ export default function Dashboard() {
             onClick={() => setActiveTab('profile')}
             title="Profile & Settings"
             className={`${sidebarOpen ? 'w-full px-3.5 justify-start gap-3' : 'w-10 h-10 mx-auto justify-center'} py-1.5 rounded-full text-xs font-medium transition-colors flex items-center ${activeTab === 'profile'
-                ? 'text-[#003A9F] dark:text-blue-400 font-semibold'
-                : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
+              ? 'text-[#003A9F] dark:text-blue-400 font-semibold'
+              : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
               }`}
           >
             <div className={`w-7 h-7 rounded-full overflow-hidden border shrink-0 flex items-center justify-center ${activeTab === 'profile' ? 'border-[#003A9F]/40 dark:border-blue-400/50 bg-white dark:bg-neutral-800' : 'border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800'}`}>
@@ -1375,10 +1375,7 @@ export default function Dashboard() {
             <div className="flex items-center gap-2.5 shrink-0">
               <img src="/favicon.png" alt="TheOpenBrief" className="w-7 h-7 rounded object-contain shadow-xs" />
               <div className="flex items-center gap-2">
-                <span className="font-bold text-sm sm:text-base tracking-tight text-neutral-900 dark:text-white">TheOpenBrief</span>
-                <span className="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#E6EBF6] dark:bg-neutral-800 text-[#003A9F] dark:text-neutral-300">
-                  Studio
-                </span>
+                <span className="font-bold text-sm sm:text-base tracking-tight text-neutral-900 dark:text-white">Author Studio</span>
               </div>
             </div>
           )}
@@ -1464,1221 +1461,1221 @@ export default function Dashboard() {
 
         {/* ── Main Tab Views (Full Desktop Width) ── */}
         <div className="flex-1 min-w-0 w-full p-3.5 sm:p-6 lg:p-8">
-        {message && (
-          <div
-            className={`mb-4 sm:mb-6 p-3.5 sm:p-4 rounded-xl text-xs sm:text-sm font-medium flex flex-col sm:flex-row sm:items-center justify-between gap-2 border ${message.type === 'success'
+          {message && (
+            <div
+              className={`mb-4 sm:mb-6 p-3.5 sm:p-4 rounded-xl text-xs sm:text-sm font-medium flex flex-col sm:flex-row sm:items-center justify-between gap-2 border ${message.type === 'success'
                 ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border-emerald-200 dark:border-emerald-900/60'
                 : 'bg-red-50 dark:bg-red-950/40 text-red-900 dark:text-red-200 border-red-200 dark:border-red-900/60'
-              }`}
-          >
-            <span>{message.text}</span>
-            <div className="flex items-center gap-3 shrink-0">
-              {message.link && (
-                <a
-                  href={message.link}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-sans text-xs underline font-semibold text-emerald-800 dark:text-emerald-300 hover:text-emerald-950 dark:hover:text-emerald-100"
+                }`}
+            >
+              <span>{message.text}</span>
+              <div className="flex items-center gap-3 shrink-0">
+                {message.link && (
+                  <a
+                    href={message.link}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-sans text-xs underline font-semibold text-emerald-800 dark:text-emerald-300 hover:text-emerald-950 dark:hover:text-emerald-100"
+                  >
+                    View Live Article ↗
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setMessage(null)}
+                  aria-label="Dismiss notification"
+                  className="p-1 rounded-md opacity-70 hover:opacity-100 transition-opacity"
                 >
-                  View Live Article ↗
-                </a>
-              )}
-              <button
-                type="button"
-                onClick={() => setMessage(null)}
-                aria-label="Dismiss notification"
-                className="p-1 rounded-md opacity-70 hover:opacity-100 transition-opacity"
-              >
-                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* ── TAB 1: Writing Desk ── */}
-        {activeTab === 'editor' && (
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
-            {/* Primary Writing Area (9 cols) */}
-            <div className="lg:col-span-9 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
-              {/* Traffic-Light Article Status Box (Green Shield Check / Red Warning / Yellow Info) */}
-              <div className="flex items-center justify-between gap-3">
-                <div className="inline-flex items-center">
-                  {editingStatus === 'published' ? (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                      <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                        <polyline points="9 12 11 14 15 10" />
-                      </svg>
-                      <span>Published</span>
-                    </span>
-                  ) : editingStatus === 'draft' ? (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                      <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="12" cy="12" r="10" />
-                        <line x1="12" y1="16" x2="12" y2="12" />
-                        <line x1="12" y1="8" x2="12.01" y2="8" />
-                      </svg>
-                      <span>Draft Saved</span>
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-red-50 dark:bg-red-950/50 text-[#D60B19] dark:text-red-300 border border-red-200 dark:border-red-800">
-                      <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-                        <line x1="12" y1="9" x2="12" y2="13" />
-                        <line x1="12" y1="17" x2="12.01" y2="17" />
-                      </svg>
-                      <span>Editing</span>
-                    </span>
-                  )}
-                </div>
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
               </div>
+            </div>
+          )}
 
-              {/* Publication Pillar Selector (Horizontal scroll on mobile, 5-col grid on sm+) */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <label className="text-[11px] font-sans uppercase tracking-widest text-neutral-400 font-semibold">
-                    Section
-                  </label>
+          {/* ── TAB 1: Writing Desk ── */}
+          {activeTab === 'editor' && (
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
+              {/* Primary Writing Area (9 cols) */}
+              <div className="lg:col-span-9 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
+                {/* Traffic-Light Article Status Box (Green Shield Check / Red Warning / Yellow Info) */}
+                <div className="flex items-center justify-between gap-3">
+                  <div className="inline-flex items-center">
+                    {editingStatus === 'published' ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                        <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                          <polyline points="9 12 11 14 15 10" />
+                        </svg>
+                        <span>Published</span>
+                      </span>
+                    ) : editingStatus === 'draft' ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                        <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <circle cx="12" cy="12" r="10" />
+                          <line x1="12" y1="16" x2="12" y2="12" />
+                          <line x1="12" y1="8" x2="12.01" y2="8" />
+                        </svg>
+                        <span>Draft Saved</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-red-50 dark:bg-red-950/50 text-[#D60B19] dark:text-red-300 border border-red-200 dark:border-red-800">
+                        <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                          <line x1="12" y1="9" x2="12" y2="13" />
+                          <line x1="12" y1="17" x2="12.01" y2="17" />
+                        </svg>
+                        <span>Editing</span>
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <div className="flex sm:grid sm:grid-cols-5 gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x">
-                  {[
-                    {
-                      id: 'journal',
-                      label: 'OpenBrief Plus',
-                      desc: 'Long-Form Essays',
-                      icon: (
-                        <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                          <path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.2 20.4 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z" />
-                        </svg>
-                      ),
-                    },
-                    {
-                      id: 'explainers',
-                      label: 'TOB Explainers',
-                      desc: 'Visual Deep Dives',
-                      icon: (
-                        <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                          <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
-                        </svg>
-                      ),
-                    },
-                    {
-                      id: 'tech',
-                      label: 'TechnoBrief',
-                      desc: 'Engineering Bites',
-                      icon: (
-                        <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                          <path d="M7 16l-4-4 4-4 1.41 1.41L5.83 12l2.58 2.59L7 16zm10 0l-1.41-1.41L18.17 12l-2.58-2.59L17 8l4 4-4 4zM10.84 18l3-12h1.32l-3 12h-1.32z" />
-                        </svg>
-                      ),
-                    },
-                    {
-                      id: 'cinebrief',
-                      label: 'CinēBrief',
-                      desc: 'Cinema & Arts',
-                      icon: (
-                        <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                          <path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z" />
-                        </svg>
-                      ),
-                    },
-                    {
-                      id: 'standalone',
-                      label: 'General',
-                      desc: 'Standalone Articles',
-                      icon: (
-                        <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                          <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
-                        </svg>
-                      ),
-                    },
-                  ].map((p) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => setSection(p.id as any)}
-                      className={`text-left p-2.5 sm:p-3 rounded-xl border transition-all shrink-0 min-w-[132px] sm:min-w-0 snap-start ${section === p.id
+
+                {/* Publication Pillar Selector (Horizontal scroll on mobile, 5-col grid on sm+) */}
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <label className="text-[11px] font-sans uppercase tracking-widest text-neutral-400 font-semibold">
+                      Section
+                    </label>
+                  </div>
+                  <div className="flex sm:grid sm:grid-cols-5 gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x">
+                    {[
+                      {
+                        id: 'journal',
+                        label: 'OpenBrief Plus',
+                        desc: 'Long-Form Essays',
+                        icon: (
+                          <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                            <path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.2 20.4 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z" />
+                          </svg>
+                        ),
+                      },
+                      {
+                        id: 'explainers',
+                        label: 'TOB Explainers',
+                        desc: 'Visual Deep Dives',
+                        icon: (
+                          <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                            <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+                          </svg>
+                        ),
+                      },
+                      {
+                        id: 'tech',
+                        label: 'TechnoBrief',
+                        desc: 'Engineering Bites',
+                        icon: (
+                          <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                            <path d="M7 16l-4-4 4-4 1.41 1.41L5.83 12l2.58 2.59L7 16zm10 0l-1.41-1.41L18.17 12l-2.58-2.59L17 8l4 4-4 4zM10.84 18l3-12h1.32l-3 12h-1.32z" />
+                          </svg>
+                        ),
+                      },
+                      {
+                        id: 'cinebrief',
+                        label: 'CinēBrief',
+                        desc: 'Cinema & Arts',
+                        icon: (
+                          <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                            <path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z" />
+                          </svg>
+                        ),
+                      },
+                      {
+                        id: 'standalone',
+                        label: 'General',
+                        desc: 'Standalone Articles',
+                        icon: (
+                          <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
+                          </svg>
+                        ),
+                      },
+                    ].map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => setSection(p.id as any)}
+                        className={`text-left p-2.5 sm:p-3 rounded-xl border transition-all shrink-0 min-w-[132px] sm:min-w-0 snap-start ${section === p.id
                           ? 'border-[#262522] bg-[#262522] dark:border-[#EDE9DF] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] shadow-xs'
                           : 'border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-800/60 text-slate-700 dark:text-slate-200 hover:border-slate-400'
-                        }`}
-                    >
-                      <div className="flex items-center gap-1.5">
-                        <span className="shrink-0">{p.icon}</span>
-                        <span className="font-semibold text-xs truncate">{p.label}</span>
-                      </div>
-                    </button>
-                  ))}
+                          }`}
+                      >
+                        <div className="flex items-center gap-1.5">
+                          <span className="shrink-0">{p.icon}</span>
+                          <span className="font-semibold text-xs truncate">{p.label}</span>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
 
-              {/* Title Input */}
-              <div>
-                <input
-                  type="text"
-                  value={title}
-                  onChange={handleTitleChange}
-                  required
-                  placeholder="Article Headline..."
-                  className="w-full text-xl sm:text-4xl font-extrabold text-neutral-900 dark:text-white placeholder:text-neutral-300 dark:placeholder:text-neutral-600 border-none outline-none focus:ring-0 p-0 leading-tight bg-transparent tracking-tight"
-                />
-              </div>
+                {/* Title Input */}
+                <div>
+                  <input
+                    type="text"
+                    value={title}
+                    onChange={handleTitleChange}
+                    required
+                    placeholder="Article Headline..."
+                    className="w-full text-xl sm:text-4xl font-extrabold text-neutral-900 dark:text-white placeholder:text-neutral-300 dark:placeholder:text-neutral-600 border-none outline-none focus:ring-0 p-0 leading-tight bg-transparent tracking-tight"
+                  />
+                </div>
 
-              {/* Standfirst / Subtitle Input */}
-              <div>
-                <textarea
-                  value={excerpt}
-                  onChange={(e) => setExcerpt(e.target.value)}
-                  rows={2}
-                  placeholder="Standfirst / Excerpt — A sharp 2-3 sentence overview..."
-                  className="w-full text-sm sm:text-lg text-slate-600 dark:text-slate-300 placeholder:text-slate-300 dark:placeholder:text-slate-600 border-none outline-none focus:ring-0 p-0 bg-transparent resize-none leading-relaxed"
-                />
-              </div>
+                {/* Standfirst / Subtitle Input */}
+                <div>
+                  <textarea
+                    value={excerpt}
+                    onChange={(e) => setExcerpt(e.target.value)}
+                    rows={2}
+                    placeholder="Standfirst / Excerpt:A sharp 2-3 sentence overview..."
+                    className="w-full text-sm sm:text-lg text-slate-600 dark:text-slate-300 placeholder:text-slate-300 dark:placeholder:text-slate-600 border-none outline-none focus:ring-0 p-0 bg-transparent resize-none leading-relaxed"
+                  />
+                </div>
 
-              {/* Main Body Canvas */}
-              {editorMode === 'edit' && (
-                <textarea
-                  ref={textareaRef}
-                  value={content}
-                  onChange={(e) => updateContentWithHistory(e.target.value)}
-                  onKeyDown={handleEditorKeyDown}
-                  required
-                  rows={18}
-                  placeholder="Write your article or technical breakdown here in clean Markdown..."
-                  className="w-full text-[15px] sm:text-base font-sans text-slate-800 dark:text-slate-100 placeholder:text-slate-300 dark:placeholder:text-slate-600 border-t border-slate-100 dark:border-neutral-800 pt-4 outline-none focus:ring-0 p-0 resize-y leading-relaxed bg-transparent min-h-[340px] sm:min-h-[460px]"
-                />
-              )}
-
-              {editorMode === 'split' && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 min-h-[460px]">
+                {/* Main Body Canvas */}
+                {editorMode === 'edit' && (
                   <textarea
                     ref={textareaRef}
                     value={content}
                     onChange={(e) => updateContentWithHistory(e.target.value)}
                     onKeyDown={handleEditorKeyDown}
                     required
-                    rows={20}
-                    placeholder="Markdown draft..."
-                    className="w-full text-sm font-sans text-slate-800 dark:text-slate-100 bg-transparent border border-slate-200 dark:border-neutral-700 rounded-lg p-3 resize-none outline-none focus:ring-1 focus:ring-slate-900"
+                    rows={18}
+                    placeholder="Write your article or technical breakdown here in clean Markdown..."
+                    className="w-full text-[15px] sm:text-base font-sans text-slate-800 dark:text-slate-100 placeholder:text-slate-300 dark:placeholder:text-slate-600 border-t border-slate-100 dark:border-neutral-800 pt-4 outline-none focus:ring-0 p-0 resize-y leading-relaxed bg-transparent min-h-[340px] sm:min-h-[460px]"
                   />
-                  <div className="border border-slate-200 dark:border-neutral-700 rounded-lg p-4 bg-slate-50/50 dark:bg-neutral-900/50 overflow-y-auto max-h-[500px] text-sm leading-relaxed space-y-4">
-                    <MarkdownViewer content={content} />
-                  </div>
-                </div>
-              )}
+                )}
 
-              {editorMode === 'preview' && (
-                <div className="p-4 sm:p-6 bg-slate-50/50 dark:bg-neutral-900/50 rounded-xl border border-slate-200 dark:border-neutral-700 min-h-[320px]">
-                  <h1 className="text-2xl sm:text-3xl font-extrabold mb-3 tracking-tight text-slate-900 dark:text-white">
-                    {title || 'Untitled'}
-                  </h1>
-                  {excerpt && <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 mb-5 leading-relaxed">{excerpt}</p>}
-                  <MarkdownViewer content={content} />
-                </div>
-              )}
-            </div>
-
-            {/* Sidebar Controls (3 cols): Unified Media & Metadata */}
-            <div className="lg:col-span-3 space-y-4 sm:space-y-5">
-              {/* Unified Media & Metadata Card */}
-              <div className="bg-white dark:bg-[#181818] border border-[#D3D5D7] dark:border-neutral-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
-                <button
-                  type="button"
-                  onClick={() => setMobileCoverOpen((v) => !v)}
-                  className="w-full flex items-center justify-between text-left lg:pointer-events-none"
-                >
-                  <span className="text-xs font-sans uppercase tracking-widest text-[#003A9F] dark:text-slate-400 font-bold">
-                    Media &amp; Metadata
-                  </span>
-                  <span className="text-xs font-sans text-slate-400 lg:hidden">
-                    {mobileCoverOpen ? 'Hide −' : 'Show +'}
-                  </span>
-                </button>
-
-                {mobileCoverOpen && (
-                  <div className="space-y-4 pt-1">
-                    <WebPUploader
-                      coverImageUrl={coverImageUrl}
-                      onUploadComplete={(url) => setCoverImageUrl(url)}
-                      onRemove={() => setCoverImageUrl('')}
-                      folder="articles"
-                      slug={slug || title || 'article'}
+                {editorMode === 'split' && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 min-h-[460px]">
+                    <textarea
+                      ref={textareaRef}
+                      value={content}
+                      onChange={(e) => updateContentWithHistory(e.target.value)}
+                      onKeyDown={handleEditorKeyDown}
+                      required
+                      rows={20}
+                      placeholder="Markdown draft..."
+                      className="w-full text-sm font-sans text-slate-800 dark:text-slate-100 bg-transparent border border-slate-200 dark:border-neutral-700 rounded-lg p-3 resize-none outline-none focus:ring-1 focus:ring-slate-900"
                     />
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                        Cover Image Caption (Optional)
-                      </label>
-                      <input
-                        type="text"
-                        value={coverImageCaption}
-                        onChange={(e) => setCoverImageCaption(e.target.value)}
-                        placeholder="e.g. Photo courtesy of Warner Bros."
-                        className="w-full px-3 py-2 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#003A9F] dark:focus:ring-neutral-500"
-                      />
+                    <div className="border border-slate-200 dark:border-neutral-700 rounded-lg p-4 bg-slate-50/50 dark:bg-neutral-900/50 overflow-y-auto max-h-[500px] text-sm leading-relaxed space-y-4">
+                      <MarkdownViewer content={content} />
                     </div>
+                  </div>
+                )}
 
-                    {/* Story of the Day Toggle (moved into Media & Metadata) */}
-                    <div className="p-2.5 bg-neutral-50 dark:bg-neutral-900/70 border border-neutral-200 dark:border-neutral-800 rounded-xl flex items-center justify-between gap-3">
-                      <span className="text-xs font-sans font-semibold text-neutral-800 dark:text-neutral-200">
-                        Story of the Day
-                      </span>
-                      <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                        <input
-                          type="checkbox"
-                          checked={isStoryOfTheDay}
-                          onChange={(e) => setIsStoryOfTheDay(e.target.checked)}
-                          className="sr-only peer"
-                        />
-                        <div className="w-9 h-5 bg-neutral-300 dark:bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neutral-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#003A9F] dark:peer-checked:bg-blue-500"></div>
-                      </label>
-                    </div>
-
-                    <div className="pt-2 border-t border-neutral-100 dark:border-neutral-800">
-                      <button
-                        type="button"
-                        onClick={() => setShowSlugMeta((v) => !v)}
-                        className="w-full flex items-center justify-between text-xs font-semibold text-[#003A9F] dark:text-[#009FAF] hover:underline py-1"
-                      >
-                        <span>{showSlugMeta ? '− Hide URL Slug & Read Time' : '+ URL Slug & Read Time'}</span>
-                      </button>
-
-                      {showSlugMeta && (
-                        <div className="mt-3 space-y-3">
-                          <div>
-                            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                              URL Slug
-                            </label>
-                            <input
-                              type="text"
-                              value={slug}
-                              onChange={(e) => setSlug(e.target.value)}
-                              required
-                              placeholder="article-slug"
-                              className="w-full px-3 py-2 text-xs font-sans bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#003A9F] dark:focus:ring-neutral-500"
-                            />
-                          </div>
-
-                          <div>
-                            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                              Read (min)
-                            </label>
-                            <input
-                              type="number"
-                              value={readTime}
-                              onChange={(e) => setReadTime(Number(e.target.value))}
-                              min={1}
-                              className="w-full px-3 py-2 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#003A9F] dark:focus:ring-neutral-500"
-                            />
-                          </div>
-                        </div>
-                      )}
-                    </div>
+                {editorMode === 'preview' && (
+                  <div className="p-4 sm:p-6 bg-slate-50/50 dark:bg-neutral-900/50 rounded-xl border border-slate-200 dark:border-neutral-700 min-h-[320px]">
+                    <h1 className="text-2xl sm:text-3xl font-extrabold mb-3 tracking-tight text-slate-900 dark:text-white">
+                      {title || 'Untitled'}
+                    </h1>
+                    {excerpt && <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 mb-5 leading-relaxed">{excerpt}</p>}
+                    <MarkdownViewer content={content} />
                   </div>
                 )}
               </div>
 
-              {/* Mobile Delete Action when editing an existing post */}
-              {editingId && canEditCurrent && (
-                <div className="lg:hidden">
+              {/* Sidebar Controls (3 cols): Unified Media & Metadata */}
+              <div className="lg:col-span-3 space-y-4 sm:space-y-5">
+                {/* Unified Media & Metadata Card */}
+                <div className="bg-white dark:bg-[#181818] border border-[#D3D5D7] dark:border-neutral-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
                   <button
                     type="button"
-                    disabled={deleting}
-                    onClick={() => handleDeleteArticle(editingId, title)}
-                    className="w-full py-2.5 text-xs font-sans text-neutral-700 dark:text-neutral-200 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                    onClick={() => setMobileCoverOpen((v) => !v)}
+                    className="w-full flex items-center justify-between text-left lg:pointer-events-none"
                   >
-                    {deleting ? 'Deleting...' : 'Delete This Article'}
+                    <span className="text-xs font-sans uppercase tracking-widest text-[#003A9F] dark:text-slate-400 font-bold">
+                      Media &amp; Metadata
+                    </span>
+                    <span className="text-xs font-sans text-slate-400 lg:hidden">
+                      {mobileCoverOpen ? 'Hide −' : 'Show +'}
+                    </span>
                   </button>
-                </div>
-              )}
-            </div>
-          </form>
-        )}
 
-        {/* ── TAB 2: Articles Archive ── */}
-        {activeTab === 'archive' && (
-          <div className="bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
-            <div className="pb-4 sm:pb-5 border-b border-neutral-200 dark:border-neutral-800">
-              <h2 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-white tracking-tight">Published Articles</h2>
-            </div>
+                  {mobileCoverOpen && (
+                    <div className="space-y-4 pt-1">
+                      <WebPUploader
+                        coverImageUrl={coverImageUrl}
+                        onUploadComplete={(url) => setCoverImageUrl(url)}
+                        onRemove={() => setCoverImageUrl('')}
+                        folder="articles"
+                        slug={slug || title || 'article'}
+                      />
 
-            {/* Filter Strip */}
-            <div className="flex items-center gap-1.5 text-xs font-sans overflow-x-auto pb-1">
-              {(['all', 'journal', 'explainers', 'tech', 'cinebrief', 'standalone'] as const).map((sec) => (
-                <button
-                  key={sec}
-                  type="button"
-                  onClick={() => setArchiveFilter(sec)}
-                  className={`px-3 py-1.5 rounded-lg border capitalize shrink-0 transition-colors ${archiveFilter === sec
-                      ? 'bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] border-[#262522] dark:border-[#EDE9DF] font-semibold'
-                      : 'bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 hover:border-neutral-400 dark:hover:border-neutral-500'
-                    }`}
-                >
-                  {sec === 'standalone' ? 'General' : sec}
-                </button>
-              ))}
-            </div>
-
-            {loadingArticles ? (
-              <div className="py-12 text-center text-sm font-sans text-neutral-400">
-                Loading published articles...
-              </div>
-            ) : filteredArticles.length === 0 ? (
-              <div className="py-12 text-center text-sm text-neutral-500 dark:text-neutral-400 space-y-3">
-                <p>No articles found in this section.</p>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('editor')}
-                  className="px-4 py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 rounded-lg text-xs font-sans font-semibold hover:bg-black dark:hover:bg-neutral-200"
-                >
-                  Draft First Article →
-                </button>
-              </div>
-            ) : (
-              <div className="divide-y divide-neutral-100 dark:divide-neutral-800 space-y-2">
-                {filteredArticles.map((art) => {
-                  const canManage =
-                    profile?.role === 'admin' ||
-                    profile?.role === 'editor' ||
-                    art.author_id === profile?.id
-
-                  return (
-                    <div
-                      key={art.id}
-                      className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-neutral-50/70 dark:hover:bg-neutral-900/50 sm:px-3 rounded-xl transition-colors"
-                    >
-                      <div className="space-y-1.5 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[10px] font-sans uppercase tracking-wider px-2 py-0.5 rounded bg-[#E6EBF6] dark:bg-neutral-800 text-[#003A9F] dark:text-neutral-200 font-semibold">
-                            {art.section === 'standalone' ? 'general' : art.section}
-                          </span>
-                          {art.is_story_of_the_day && (
-                            <span className="text-[10px] font-sans uppercase tracking-wider px-2 py-0.5 rounded bg-[#E6EBF6] dark:bg-blue-950/60 text-[#003A9F] dark:text-blue-300 border border-blue-200 dark:border-blue-800 font-bold">
-                              Story of the Day
-                            </span>
-                          )}
-                          <span className="text-xs font-sans text-neutral-400">
-                            {new Date(art.published_at).toLocaleDateString()}
-                          </span>
-                        </div>
-                        <h3 className="font-bold text-neutral-900 dark:text-white text-base leading-snug">{art.title}</h3>
-                        <div className="hidden sm:flex flex-wrap items-center gap-4 text-xs text-neutral-500 dark:text-neutral-400 font-sans">
-                          <span className="inline-flex items-center gap-1.5">
-                            <svg className="w-3.5 h-3.5 text-neutral-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                              <circle cx="12" cy="7" r="4" />
-                            </svg>
-                            {art.author_name}
-                          </span>
-                          <span className="inline-flex items-center gap-1.5">
-                            <svg className="w-3.5 h-3.5 text-neutral-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                              <circle cx="12" cy="12" r="10" />
-                              <polyline points="12 6 12 12 16 14" />
-                            </svg>
-                            {art.read_time_minutes} min
-                          </span>
-                          <span className="inline-flex items-center gap-1.5 break-all">
-                            <svg className="w-3.5 h-3.5 text-neutral-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-                            </svg>
-                            /{art.slug}
-                          </span>
-                        </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                          Cover Image Caption (Optional)
+                        </label>
+                        <input
+                          type="text"
+                          value={coverImageCaption}
+                          onChange={(e) => setCoverImageCaption(e.target.value)}
+                          placeholder="e.g. Photo courtesy of Warner Bros."
+                          className="w-full px-3 py-2 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#003A9F] dark:focus:ring-neutral-500"
+                        />
                       </div>
 
-                      <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 pt-1 sm:pt-0 shrink-0">
-                        {canManage ? (
-                          <button
-                            type="button"
-                            onClick={() => handleToggleStoryOfTheDay(art.id, Boolean(art.is_story_of_the_day))}
-                            className={`px-3 py-2 sm:py-1.5 text-xs font-sans border rounded-lg transition-colors text-center ${art.is_story_of_the_day
+                      {/* Story of the Day Toggle (moved into Media & Metadata) */}
+                      <div className="p-2.5 bg-neutral-50 dark:bg-neutral-900/70 border border-neutral-200 dark:border-neutral-800 rounded-xl flex items-center justify-between gap-3">
+                        <span className="text-xs font-sans font-semibold text-neutral-800 dark:text-neutral-200">
+                          Story of the Day
+                        </span>
+                        <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                          <input
+                            type="checkbox"
+                            checked={isStoryOfTheDay}
+                            onChange={(e) => setIsStoryOfTheDay(e.target.checked)}
+                            className="sr-only peer"
+                          />
+                          <div className="w-9 h-5 bg-neutral-300 dark:bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neutral-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#003A9F] dark:peer-checked:bg-blue-500"></div>
+                        </label>
+                      </div>
+
+                      <div className="pt-2 border-t border-neutral-100 dark:border-neutral-800">
+                        <button
+                          type="button"
+                          onClick={() => setShowSlugMeta((v) => !v)}
+                          className="w-full flex items-center justify-between text-xs font-semibold text-[#003A9F] dark:text-[#009FAF] hover:underline py-1"
+                        >
+                          <span>{showSlugMeta ? '− Hide URL Slug & Read Time' : '+ URL Slug & Read Time'}</span>
+                        </button>
+
+                        {showSlugMeta && (
+                          <div className="mt-3 space-y-3">
+                            <div>
+                              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                URL Slug
+                              </label>
+                              <input
+                                type="text"
+                                value={slug}
+                                onChange={(e) => setSlug(e.target.value)}
+                                required
+                                placeholder="article-slug"
+                                className="w-full px-3 py-2 text-xs font-sans bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#003A9F] dark:focus:ring-neutral-500"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                Read (min)
+                              </label>
+                              <input
+                                type="number"
+                                value={readTime}
+                                onChange={(e) => setReadTime(Number(e.target.value))}
+                                min={1}
+                                className="w-full px-3 py-2 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#003A9F] dark:focus:ring-neutral-500"
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Mobile Delete Action when editing an existing post */}
+                {editingId && canEditCurrent && (
+                  <div className="lg:hidden">
+                    <button
+                      type="button"
+                      disabled={deleting}
+                      onClick={() => handleDeleteArticle(editingId, title)}
+                      className="w-full py-2.5 text-xs font-sans text-neutral-700 dark:text-neutral-200 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                    >
+                      {deleting ? 'Deleting...' : 'Delete This Article'}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </form>
+          )}
+
+          {/* ── TAB 2: Articles Archive ── */}
+          {activeTab === 'archive' && (
+            <div className="bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
+              <div className="pb-4 sm:pb-5 border-b border-neutral-200 dark:border-neutral-800">
+                <h2 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-white tracking-tight">Published Articles</h2>
+              </div>
+
+              {/* Filter Strip */}
+              <div className="flex items-center gap-1.5 text-xs font-sans overflow-x-auto pb-1">
+                {(['all', 'journal', 'explainers', 'tech', 'cinebrief', 'standalone'] as const).map((sec) => (
+                  <button
+                    key={sec}
+                    type="button"
+                    onClick={() => setArchiveFilter(sec)}
+                    className={`px-3 py-1.5 rounded-lg border capitalize shrink-0 transition-colors ${archiveFilter === sec
+                      ? 'bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] border-[#262522] dark:border-[#EDE9DF] font-semibold'
+                      : 'bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 hover:border-neutral-400 dark:hover:border-neutral-500'
+                      }`}
+                  >
+                    {sec === 'standalone' ? 'General' : sec}
+                  </button>
+                ))}
+              </div>
+
+              {loadingArticles ? (
+                <div className="py-12 text-center text-sm font-sans text-neutral-400">
+                  Loading published articles...
+                </div>
+              ) : filteredArticles.length === 0 ? (
+                <div className="py-12 text-center text-sm text-neutral-500 dark:text-neutral-400 space-y-3">
+                  <p>No articles found in this section.</p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('editor')}
+                    className="px-4 py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 rounded-lg text-xs font-sans font-semibold hover:bg-black dark:hover:bg-neutral-200"
+                  >
+                    Draft First Article →
+                  </button>
+                </div>
+              ) : (
+                <div className="divide-y divide-neutral-100 dark:divide-neutral-800 space-y-2">
+                  {filteredArticles.map((art) => {
+                    const canManage =
+                      profile?.role === 'admin' ||
+                      profile?.role === 'editor' ||
+                      art.author_id === profile?.id
+
+                    return (
+                      <div
+                        key={art.id}
+                        className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-neutral-50/70 dark:hover:bg-neutral-900/50 sm:px-3 rounded-xl transition-colors"
+                      >
+                        <div className="space-y-1.5 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-[10px] font-sans uppercase tracking-wider px-2 py-0.5 rounded bg-[#E6EBF6] dark:bg-neutral-800 text-[#003A9F] dark:text-neutral-200 font-semibold">
+                              {art.section === 'standalone' ? 'general' : art.section}
+                            </span>
+                            {art.is_story_of_the_day && (
+                              <span className="text-[10px] font-sans uppercase tracking-wider px-2 py-0.5 rounded bg-[#E6EBF6] dark:bg-blue-950/60 text-[#003A9F] dark:text-blue-300 border border-blue-200 dark:border-blue-800 font-bold">
+                                Story of the Day
+                              </span>
+                            )}
+                            <span className="text-xs font-sans text-neutral-400">
+                              {new Date(art.published_at).toLocaleDateString()}
+                            </span>
+                          </div>
+                          <h3 className="font-bold text-neutral-900 dark:text-white text-base leading-snug">{art.title}</h3>
+                          <div className="hidden sm:flex flex-wrap items-center gap-4 text-xs text-neutral-500 dark:text-neutral-400 font-sans">
+                            <span className="inline-flex items-center gap-1.5">
+                              <svg className="w-3.5 h-3.5 text-neutral-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                <circle cx="12" cy="7" r="4" />
+                              </svg>
+                              {art.author_name}
+                            </span>
+                            <span className="inline-flex items-center gap-1.5">
+                              <svg className="w-3.5 h-3.5 text-neutral-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <circle cx="12" cy="12" r="10" />
+                                <polyline points="12 6 12 12 16 14" />
+                              </svg>
+                              {art.read_time_minutes} min
+                            </span>
+                            <span className="inline-flex items-center gap-1.5 break-all">
+                              <svg className="w-3.5 h-3.5 text-neutral-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                              </svg>
+                              /{art.slug}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 pt-1 sm:pt-0 shrink-0">
+                          {canManage ? (
+                            <button
+                              type="button"
+                              onClick={() => handleToggleStoryOfTheDay(art.id, Boolean(art.is_story_of_the_day))}
+                              className={`px-3 py-2 sm:py-1.5 text-xs font-sans border rounded-lg transition-colors text-center ${art.is_story_of_the_day
                                 ? 'bg-[#E6EBF6] dark:bg-blue-950/40 text-[#003A9F] dark:text-blue-300 border-blue-200 dark:border-blue-800 hover:bg-blue-100/70'
                                 : 'bg-white dark:bg-[#121212] text-neutral-700 dark:text-neutral-200 border-neutral-200 dark:border-neutral-700 hover:border-neutral-900 dark:hover:border-neutral-400'
-                              }`}
-                          >
-                            {art.is_story_of_the_day ? 'Unpin Lead' : 'Set as Lead'}
-                          </button>
-                        ) : (
-                          <span className="text-xs font-sans text-neutral-400 italic">Read-only</span>
-                        )}
-
-                        <div className="relative flex items-stretch">
-                          {canManage ? (
-                            <div className="w-full sm:w-auto inline-flex items-stretch rounded-lg overflow-hidden border border-[#262522] dark:border-[#EDE9DF]">
-                              <button
-                                type="button"
-                                onClick={() => editArticle(art.id)}
-                                className="flex-1 sm:flex-none px-3.5 py-2 sm:py-1.5 text-xs font-sans font-semibold bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] hover:bg-[#383632] dark:hover:bg-[#E0DBD0] transition-colors text-center"
-                              >
-                                Edit
-                              </button>
-                              <div className="w-px bg-white/25 dark:bg-neutral-900/20" />
-                              <button
-                                type="button"
-                                onClick={() => setOpenArticleMenuId((prev) => (prev === art.id ? null : art.id))}
-                                aria-label="More article actions"
-                                title="More actions"
-                                className="px-2.5 py-2 sm:py-1.5 bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] hover:bg-[#383632] dark:hover:bg-[#E0DBD0] transition-colors flex items-center justify-center"
-                              >
-                                <svg className={`w-3.5 h-3.5 transition-transform ${openArticleMenuId === art.id ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="currentColor">
-                                  <path d="M7 10l5 5 5-5z" />
-                                </svg>
-                              </button>
-                            </div>
-                          ) : (
-                            <a
-                              href={`https://theopenbrief.app/articles/${art.slug}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="w-full sm:w-auto px-3 py-2 sm:py-1.5 text-xs font-sans text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 rounded-lg hover:text-black dark:hover:text-white text-center"
+                                }`}
                             >
-                              Live ↗
-                            </a>
+                              {art.is_story_of_the_day ? 'Unpin Lead' : 'Set as Lead'}
+                            </button>
+                          ) : (
+                            <span className="text-xs font-sans text-neutral-400 italic">Read-only</span>
                           )}
 
-                          {canManage && openArticleMenuId === art.id && (
-                            <div className="absolute right-0 top-full mt-1.5 w-36 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-lg py-1 z-30 text-xs font-sans">
+                          <div className="relative flex items-stretch">
+                            {canManage ? (
+                              <div className="w-full sm:w-auto inline-flex items-stretch rounded-lg overflow-hidden border border-[#262522] dark:border-[#EDE9DF]">
+                                <button
+                                  type="button"
+                                  onClick={() => editArticle(art.id)}
+                                  className="flex-1 sm:flex-none px-3.5 py-2 sm:py-1.5 text-xs font-sans font-semibold bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] hover:bg-[#383632] dark:hover:bg-[#E0DBD0] transition-colors text-center"
+                                >
+                                  Edit
+                                </button>
+                                <div className="w-px bg-white/25 dark:bg-neutral-900/20" />
+                                <button
+                                  type="button"
+                                  onClick={() => setOpenArticleMenuId((prev) => (prev === art.id ? null : art.id))}
+                                  aria-label="More article actions"
+                                  title="More actions"
+                                  className="px-2.5 py-2 sm:py-1.5 bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] hover:bg-[#383632] dark:hover:bg-[#E0DBD0] transition-colors flex items-center justify-center"
+                                >
+                                  <svg className={`w-3.5 h-3.5 transition-transform ${openArticleMenuId === art.id ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M7 10l5 5 5-5z" />
+                                  </svg>
+                                </button>
+                              </div>
+                            ) : (
                               <a
                                 href={`https://theopenbrief.app/articles/${art.slug}`}
                                 target="_blank"
                                 rel="noreferrer"
-                                onClick={() => setOpenArticleMenuId(null)}
-                                className="block w-full text-left px-3.5 py-2 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                                className="w-full sm:w-auto px-3 py-2 sm:py-1.5 text-xs font-sans text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 rounded-lg hover:text-black dark:hover:text-white text-center"
                               >
                                 Live ↗
                               </a>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setOpenArticleMenuId(null)
-                                  handleDeleteArticle(art.id, art.title)
-                                }}
-                                className="w-full text-left px-3.5 py-2 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 font-medium"
-                              >
-                                Delete
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* ── TAB 2.5: Saved Drafts ── */}
-        {activeTab === 'drafts' && (
-          <div className="bg-white dark:bg-[#181818] border border-slate-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5">
-            <div className="flex items-center justify-between gap-4 border-b border-slate-100 dark:border-neutral-800 pb-4">
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">Saved Drafts</h2>
-              <button
-                type="button"
-                onClick={() => {
-                  resetForm()
-                  setActiveTab('editor')
-                }}
-                className="px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] hover:bg-[#383632] dark:hover:bg-[#E0DBD0] transition-colors"
-              >
-                + New Draft
-              </button>
-            </div>
-
-            {loadingDrafts ? (
-              <div className="py-12 text-center text-sm text-slate-400">Loading drafts...</div>
-            ) : drafts.length === 0 ? (
-              <div className="py-12 text-center text-sm text-slate-400">
-                No saved drafts yet. Use &ldquo;Save Draft&rdquo; in the Writing Desk to save work in progress.
-              </div>
-            ) : (
-              <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                {drafts.map((draft) => {
-                  const canManage =
-                    profile?.role === 'admin' ||
-                    profile?.role === 'editor' ||
-                    draft.author_id === profile?.id
-                  const displaySec = draft.section === 'standalone' ? 'General' : draft.section
-
-                  return (
-                    <div
-                      key={draft.id}
-                      className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                    >
-                      <div className="space-y-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-sans">
-                          <span className="uppercase font-bold px-2 py-0.5 bg-slate-100 dark:bg-neutral-800 text-slate-700 dark:text-slate-200 rounded">
-                            {displaySec}
-                          </span>
-                          <span className="uppercase font-bold px-2 py-0.5 bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 rounded">
-                            DRAFT
-                          </span>
-                          <span className="text-slate-400">
-                            {new Date((draft as any).updated_at || draft.published_at).toLocaleDateString()}
-                          </span>
-                        </div>
-                        <h3 className="font-bold text-base text-slate-900 dark:text-white tracking-tight truncate">
-                          {draft.title}
-                        </h3>
-                        <div className="flex flex-wrap items-center gap-4 text-xs font-sans text-slate-400">
-                          <span>{draft.author_name}</span>
-                          <span>{draft.read_time_minutes} min read</span>
-                          <span className="break-all">/{draft.slug}</span>
-                        </div>
-                      </div>
-
-                      {canManage && (
-                        <div className="flex items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => editArticle(draft.id)}
-                            className="px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-black dark:hover:text-white border border-slate-200 dark:border-neutral-700 rounded-lg hover:bg-slate-50 dark:hover:bg-neutral-800 transition-colors"
-                          >
-                            Continue Writing
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteArticle(draft.id, draft.title)}
-                            disabled={deleting}
-                            className="px-3.5 py-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg transition-colors"
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* ── TAB 3: My Profile ── */}
-        {activeTab === 'profile' && (
-          <div className="w-full bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-6">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">My Profile</h2>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('faq')}
-                  title="FAQ"
-                  aria-label="FAQ"
-                  className="w-9 h-9 rounded-full border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-[#121212] text-neutral-700 dark:text-neutral-200 hover:border-[#003A9F] hover:text-[#003A9F] dark:hover:text-blue-400 transition-colors flex items-center justify-center"
-                >
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="10" />
-                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-                    <line x1="12" y1="17" x2="12.01" y2="17" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  title="Sign Out"
-                  aria-label="Sign Out"
-                  className="w-9 h-9 rounded-full border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-[#121212] text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors flex items-center justify-center"
-                >
-                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                    <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <form onSubmit={handleSaveProfile} className="space-y-6">
-              {/* Avatar Row: Small Circular Preview + Compact Change/Remove Buttons */}
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4 pb-5 border-b border-slate-100 dark:border-neutral-800">
-                <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-blue-200 dark:border-blue-900 bg-[#E6EBF6] dark:bg-blue-950/60 flex items-center justify-center shrink-0">
-                  {profileAvatarUrl ? (
-                    <img src={profileAvatarUrl} alt={profileName} className="w-full h-full object-cover" />
-                  ) : (
-                    <span className="font-bold text-[#003A9F] dark:text-blue-300 text-lg">
-                      {(profileName || 'A').slice(0, 2).toUpperCase()}
-                    </span>
-                  )}
-                </div>
-                <div className="flex-1">
-                  <WebPUploader
-                    coverImageUrl={profileAvatarUrl}
-                    onUploadComplete={(url) => setProfileAvatarUrl(url)}
-                    onRemove={() => setProfileAvatarUrl('')}
-                    folder="avatars"
-                    slug={profile?.id || 'avatar'}
-                    compact
-                  />
-                </div>
-              </div>
-
-              {/* Side-by-Side Name & Tag */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                    Display Name
-                  </label>
-                  <input
-                    type="text"
-                    value={profileName}
-                    onChange={(e) => setProfileName(e.target.value)}
-                    required
-                    placeholder="e.g. AnandhuKrishne"
-                    className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] transition-all"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                    Tag
-                  </label>
-                  <input
-                    type="text"
-                    value={profileBeat}
-                    onChange={(e) => setProfileBeat(e.target.value)}
-                    placeholder="e.g. Technology & Systems, Lead Columnist"
-                    className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] transition-all"
-                  />
-                </div>
-              </div>
-
-              {/* Author Bio */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Author Bio
-                </label>
-                <textarea
-                  value={profileBio}
-                  onChange={(e) => setProfileBio(e.target.value)}
-                  rows={3}
-                  placeholder="A short sentence or two about your editorial background or focus area..."
-                  className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] transition-all leading-relaxed"
-                />
-              </div>
-
-              {/* Side-by-Side Account Email & Editorial Role */}
-              <div className="pt-4 border-t border-slate-100 dark:border-neutral-800 grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                    Account Email
-                  </label>
-                  <input
-                    type="text"
-                    value={profile?.email || ''}
-                    disabled
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 dark:bg-[#121212] text-slate-500 dark:text-slate-300 border border-slate-200 dark:border-neutral-700 rounded-xl cursor-not-allowed font-sans"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                    Editorial Role
-                  </label>
-                  <div className="flex flex-wrap items-center gap-2.5 px-3.5 py-2.5 bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-neutral-700 rounded-xl">
-                    <span className="px-2.5 py-0.5 text-[11px] font-sans uppercase font-bold rounded-md bg-[#003A9F] text-white">
-                      {profile?.role}
-                    </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-300">
-                      {profile?.role === 'admin'
-                        ? 'Full system access'
-                        : profile?.role === 'editor'
-                          ? 'Edit/delete any article'
-                          : 'Manage your own articles'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={savingProfile}
-                className="w-full sm:w-auto py-3 sm:py-2.5 px-6 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-semibold text-sm rounded-xl hover:bg-black dark:hover:bg-neutral-200 transition-colors disabled:opacity-50 shadow-xs"
-              >
-                {savingProfile ? 'Saving Profile...' : 'Save Profile Changes'}
-              </button>
-            </form>
-
-            {/* Studio Attribution & Links (Moved from main footer) */}
-            <div className="pt-6 border-t border-slate-100 dark:border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-sans text-slate-400">
-              <p>© {new Date().getFullYear()} TheOpenBrief. All rights reserved.</p>
-              <div className="flex items-center gap-3">
-                <span>
-                  Developed by{' '}
-                  <a
-                    href="https://anandhukrishne.tech"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-slate-600 dark:text-slate-300 hover:text-black dark:hover:text-white transition-colors underline"
-                  >
-                    45 STUDioS
-                  </a>
-                </span>
-                <span>•</span>
-                <a
-                  href="https://theopenbrief.app"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-slate-600 dark:text-slate-300 hover:text-black dark:hover:text-white transition-colors underline"
-                >
-                  theopenbrief.app ↗
-                </a>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ── TAB 3.5: Author Studio FAQ ── */}
-        {activeTab === 'faq' && (
-          <div className="w-full bg-white dark:bg-[#181818] border border-slate-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-6">
-            <div className="border-b border-slate-100 dark:border-neutral-800 pb-4">
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">Author Studio FAQ</h2>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {[
-                {
-                  q: 'How do Drafts vs Publish Article work?',
-                  a: 'Clicking Save Draft stores your story privately in the Drafts tab without publishing it to theopenbrief.app. Click Publish Article whenever you are ready to go live.',
-                },
-                {
-                  q: 'How are Cover Images optimized?',
-                  a: 'Every uploaded Cover Image or Avatar is automatically resized and compressed to WebP in your browser before being stored in Supabase Storage.',
-                },
-                {
-                  q: 'What does Feature as Story of the Day do?',
-                  a: 'Enabling this toggle pins your story to the lead hero slot on the homepage. Only one article is pinned at a time.',
-                },
-                {
-                  q: 'What Markdown formatting is supported?',
-                  a: 'Use H2/H3 headings, **bold**, *italic*, > blockquotes, - bullet lists, code blocks, --- dividers, and [label](url) links. Use Split or Preview to inspect your layout.',
-                },
-                {
-                  q: 'What are the editorial roles?',
-                  a: 'Writers can draft and manage their own articles. Editors can edit or delete any article and manage staff. Admins have full system access.',
-                },
-                {
-                  q: 'How do I update my public byline and avatar?',
-                  a: 'Open Settings from the sidebar or your top-right avatar menu to update your Display Name, Tag, Author Bio, and Avatar.',
-                },
-              ].map((item, idx) => (
-                <div
-                  key={idx}
-                  className="p-4 rounded-xl bg-slate-50 dark:bg-neutral-900/60 border border-slate-200/80 dark:border-neutral-800 space-y-1.5"
-                >
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">{item.q}</h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{item.a}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* ── TAB 4: Staff & Password Access (Admin & Editor Only) ── */}
-        {activeTab === 'staff' && isStaffManager && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-            {/* Left Form: Add a Member (5 cols, collapsible under "Add Member +" on mobile) */}
-            <div className="lg:col-span-5 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-5">
-              <button
-                type="button"
-                onClick={() => setMobileAddMemberOpen((v) => !v)}
-                className="w-full flex lg:hidden items-center justify-between text-left"
-              >
-                <span className="text-base font-bold text-neutral-900 dark:text-white tracking-tight">
-                  Add Member
-                </span>
-                <span className="px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-xs font-semibold text-neutral-800 dark:text-neutral-200">
-                  {mobileAddMemberOpen ? 'Close' : '+ Add'}
-                </span>
-              </button>
-
-              <div className="hidden lg:flex items-center justify-between gap-2">
-                <h3 className="text-lg font-bold text-neutral-900 dark:text-white tracking-tight">Add a Member</h3>
-                <span className="text-[11px] text-neutral-400">* indicates required</span>
-              </div>
-
-              <form onSubmit={handleCreateStaff} className={`${mobileAddMemberOpen ? 'block' : 'hidden'} lg:block space-y-4`}>
-                <div>
-                  <label className="block text-[11px] font-sans uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold mb-1.5">
-                    Full Display Name *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={staffName}
-                    onChange={(e) => setStaffName(e.target.value)}
-                    placeholder="e.g., Clara Vance"
-                    className="w-full px-3.5 py-2.5 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] transition-all"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-sans uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold mb-1.5">
-                    Login Username / Email *
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={staffEmail}
-                    onChange={(e) => setStaffEmail(e.target.value)}
-                    placeholder="e.g., cvance@theopenbrief.app"
-                    className="w-full px-3.5 py-2.5 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] transition-all font-sans"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-sans uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold mb-1.5">
-                    Access Password *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={staffPassword}
-                    onChange={(e) => setStaffPassword(e.target.value)}
-                    placeholder="Assign strong password"
-                    className="w-full px-3.5 py-2.5 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] transition-all font-sans"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-sans uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold mb-1.5">
-                    Editorial Role &amp; Permissions
-                  </label>
-                  <div className="relative" ref={staffRoleMenuRef}>
-                    <button
-                      type="button"
-                      onClick={() => setStaffRoleMenuOpen((v) => !v)}
-                      className="w-full px-3.5 py-2.5 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-xl flex items-center justify-between gap-2 hover:border-[#003A9F] transition-colors text-left"
-                    >
-                      <span>
-                        {staffRole === 'writer'
-                          ? 'Staff Writer (Draft & Submit Only)'
-                          : staffRole === 'editor'
-                            ? 'Editor (Review & Edit All)'
-                            : 'Admin (Full System Access)'}
-                      </span>
-                      <svg className={`w-4 h-4 text-slate-400 transition-transform ${staffRoleMenuOpen ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M7 10l5 5 5-5z" />
-                      </svg>
-                    </button>
-
-                    {staffRoleMenuOpen && (
-                      <div className="absolute left-0 right-0 mt-1.5 bg-white dark:bg-[#181818] border border-[#D3D5D7] dark:border-neutral-700 rounded-xl shadow-lg py-1.5 z-30 text-xs">
-                        {[
-                          { value: 'writer', label: 'Staff Writer (Draft & Submit Only)' },
-                          { value: 'editor', label: 'Editor (Review & Edit All)' },
-                          { value: 'admin', label: 'Admin (Full System Access)' },
-                        ].map((opt) => (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            onClick={() => {
-                              setStaffRole(opt.value as any)
-                              setStaffRoleMenuOpen(false)
-                            }}
-                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-[#E6EBF6]/70 dark:hover:bg-neutral-800 transition-colors ${staffRole === opt.value
-                                ? 'font-semibold text-[#003A9F] dark:text-blue-400 bg-[#E6EBF6]/40 dark:bg-neutral-800/60'
-                                : 'text-slate-700 dark:text-slate-200'
-                              }`}
-                          >
-                            <span>{opt.label}</span>
-                            {staffRole === opt.value && (
-                              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                <polyline points="20 6 9 17 4 12" />
-                              </svg>
                             )}
-                          </button>
-                        ))}
+
+                            {canManage && openArticleMenuId === art.id && (
+                              <div className="absolute right-0 top-full mt-1.5 w-36 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-lg py-1 z-30 text-xs font-sans">
+                                <a
+                                  href={`https://theopenbrief.app/articles/${art.slug}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  onClick={() => setOpenArticleMenuId(null)}
+                                  className="block w-full text-left px-3.5 py-2 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                                >
+                                  Live ↗
+                                </a>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setOpenArticleMenuId(null)
+                                    handleDeleteArticle(art.id, art.title)
+                                  }}
+                                  className="w-full text-left px-3.5 py-2 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 font-medium"
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        </div>
                       </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ── TAB 2.5: Saved Drafts ── */}
+          {activeTab === 'drafts' && (
+            <div className="bg-white dark:bg-[#181818] border border-slate-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5">
+              <div className="flex items-center justify-between gap-4 border-b border-slate-100 dark:border-neutral-800 pb-4">
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">Saved Drafts</h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetForm()
+                    setActiveTab('editor')
+                  }}
+                  className="px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] hover:bg-[#383632] dark:hover:bg-[#E0DBD0] transition-colors"
+                >
+                  + New Draft
+                </button>
+              </div>
+
+              {loadingDrafts ? (
+                <div className="py-12 text-center text-sm text-slate-400">Loading drafts...</div>
+              ) : drafts.length === 0 ? (
+                <div className="py-12 text-center text-sm text-slate-400">
+                  No saved drafts yet. Use &ldquo;Save Draft&rdquo; in the Writing Desk to save work in progress.
+                </div>
+              ) : (
+                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {drafts.map((draft) => {
+                    const canManage =
+                      profile?.role === 'admin' ||
+                      profile?.role === 'editor' ||
+                      draft.author_id === profile?.id
+                    const displaySec = draft.section === 'standalone' ? 'General' : draft.section
+
+                    return (
+                      <div
+                        key={draft.id}
+                        className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      >
+                        <div className="space-y-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] font-sans">
+                            <span className="uppercase font-bold px-2 py-0.5 bg-slate-100 dark:bg-neutral-800 text-slate-700 dark:text-slate-200 rounded">
+                              {displaySec}
+                            </span>
+                            <span className="uppercase font-bold px-2 py-0.5 bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 rounded">
+                              DRAFT
+                            </span>
+                            <span className="text-slate-400">
+                              {new Date((draft as any).updated_at || draft.published_at).toLocaleDateString()}
+                            </span>
+                          </div>
+                          <h3 className="font-bold text-base text-slate-900 dark:text-white tracking-tight truncate">
+                            {draft.title}
+                          </h3>
+                          <div className="flex flex-wrap items-center gap-4 text-xs font-sans text-slate-400">
+                            <span>{draft.author_name}</span>
+                            <span>{draft.read_time_minutes} min read</span>
+                            <span className="break-all">/{draft.slug}</span>
+                          </div>
+                        </div>
+
+                        {canManage && (
+                          <div className="flex items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => editArticle(draft.id)}
+                              className="px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-black dark:hover:text-white border border-slate-200 dark:border-neutral-700 rounded-lg hover:bg-slate-50 dark:hover:bg-neutral-800 transition-colors"
+                            >
+                              Continue Writing
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteArticle(draft.id, draft.title)}
+                              disabled={deleting}
+                              className="px-3.5 py-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg transition-colors"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ── TAB 3: My Profile ── */}
+          {activeTab === 'profile' && (
+            <div className="w-full bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-6">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">My Profile</h2>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('faq')}
+                    title="FAQ"
+                    aria-label="FAQ"
+                    className="w-9 h-9 rounded-full border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-[#121212] text-neutral-700 dark:text-neutral-200 hover:border-[#003A9F] hover:text-[#003A9F] dark:hover:text-blue-400 transition-colors flex items-center justify-center"
+                  >
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                      <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    title="Sign Out"
+                    aria-label="Sign Out"
+                    className="w-9 h-9 rounded-full border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-[#121212] text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors flex items-center justify-center"
+                  >
+                    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                      <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <form onSubmit={handleSaveProfile} className="space-y-6">
+                {/* Avatar Row: Small Circular Preview + Compact Change/Remove Buttons */}
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4 pb-5 border-b border-slate-100 dark:border-neutral-800">
+                  <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-blue-200 dark:border-blue-900 bg-[#E6EBF6] dark:bg-blue-950/60 flex items-center justify-center shrink-0">
+                    {profileAvatarUrl ? (
+                      <img src={profileAvatarUrl} alt={profileName} className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="font-bold text-[#003A9F] dark:text-blue-300 text-lg">
+                        {(profileName || 'A').slice(0, 2).toUpperCase()}
+                      </span>
                     )}
                   </div>
+                  <div className="flex-1">
+                    <WebPUploader
+                      coverImageUrl={profileAvatarUrl}
+                      onUploadComplete={(url) => setProfileAvatarUrl(url)}
+                      onRemove={() => setProfileAvatarUrl('')}
+                      folder="avatars"
+                      slug={profile?.id || 'avatar'}
+                      compact
+                    />
+                  </div>
                 </div>
 
+                {/* Side-by-Side Name & Tag */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                      Display Name
+                    </label>
+                    <input
+                      type="text"
+                      value={profileName}
+                      onChange={(e) => setProfileName(e.target.value)}
+                      required
+                      placeholder="e.g. AnandhuKrishne"
+                      className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] transition-all"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                      Tag
+                    </label>
+                    <input
+                      type="text"
+                      value={profileBeat}
+                      onChange={(e) => setProfileBeat(e.target.value)}
+                      placeholder="e.g. Technology & Systems, Lead Columnist"
+                      className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] transition-all"
+                    />
+                  </div>
+                </div>
+
+                {/* Author Bio */}
                 <div>
-                  <label className="block text-[11px] font-sans uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold mb-1.5">
-                    Beat / Title
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                    Author Bio
                   </label>
-                  <input
-                    type="text"
-                    value={staffBeat}
-                    onChange={(e) => setStaffBeat(e.target.value)}
-                    placeholder="e.g., Senior Science Correspondent"
-                    className="w-full px-3.5 py-2.5 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] transition-all"
+                  <textarea
+                    value={profileBio}
+                    onChange={(e) => setProfileBio(e.target.value)}
+                    rows={3}
+                    placeholder="A short sentence or two about your editorial background or focus area..."
+                    className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] transition-all leading-relaxed"
                   />
+                </div>
+
+                {/* Side-by-Side Account Email & Editorial Role */}
+                <div className="pt-4 border-t border-slate-100 dark:border-neutral-800 grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                      Account Email
+                    </label>
+                    <input
+                      type="text"
+                      value={profile?.email || ''}
+                      disabled
+                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 dark:bg-[#121212] text-slate-500 dark:text-slate-300 border border-slate-200 dark:border-neutral-700 rounded-xl cursor-not-allowed font-sans"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                      Editorial Role
+                    </label>
+                    <div className="flex flex-wrap items-center gap-2.5 px-3.5 py-2.5 bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-neutral-700 rounded-xl">
+                      <span className="px-2.5 py-0.5 text-[11px] font-sans uppercase font-bold rounded-md bg-[#003A9F] text-white">
+                        {profile?.role}
+                      </span>
+                      <span className="text-xs text-slate-500 dark:text-slate-300">
+                        {profile?.role === 'admin'
+                          ? 'Full system access'
+                          : profile?.role === 'editor'
+                            ? 'Edit/delete any article'
+                            : 'Manage your own articles'}
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
                 <button
                   type="submit"
-                  disabled={savingStaff}
-                  className="w-full py-3 sm:py-2.5 px-4 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-semibold text-xs rounded-xl hover:bg-black dark:hover:bg-neutral-200 transition-colors disabled:opacity-50 shadow-xs"
+                  disabled={savingProfile}
+                  className="w-full sm:w-auto py-3 sm:py-2.5 px-6 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-semibold text-sm rounded-xl hover:bg-black dark:hover:bg-neutral-200 transition-colors disabled:opacity-50 shadow-xs"
                 >
-                  {savingStaff ? 'Saving User Credentials...' : 'Save User Credentials'}
+                  {savingProfile ? 'Saving Profile...' : 'Save Profile Changes'}
                 </button>
               </form>
-            </div>
 
-            {/* Right Team: Mobile Cards + Desktop Table (7 cols) */}
-            <div className="lg:col-span-7 bg-white dark:bg-[#181818] border border-[#D3D5D7] dark:border-neutral-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
-              <div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Authorized Newsroom Team</h3>
+              {/* Studio Attribution & Links (Moved from main footer) */}
+              <div className="pt-6 border-t border-slate-100 dark:border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-sans text-slate-400">
+                <p>© {new Date().getFullYear()} TheOpenBrief. All rights reserved.</p>
+                <div className="flex items-center gap-3">
+                  <span>
+                    Developed by{' '}
+                    <a
+                      href="https://anandhukrishne.tech"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-slate-600 dark:text-slate-300 hover:text-black dark:hover:text-white transition-colors underline"
+                    >
+                      45 STUDioS
+                    </a>
+                  </span>
+                  <span>•</span>
+                  <a
+                    href="https://theopenbrief.app"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-slate-600 dark:text-slate-300 hover:text-black dark:hover:text-white transition-colors underline"
+                  >
+                    theopenbrief.app ↗
+                  </a>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ── TAB 3.5: Author Studio FAQ ── */}
+          {activeTab === 'faq' && (
+            <div className="w-full bg-white dark:bg-[#181818] border border-slate-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-6">
+              <div className="border-b border-slate-100 dark:border-neutral-800 pb-4">
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">Author Studio FAQ</h2>
               </div>
 
-              {loadingStaff ? (
-                <div className="py-12 text-center text-xs font-sans text-slate-400">
-                  Loading newsroom roster...
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {[
+                  {
+                    q: 'How do Drafts vs Publish Article work?',
+                    a: 'Clicking Save Draft stores your story privately in the Drafts tab without publishing it to theopenbrief.app. Click Publish Article whenever you are ready to go live.',
+                  },
+                  {
+                    q: 'How are Cover Images optimized?',
+                    a: 'Every uploaded Cover Image or Avatar is automatically resized and compressed to WebP in your browser before being stored in Supabase Storage.',
+                  },
+                  {
+                    q: 'What does Feature as Story of the Day do?',
+                    a: 'Enabling this toggle pins your story to the lead hero slot on the homepage. Only one article is pinned at a time.',
+                  },
+                  {
+                    q: 'What Markdown formatting is supported?',
+                    a: 'Use H2/H3 headings, **bold**, *italic*, > blockquotes, - bullet lists, code blocks, --- dividers, and [label](url) links. Use Split or Preview to inspect your layout.',
+                  },
+                  {
+                    q: 'What are the editorial roles?',
+                    a: 'Writers can draft and manage their own articles. Editors can edit or delete any article and manage staff. Admins have full system access.',
+                  },
+                  {
+                    q: 'How do I update my public byline and avatar?',
+                    a: 'Open Settings from the sidebar or your top-right avatar menu to update your Display Name, Tag, Author Bio, and Avatar.',
+                  },
+                ].map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="p-4 rounded-xl bg-slate-50 dark:bg-neutral-900/60 border border-slate-200/80 dark:border-neutral-800 space-y-1.5"
+                  >
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">{item.q}</h3>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{item.a}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* ── TAB 4: Staff & Password Access (Admin & Editor Only) ── */}
+          {activeTab === 'staff' && isStaffManager && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+              {/* Left Form: Add a Member (5 cols, collapsible under "Add Member +" on mobile) */}
+              <div className="lg:col-span-5 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-5">
+                <button
+                  type="button"
+                  onClick={() => setMobileAddMemberOpen((v) => !v)}
+                  className="w-full flex lg:hidden items-center justify-between text-left"
+                >
+                  <span className="text-base font-bold text-neutral-900 dark:text-white tracking-tight">
+                    Add Member
+                  </span>
+                  <span className="px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-xs font-semibold text-neutral-800 dark:text-neutral-200">
+                    {mobileAddMemberOpen ? 'Close' : '+ Add'}
+                  </span>
+                </button>
+
+                <div className="hidden lg:flex items-center justify-between gap-2">
+                  <h3 className="text-lg font-bold text-neutral-900 dark:text-white tracking-tight">Add a Member</h3>
+                  <span className="text-[11px] text-neutral-400">* indicates required</span>
                 </div>
-              ) : (
-                <>
-                  {/* Mobile Staff Cards (< md) */}
-                  <div className="md:hidden divide-y divide-neutral-100 dark:divide-neutral-800">
-                    {staffList.map((m) => {
-                      const isSelf = m.id === profile?.id
-                      return (
-                        <div key={m.id} className="py-4 space-y-3">
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0 space-y-0.5">
-                              <div className="font-bold text-sm text-neutral-900 dark:text-white truncate">{m.name}</div>
-                              <div className="text-xs text-neutral-500 dark:text-neutral-400 truncate">
-                                {m.beat || (m.role === 'admin' ? 'Editor-in-Chief' : 'Staff Contributor')}
+
+                <form onSubmit={handleCreateStaff} className={`${mobileAddMemberOpen ? 'block' : 'hidden'} lg:block space-y-4`}>
+                  <div>
+                    <label className="block text-[11px] font-sans uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold mb-1.5">
+                      Full Display Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={staffName}
+                      onChange={(e) => setStaffName(e.target.value)}
+                      placeholder="e.g., Clara Vance"
+                      className="w-full px-3.5 py-2.5 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] transition-all"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-sans uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold mb-1.5">
+                      Login Username / Email *
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={staffEmail}
+                      onChange={(e) => setStaffEmail(e.target.value)}
+                      placeholder="e.g., cvance@theopenbrief.app"
+                      className="w-full px-3.5 py-2.5 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] transition-all font-sans"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-sans uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold mb-1.5">
+                      Access Password *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={staffPassword}
+                      onChange={(e) => setStaffPassword(e.target.value)}
+                      placeholder="Assign strong password"
+                      className="w-full px-3.5 py-2.5 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] transition-all font-sans"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-sans uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold mb-1.5">
+                      Editorial Role &amp; Permissions
+                    </label>
+                    <div className="relative" ref={staffRoleMenuRef}>
+                      <button
+                        type="button"
+                        onClick={() => setStaffRoleMenuOpen((v) => !v)}
+                        className="w-full px-3.5 py-2.5 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-xl flex items-center justify-between gap-2 hover:border-[#003A9F] transition-colors text-left"
+                      >
+                        <span>
+                          {staffRole === 'writer'
+                            ? 'Staff Writer (Draft & Submit Only)'
+                            : staffRole === 'editor'
+                              ? 'Editor (Review & Edit All)'
+                              : 'Admin (Full System Access)'}
+                        </span>
+                        <svg className={`w-4 h-4 text-slate-400 transition-transform ${staffRoleMenuOpen ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M7 10l5 5 5-5z" />
+                        </svg>
+                      </button>
+
+                      {staffRoleMenuOpen && (
+                        <div className="absolute left-0 right-0 mt-1.5 bg-white dark:bg-[#181818] border border-[#D3D5D7] dark:border-neutral-700 rounded-xl shadow-lg py-1.5 z-30 text-xs">
+                          {[
+                            { value: 'writer', label: 'Staff Writer (Draft & Submit Only)' },
+                            { value: 'editor', label: 'Editor (Review & Edit All)' },
+                            { value: 'admin', label: 'Admin (Full System Access)' },
+                          ].map((opt) => (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => {
+                                setStaffRole(opt.value as any)
+                                setStaffRoleMenuOpen(false)
+                              }}
+                              className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-[#E6EBF6]/70 dark:hover:bg-neutral-800 transition-colors ${staffRole === opt.value
+                                ? 'font-semibold text-[#003A9F] dark:text-blue-400 bg-[#E6EBF6]/40 dark:bg-neutral-800/60'
+                                : 'text-slate-700 dark:text-slate-200'
+                                }`}
+                            >
+                              <span>{opt.label}</span>
+                              {staffRole === opt.value && (
+                                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                  <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-sans uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold mb-1.5">
+                      Beat / Title
+                    </label>
+                    <input
+                      type="text"
+                      value={staffBeat}
+                      onChange={(e) => setStaffBeat(e.target.value)}
+                      placeholder="e.g., Senior Science Correspondent"
+                      className="w-full px-3.5 py-2.5 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] transition-all"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={savingStaff}
+                    className="w-full py-3 sm:py-2.5 px-4 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-semibold text-xs rounded-xl hover:bg-black dark:hover:bg-neutral-200 transition-colors disabled:opacity-50 shadow-xs"
+                  >
+                    {savingStaff ? 'Saving User Credentials...' : 'Save User Credentials'}
+                  </button>
+                </form>
+              </div>
+
+              {/* Right Team: Mobile Cards + Desktop Table (7 cols) */}
+              <div className="lg:col-span-7 bg-white dark:bg-[#181818] border border-[#D3D5D7] dark:border-neutral-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Authorized Newsroom Team</h3>
+                </div>
+
+                {loadingStaff ? (
+                  <div className="py-12 text-center text-xs font-sans text-slate-400">
+                    Loading newsroom roster...
+                  </div>
+                ) : (
+                  <>
+                    {/* Mobile Staff Cards (< md) */}
+                    <div className="md:hidden divide-y divide-neutral-100 dark:divide-neutral-800">
+                      {staffList.map((m) => {
+                        const isSelf = m.id === profile?.id
+                        return (
+                          <div key={m.id} className="py-4 space-y-3">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0 space-y-0.5">
+                                <div className="font-bold text-sm text-neutral-900 dark:text-white truncate">{m.name}</div>
+                                <div className="text-xs text-neutral-500 dark:text-neutral-400 truncate">
+                                  {m.beat || (m.role === 'admin' ? 'Editor-in-Chief' : 'Staff Contributor')}
+                                </div>
                               </div>
-                            </div>
-                            <span
-                              className={`uppercase text-[10px] px-2 py-0.5 rounded font-bold shrink-0 font-sans ${m.role === 'admin'
+                              <span
+                                className={`uppercase text-[10px] px-2 py-0.5 rounded font-bold shrink-0 font-sans ${m.role === 'admin'
                                   ? 'bg-[#E6EBF6] text-[#003A9F] dark:bg-blue-950/60 dark:text-blue-300'
                                   : m.role === 'editor'
                                     ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
                                     : 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'
-                                }`}
-                            >
-                              {m.role}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2 pt-0.5">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setEditingStaffMember(m)
-                                setEditPasswordValue('')
-                                setEditRoleValue(m.role)
-                              }}
-                              className="flex-1 py-2 text-xs font-sans border border-neutral-200 dark:border-neutral-700 rounded-lg text-neutral-700 dark:text-neutral-200 hover:border-black dark:hover:border-neutral-400"
-                            >
-                              Edit Role / Password
-                            </button>
-                            {isSelf ? (
-                              <span className="px-3 py-2 text-[11px] font-sans text-slate-400 italic">(You)</span>
-                            ) : (
+                                  }`}
+                              >
+                                {m.role}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2 pt-0.5">
                               <button
                                 type="button"
-                                onClick={() => handleDeleteStaff(m.id, m.name)}
-                                className="px-3 py-2 text-xs font-sans text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                                onClick={() => {
+                                  setEditingStaffMember(m)
+                                  setEditPasswordValue('')
+                                  setEditRoleValue(m.role)
+                                }}
+                                className="flex-1 py-2 text-xs font-sans border border-neutral-200 dark:border-neutral-700 rounded-lg text-neutral-700 dark:text-neutral-200 hover:border-black dark:hover:border-neutral-400"
                               >
-                                Revoke
+                                Edit Role / Password
                               </button>
-                            )}
+                              {isSelf ? (
+                                <span className="px-3 py-2 text-[11px] font-sans text-slate-400 italic">(You)</span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteStaff(m.id, m.name)}
+                                  className="px-3 py-2 text-xs font-sans text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                                >
+                                  Revoke
+                                </button>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      )
-                    })}
-                  </div>
+                        )
+                      })}
+                    </div>
 
-                  {/* Desktop Staff Table (>= md) */}
-                  <div className="hidden md:block overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead>
-                        <tr className="border-b border-neutral-200 dark:border-neutral-800 text-neutral-400 font-sans text-[10px] uppercase tracking-wider">
-                          <th className="pb-3 font-semibold">Staff Member</th>
-                          <th className="pb-3 font-semibold">Username</th>
-                          <th className="pb-3 font-semibold">Password</th>
-                          <th className="pb-3 font-semibold">Role</th>
-                          <th className="pb-3 font-semibold text-right">Manage</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
-                        {staffList.map((m) => {
-                          const isSelf = m.id === profile?.id
-                          return (
-                            <tr key={m.id} className="hover:bg-neutral-50/50 dark:hover:bg-neutral-900/40 transition-colors">
-                              <td className="py-3.5 pr-3">
-                                <div className="font-bold text-neutral-900 dark:text-white">{m.name}</div>
-                                <div className="text-[11px] text-neutral-500 dark:text-neutral-400 font-normal">
-                                  {m.beat || (m.role === 'admin' ? 'Editor-in-Chief' : 'Staff Contributor')}
-                                </div>
-                              </td>
-                              <td className="py-3.5 pr-3 font-sans text-neutral-600 dark:text-neutral-300 text-[11px]">
-                                {m.email}
-                              </td>
-                              <td className="py-3.5 pr-3 font-sans text-neutral-700 dark:text-neutral-300">
-                                <span className="bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-300 px-2 py-0.5 rounded text-[10px] uppercase font-semibold">
-                                  Supabase Auth (Hashed)
-                                </span>
-                              </td>
-                              <td className="py-3.5 pr-3">
-                                <span
-                                  className={`uppercase text-[10px] px-2 py-0.5 rounded font-bold inline-block font-sans ${m.role === 'admin'
+                    {/* Desktop Staff Table (>= md) */}
+                    <div className="hidden md:block overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead>
+                          <tr className="border-b border-neutral-200 dark:border-neutral-800 text-neutral-400 font-sans text-[10px] uppercase tracking-wider">
+                            <th className="pb-3 font-semibold">Staff Member</th>
+                            <th className="pb-3 font-semibold">Username</th>
+                            <th className="pb-3 font-semibold">Password</th>
+                            <th className="pb-3 font-semibold">Role</th>
+                            <th className="pb-3 font-semibold text-right">Manage</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
+                          {staffList.map((m) => {
+                            const isSelf = m.id === profile?.id
+                            return (
+                              <tr key={m.id} className="hover:bg-neutral-50/50 dark:hover:bg-neutral-900/40 transition-colors">
+                                <td className="py-3.5 pr-3">
+                                  <div className="font-bold text-neutral-900 dark:text-white">{m.name}</div>
+                                  <div className="text-[11px] text-neutral-500 dark:text-neutral-400 font-normal">
+                                    {m.beat || (m.role === 'admin' ? 'Editor-in-Chief' : 'Staff Contributor')}
+                                  </div>
+                                </td>
+                                <td className="py-3.5 pr-3 font-sans text-neutral-600 dark:text-neutral-300 text-[11px]">
+                                  {m.email}
+                                </td>
+                                <td className="py-3.5 pr-3 font-sans text-neutral-700 dark:text-neutral-300">
+                                  <span className="bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-300 px-2 py-0.5 rounded text-[10px] uppercase font-semibold">
+                                    Supabase Auth (Hashed)
+                                  </span>
+                                </td>
+                                <td className="py-3.5 pr-3">
+                                  <span
+                                    className={`uppercase text-[10px] px-2 py-0.5 rounded font-bold inline-block font-sans ${m.role === 'admin'
                                       ? 'bg-[#E6EBF6] text-[#003A9F] dark:bg-blue-950/60 dark:text-blue-300'
                                       : m.role === 'editor'
                                         ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
                                         : 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'
-                                    }`}
-                                >
-                                  {m.role}
-                                </span>
-                              </td>
-                              <td className="py-3.5 text-right space-x-2">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setEditingStaffMember(m)
-                                    setEditPasswordValue('')
-                                    setEditRoleValue(m.role)
-                                  }}
-                                  className="p-1.5 text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded transition-colors inline-block"
-                                  title="Edit Password / Role"
-                                >
-                                  <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                                    <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-                                  </svg>
-                                </button>
-                                {isSelf ? (
-                                  <span className="text-[10px] font-sans text-neutral-400 italic">(You)</span>
-                                ) : (
+                                      }`}
+                                  >
+                                    {m.role}
+                                  </span>
+                                </td>
+                                <td className="py-3.5 text-right space-x-2">
                                   <button
                                     type="button"
-                                    onClick={() => handleDeleteStaff(m.id, m.name)}
-                                    className="p-1.5 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded transition-colors inline-block"
-                                    title="Revoke Access"
+                                    onClick={() => {
+                                      setEditingStaffMember(m)
+                                      setEditPasswordValue('')
+                                      setEditRoleValue(m.role)
+                                    }}
+                                    className="p-1.5 text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded transition-colors inline-block"
+                                    title="Edit Password / Role"
                                   >
                                     <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                                      <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+                                      <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
                                     </svg>
                                   </button>
-                                )}
-                              </td>
-                            </tr>
-                          )
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </>
-              )}
-            </div>
-
-            {/* Modal: Edit Staff Member's Password & Role */}
-            {editingStaffMember && (
-              <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-                <div className="bg-white dark:bg-[#181818] rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-neutral-200 dark:border-neutral-800 space-y-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-neutral-800">
-                    <div className="min-w-0 pr-2">
-                      <h4 className="font-bold text-neutral-900 dark:text-white">Edit Staff Credentials</h4>
-                      <p className="text-xs text-neutral-500 dark:text-neutral-400 font-sans mt-0.5 truncate">
-                        {editingStaffMember.name} ({editingStaffMember.email})
-                      </p>
+                                  {isSelf ? (
+                                    <span className="text-[10px] font-sans text-neutral-400 italic">(You)</span>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteStaff(m.id, m.name)}
+                                      className="p-1.5 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded transition-colors inline-block"
+                                      title="Revoke Access"
+                                    >
+                                      <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                                        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+                                      </svg>
+                                    </button>
+                                  )}
+                                </td>
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                      </table>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setEditingStaffMember(null)}
-                      className="p-1.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
-                    >
-                      <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                        <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
-                      </svg>
-                    </button>
-                  </div>
+                  </>
+                )}
+              </div>
 
-                  <form onSubmit={handleSaveStaffEdit} className="space-y-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        New Access Password
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={editPasswordValue}
-                        onChange={(e) => setEditPasswordValue(e.target.value)}
-                        placeholder="Enter new password"
-                        className="w-full px-3 py-2.5 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#003A9F] font-sans"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                        Editorial Role
-                      </label>
-                      <div className="relative" ref={editRoleMenuRef}>
-                        <button
-                          type="button"
-                          onClick={() => setEditRoleMenuOpen((v) => !v)}
-                          className="w-full px-3 py-2.5 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-lg flex items-center justify-between gap-2 hover:border-[#003A9F] transition-colors text-left"
-                        >
-                          <span>
-                            {editRoleValue === 'writer'
-                              ? 'Staff Writer'
-                              : editRoleValue === 'editor'
-                                ? 'Editor'
-                                : 'Admin'}
-                          </span>
-                          <svg className={`w-4 h-4 text-slate-400 transition-transform ${editRoleMenuOpen ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M7 10l5 5 5-5z" />
-                          </svg>
-                        </button>
-                        {editRoleMenuOpen && (
-                          <div className="absolute left-0 right-0 mt-1 bg-white dark:bg-[#181818] border border-[#D3D5D7] dark:border-neutral-700 rounded-xl shadow-lg py-1 z-30 text-xs">
-                            {[
-                              { value: 'writer', label: 'Staff Writer' },
-                              { value: 'editor', label: 'Editor' },
-                              { value: 'admin', label: 'Admin' },
-                            ].map((opt) => (
-                              <button
-                                key={opt.value}
-                                type="button"
-                                onClick={() => {
-                                  setEditRoleValue(opt.value as any)
-                                  setEditRoleMenuOpen(false)
-                                }}
-                                className={`w-full text-left px-3 py-2 flex items-center justify-between hover:bg-[#E6EBF6]/70 dark:hover:bg-neutral-800 ${editRoleValue === opt.value
-                                    ? 'font-semibold text-[#003A9F] dark:text-blue-400'
-                                    : 'text-slate-700 dark:text-slate-200'
-                                  }`}
-                              >
-                                <span>{opt.label}</span>
-                                {editRoleValue === opt.value && (
-                                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                    <polyline points="20 6 9 17 4 12" />
-                                  </svg>
-                                )}
-                              </button>
-                            ))}
-                          </div>
-                        )}
+              {/* Modal: Edit Staff Member's Password & Role */}
+              {editingStaffMember && (
+                <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+                  <div className="bg-white dark:bg-[#181818] rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-neutral-200 dark:border-neutral-800 space-y-4">
+                    <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-neutral-800">
+                      <div className="min-w-0 pr-2">
+                        <h4 className="font-bold text-neutral-900 dark:text-white">Edit Staff Credentials</h4>
+                        <p className="text-xs text-neutral-500 dark:text-neutral-400 font-sans mt-0.5 truncate">
+                          {editingStaffMember.name} ({editingStaffMember.email})
+                        </p>
                       </div>
-                    </div>
-
-                    <div className="flex items-center justify-end gap-2 pt-2">
                       <button
                         type="button"
                         onClick={() => setEditingStaffMember(null)}
-                        className="px-4 py-2 text-xs text-slate-600 hover:text-black border border-slate-200 rounded-lg"
+                        className="p-1.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
                       >
-                        Cancel
-                      </button>
-                      <button
-                        type="submit"
-                        disabled={updatingStaff}
-                        className="px-4 py-2 text-xs bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] font-semibold rounded-lg hover:bg-[#383632] dark:hover:bg-[#E0DBD0] transition-colors disabled:opacity-50"
-                      >
-                        {updatingStaff ? 'Updating...' : 'Save New Password'}
+                        <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                          <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+                        </svg>
                       </button>
                     </div>
-                  </form>
+
+                    <form onSubmit={handleSaveStaffEdit} className="space-y-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          New Access Password
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={editPasswordValue}
+                          onChange={(e) => setEditPasswordValue(e.target.value)}
+                          placeholder="Enter new password"
+                          className="w-full px-3 py-2.5 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#003A9F] font-sans"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                          Editorial Role
+                        </label>
+                        <div className="relative" ref={editRoleMenuRef}>
+                          <button
+                            type="button"
+                            onClick={() => setEditRoleMenuOpen((v) => !v)}
+                            className="w-full px-3 py-2.5 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-lg flex items-center justify-between gap-2 hover:border-[#003A9F] transition-colors text-left"
+                          >
+                            <span>
+                              {editRoleValue === 'writer'
+                                ? 'Staff Writer'
+                                : editRoleValue === 'editor'
+                                  ? 'Editor'
+                                  : 'Admin'}
+                            </span>
+                            <svg className={`w-4 h-4 text-slate-400 transition-transform ${editRoleMenuOpen ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="currentColor">
+                              <path d="M7 10l5 5 5-5z" />
+                            </svg>
+                          </button>
+                          {editRoleMenuOpen && (
+                            <div className="absolute left-0 right-0 mt-1 bg-white dark:bg-[#181818] border border-[#D3D5D7] dark:border-neutral-700 rounded-xl shadow-lg py-1 z-30 text-xs">
+                              {[
+                                { value: 'writer', label: 'Staff Writer' },
+                                { value: 'editor', label: 'Editor' },
+                                { value: 'admin', label: 'Admin' },
+                              ].map((opt) => (
+                                <button
+                                  key={opt.value}
+                                  type="button"
+                                  onClick={() => {
+                                    setEditRoleValue(opt.value as any)
+                                    setEditRoleMenuOpen(false)
+                                  }}
+                                  className={`w-full text-left px-3 py-2 flex items-center justify-between hover:bg-[#E6EBF6]/70 dark:hover:bg-neutral-800 ${editRoleValue === opt.value
+                                    ? 'font-semibold text-[#003A9F] dark:text-blue-400'
+                                    : 'text-slate-700 dark:text-slate-200'
+                                    }`}
+                                >
+                                  <span>{opt.label}</span>
+                                  {editRoleValue === opt.value && (
+                                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                      <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                  )}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-end gap-2 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setEditingStaffMember(null)}
+                          className="px-4 py-2 text-xs text-slate-600 hover:text-black border border-slate-200 rounded-lg"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={updatingStaff}
+                          className="px-4 py-2 text-xs bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] font-semibold rounded-lg hover:bg-[#383632] dark:hover:bg-[#E0DBD0] transition-colors disabled:opacity-50"
+                        >
+                          {updatingStaff ? 'Updating...' : 'Save New Password'}
+                        </button>
+                      </div>
+                    </form>
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
-        )}
+              )}
+            </div>
+          )}
 
         </div>
       </div>
@@ -2699,8 +2696,8 @@ export default function Dashboard() {
             type="button"
             onClick={() => setEditorMode((m) => (m === 'preview' ? 'edit' : 'preview'))}
             className={`px-3.5 py-2 font-semibold text-xs rounded-lg border transition-colors shrink-0 ${editorMode === 'preview'
-                ? 'bg-[#003A9F] text-white border-[#003A9F]'
-                : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-100 border-neutral-200 dark:border-neutral-700'
+              ? 'bg-[#003A9F] text-white border-[#003A9F]'
+              : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-100 border-neutral-200 dark:border-neutral-700'
               }`}
           >
             {editorMode === 'preview' ? 'Write' : 'Preview'}
@@ -2741,8 +2738,8 @@ export default function Dashboard() {
         >
           <span
             className={`w-full h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-colors rounded-full ${activeTab === 'editor'
-                ? 'text-[#003A9F] dark:text-blue-400 font-bold'
-                : 'text-neutral-400 dark:text-neutral-500'
+              ? 'text-[#003A9F] dark:text-blue-400 font-bold'
+              : 'text-neutral-400 dark:text-neutral-500'
               }`}
           >
             <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -2760,8 +2757,8 @@ export default function Dashboard() {
         >
           <span
             className={`w-full h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-colors rounded-full ${activeTab === 'archive'
-                ? 'text-[#003A9F] dark:text-blue-400 font-bold'
-                : 'text-neutral-400 dark:text-neutral-500'
+              ? 'text-[#003A9F] dark:text-blue-400 font-bold'
+              : 'text-neutral-400 dark:text-neutral-500'
               }`}
           >
             <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -2779,8 +2776,8 @@ export default function Dashboard() {
         >
           <span
             className={`w-full h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-colors rounded-full ${activeTab === 'drafts'
-                ? 'text-[#003A9F] dark:text-blue-400 font-bold'
-                : 'text-neutral-400 dark:text-neutral-500'
+              ? 'text-[#003A9F] dark:text-blue-400 font-bold'
+              : 'text-neutral-400 dark:text-neutral-500'
               }`}
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -2800,8 +2797,8 @@ export default function Dashboard() {
           >
             <span
               className={`w-full h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-colors rounded-full ${activeTab === 'staff'
-                  ? 'text-[#003A9F] dark:text-blue-400 font-bold'
-                  : 'text-neutral-400 dark:text-neutral-500'
+                ? 'text-[#003A9F] dark:text-blue-400 font-bold'
+                : 'text-neutral-400 dark:text-neutral-500'
                 }`}
             >
               <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -2820,8 +2817,8 @@ export default function Dashboard() {
         >
           <span
             className={`w-full h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-colors rounded-full ${activeTab === 'profile'
-                ? 'text-[#003A9F] dark:text-blue-400 font-bold'
-                : 'text-neutral-400 dark:text-neutral-500'
+              ? 'text-[#003A9F] dark:text-blue-400 font-bold'
+              : 'text-neutral-400 dark:text-neutral-500'
               }`}
           >
             <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">

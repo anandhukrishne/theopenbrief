@@ -2,7 +2,7 @@ import Link from 'next/link'
 import SiteHeader from '@/components/SiteHeader'
 
 export const metadata = {
-  title: 'Privacy Policy — TheOpenBrief',
+  title: 'Privacy Policy:TheOpenBrief',
   description: 'How TheOpenBrief handles reader privacy, newsletter subscriptions, and author data.',
 }
 

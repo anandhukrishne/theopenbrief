@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 
 const CAROUSEL_SLIDES = [
   {
-    image: '/carousel/slide-1.jpg',
+    image: '/carousel/slide-1.png',
     title: 'Really Simple Syndication',
   },
   {
@@ -75,7 +75,7 @@ export default function LoginPage() {
       }
 
       setStep('otp')
-      setInfoMessage(data.message || 'Password verified. OTP code sent to your email.')
+      setInfoMessage('Password verified.')
     } catch (err: any) {
       setError(err.message || 'Authentication error. Please check your credentials.')
     } finally {
@@ -127,12 +127,12 @@ export default function LoginPage() {
     otpRefs.current[nextIndex]?.focus()
   }
 
-  // Step 2: Verify OTP and Login (supports both 6 and 8 digit tokens)
+  // Step 2: Verify OTP and Login (requires full 8-digit token)
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault()
     const fullCode = otp.join('').trim()
-    if (fullCode.length < 6) {
-      setError('Please enter your full verification code.')
+    if (fullCode.length < 8) {
+      setError('Please enter the full 8-digit verification code.')
       return
     }
 
@@ -189,36 +189,11 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-3.5 sm:p-8 bg-[#F3F4F6] font-sans antialiased text-neutral-900">
-      <div className="max-w-4xl w-full bg-white rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden border border-neutral-200/80 flex flex-col lg:flex-row lg:min-h-[580px]">
-        {/* Mobile Compact Dark Studio Header (< lg) */}
-        <div className="lg:hidden bg-[#18181B] px-5 py-3.5 flex items-center justify-between border-b border-neutral-800 select-none">
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-[11px] font-sans uppercase tracking-widest text-neutral-300">
-              TheOpenBrief Studio
-            </span>
-          </div>
-          <span className="text-[10px] font-sans uppercase tracking-wider px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 font-semibold">
-            Staff Portal
-          </span>
-        </div>
-
-        {/* Desktop Left Column: Studio Carousel (55% on lg+) */}
-        <div className="hidden lg:flex w-[55%] bg-[#18181B] p-10 flex-col justify-between relative overflow-hidden select-none border-r border-neutral-800">
-          <div className="flex items-center justify-between pb-4">
-            <div className="flex items-center gap-2.5">
-              <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-xs font-sans uppercase tracking-widest text-neutral-400">
-                TheOpenBrief Studio
-              </span>
-            </div>
-            <span className="text-[10px] font-sans text-neutral-500 uppercase tracking-wider">
-              {currentSlide + 1} / {CAROUSEL_SLIDES.length}
-            </span>
-          </div>
-
-          <div className="my-auto py-6">
+    <div className="min-h-screen flex flex-col items-center justify-center p-3.5 sm:p-6 lg:p-8 bg-[#F3F4F6] font-sans antialiased text-neutral-900">
+      <div className="max-w-7xl w-full bg-white rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden border border-neutral-200/80 flex flex-col lg:flex-row lg:min-h-[680px]">
+        {/* Desktop Left Column: Studio Carousel (60% on lg+) */}
+        <div className="hidden lg:flex w-[60%] bg-[#18181B] p-8 xl:p-12 flex-col justify-between relative overflow-hidden select-none border-r border-neutral-800">
+          <div className="my-auto py-2">
             <div className="relative w-full aspect-[16/10] bg-[#121214] rounded-2xl border border-neutral-800 shadow-2xl overflow-hidden group">
               {CAROUSEL_SLIDES.map((slide, idx) => (
                 <div
@@ -276,7 +251,7 @@ export default function LoginPage() {
         </div>
 
         {/* Right Column: White Authentication Panel */}
-        <div className="w-full lg:w-[45%] bg-white relative overflow-hidden p-5 sm:p-10 lg:p-12 flex flex-col justify-center">
+        <div className="w-full lg:w-[40%] bg-white relative overflow-hidden p-6 sm:p-10 xl:p-14 flex flex-col justify-center">
           {/* Diagonal Admin Corner Ribbon (Desktop only; mobile uses compact header badge) */}
           <div className="hidden lg:block absolute top-0 right-0 w-28 h-28 overflow-hidden pointer-events-none z-20">
             <div className="absolute top-5 -right-9 w-36 bg-[#FA5252] text-white text-[11px] font-bold py-1 text-center rotate-45 shadow-sm uppercase tracking-wider select-none">
@@ -300,9 +275,11 @@ export default function LoginPage() {
           {step === 'credentials' && (
             <div className="space-y-5 sm:space-y-6">
               <div className="text-center">
-                <div className="w-10 h-10 bg-black text-white font-black text-xs rounded-xl flex items-center justify-center mx-auto mb-3 sm:mb-4 tracking-tight shadow-sm select-none">
-                  TOB
-                </div>
+                <img
+                  src="/favicon.png"
+                  alt="TheOpenBrief"
+                  className="w-11 h-11 rounded-xl mx-auto mb-3 sm:mb-4 object-contain shadow-sm select-none"
+                />
 
                 <img
                   src="/hello-again.png"
@@ -314,7 +291,7 @@ export default function LoginPage() {
               <form onSubmit={handleRequestOtp} className="space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-                    Registered Newsroom Email
+                    Registered Email
                   </label>
                   <input
                     type="email"
@@ -329,7 +306,7 @@ export default function LoginPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-                    Newsroom Password / Key
+                    Password
                   </label>
                   <input
                     type="password"
@@ -348,7 +325,7 @@ export default function LoginPage() {
                     disabled={loading}
                     className="w-full py-3 px-6 bg-[#0080FF] hover:bg-blue-600 text-white font-semibold text-sm rounded-full transition-colors disabled:opacity-50 shadow-sm cursor-pointer"
                   >
-                    {loading ? 'Verifying Password...' : 'Verify Password & Get OTP'}
+                    {loading ? 'Sending OTP...' : 'Get OTP'}
                   </button>
                 </div>
               </form>
@@ -377,7 +354,7 @@ export default function LoginPage() {
                   Security Verification
                 </h2>
                 <p className="text-xs sm:text-sm text-neutral-500 mt-1">
-                  Enter the verification code sent to <span className="font-sans text-neutral-700">{email}</span>
+                  Enter the 8-digit verification code sent to your email.
                 </p>
               </div>
 
@@ -406,10 +383,10 @@ export default function LoginPage() {
                 <div>
                   <button
                     type="submit"
-                    disabled={loading || otp.join('').trim().length < 6}
+                    disabled={loading || otp.join('').trim().length < 8}
                     className="w-full py-3 px-6 bg-[#0080FF] hover:bg-blue-600 text-white font-semibold text-sm rounded-full transition-colors disabled:opacity-50 shadow-sm cursor-pointer"
                   >
-                    {loading ? 'Verifying...' : 'Verify & Enter Studio'}
+                    {loading ? 'Logging in...' : 'Login'}
                   </button>
                 </div>
 
@@ -431,6 +408,10 @@ export default function LoginPage() {
           )}
         </div>
       </div>
+
+      <p className="lg:hidden mt-4 text-xs text-neutral-400 font-medium tracking-wide select-none">
+        Best viewed on desktop
+      </p>
     </div>
   )
 }

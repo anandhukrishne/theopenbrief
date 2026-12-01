@@ -27,7 +27,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: {
     default: 'TheOpenBrief: Independent Journal & Dispatches',
-    template: '%s — TheOpenBrief',
+    template: '%s:TheOpenBrief',
   },
   description: 'An independent digital publication featuring long-form essays in OpenBrief Plus, architectural explainers in TOB Explainers, systems analysis in TechnoBrief, cinematic essays in CinēBrief, and general articles.',
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://theopenbrief.app'),
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'TheOpenBrief — Independent Journal & Dispatches',
+    title: 'TheOpenBrief:Independent Journal & Dispatches',
     description: 'An independent digital publication featuring long-form essays, explainers, technology, and cinema.',
     images: ['/logo.png'],
   },

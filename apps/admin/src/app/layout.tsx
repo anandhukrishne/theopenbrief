@@ -9,7 +9,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 })
 
 export const metadata: Metadata = {
-  title: 'Author Studio — TheOpenBrief',
+  title: 'Author Studio:TheOpenBrief',
   description: 'Editorial Studio for Authors and Editors of TheOpenBrief.',
   icons: {
     icon: '/favicon.png',

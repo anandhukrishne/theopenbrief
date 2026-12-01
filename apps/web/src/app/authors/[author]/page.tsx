@@ -29,10 +29,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : `${siteUrl}/logo.png`
 
   return {
-    title: `${authorName} — TheOpenBrief`,
+    title: `${authorName}:TheOpenBrief`,
     description: authorBio,
     openGraph: {
-      title: `${authorName} — TheOpenBrief`,
+      title: `${authorName}:TheOpenBrief`,
       description: authorBio,
       url: `${siteUrl}/authors/${author}`,
       siteName: 'TheOpenBrief',
@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${authorName} — TheOpenBrief`,
+      title: `${authorName}:TheOpenBrief`,
       description: authorBio,
       images: [previewImageUrl],
     },
