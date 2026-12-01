@@ -55,7 +55,7 @@ export default function Dashboard() {
   const [savingProfile, setSavingProfile] = useState(false)
 
   // Current View
-  const [activeTab, setActiveTab] = useState<'editor' | 'archive' | 'drafts' | 'profile' | 'faq' | 'staff'>('editor')
+  const [activeTab, setActiveTab] = useState<'editor' | 'archive' | 'drafts' | 'history' | 'profile' | 'faq' | 'staff'>('editor')
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [editorMode, setEditorMode] = useState<'edit' | 'split' | 'preview'>('edit')
   const [mobileCoverOpen, setMobileCoverOpen] = useState(true)
@@ -332,9 +332,101 @@ export default function Dashboard() {
     }
   }
 
+  // This Day in History State
+  const [historyEntries, setHistoryEntries] = useState<Array<{
+    id: string
+    title: string
+    year_label?: string
+    summary: string
+    image_url?: string
+    link_url?: string
+    status: string
+    published_at: string
+  }>>([])
+  const [loadingHistory, setLoadingHistory] = useState(false)
+  const [savingHistory, setSavingHistory] = useState(false)
+  const [historyEditId, setHistoryEditId] = useState<string | null>(null)
+  const [historyTitle, setHistoryTitle] = useState('')
+  const [historyYear, setHistoryYear] = useState('')
+  const [historySummary, setHistorySummary] = useState('')
+  const [historyImageUrl, setHistoryImageUrl] = useState('')
+  const [historyLinkUrl, setHistoryLinkUrl] = useState('')
+
+  const fetchHistory = async () => {
+    setLoadingHistory(true)
+    try {
+      const res = await fetch('/api/history?all=1')
+      if (res.ok) {
+        const data = await res.json()
+        setHistoryEntries(data.entries || [])
+      }
+    } catch (err) {
+      console.error('Failed to load history entries:', err)
+    } finally {
+      setLoadingHistory(false)
+    }
+  }
+
+  const resetHistoryForm = () => {
+    setHistoryEditId(null)
+    setHistoryTitle('')
+    setHistoryYear('')
+    setHistorySummary('')
+    setHistoryImageUrl('')
+    setHistoryLinkUrl('')
+  }
+
+  const handleSaveHistory = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!historyTitle.trim() || !historySummary.trim()) {
+      setMessage({ type: 'error', text: 'Title and summary are required for This Day in History.' })
+      return
+    }
+    setSavingHistory(true)
+    setMessage(null)
+    try {
+      const res = await fetch('/api/history', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: historyEditId || undefined,
+          title: historyTitle,
+          year_label: historyYear,
+          summary: historySummary,
+          image_url: historyImageUrl,
+          link_url: historyLinkUrl,
+          status: 'published',
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Failed to save history entry')
+      setMessage({ type: 'success', text: historyEditId ? 'History entry updated on homepage!' : 'This Day in History published to homepage!' })
+      resetHistoryForm()
+      fetchHistory()
+    } catch (err: any) {
+      setMessage({ type: 'error', text: err.message })
+    } finally {
+      setSavingHistory(false)
+    }
+  }
+
+  const handleDeleteHistory = async (id: string) => {
+    if (!confirm('Delete this history entry?')) return
+    try {
+      const res = await fetch(`/api/history?id=${id}`, { method: 'DELETE' })
+      if (!res.ok) throw new Error('Failed to delete history entry')
+      if (historyEditId === id) resetHistoryForm()
+      fetchHistory()
+    } catch (err: any) {
+      setMessage({ type: 'error', text: err.message })
+    }
+  }
+
   useEffect(() => {
     if (activeTab === 'staff') {
       fetchStaff()
+    } else if (activeTab === 'history') {
+      fetchHistory()
     }
   }, [activeTab])
 
@@ -1114,6 +1206,23 @@ export default function Dashboard() {
                   </span>
                 )
               )}
+            </button>
+
+            <button
+              type="button"
+              data-tab="history"
+              onClick={() => { setActiveTab('history'); fetchHistory() }}
+              title="This Day in History"
+              className={`${sidebarOpen ? 'w-full px-3.5 justify-start gap-3' : 'w-10 h-10 mx-auto justify-center'} py-2 rounded-full text-xs font-medium transition-colors flex items-center ${activeTab === 'history'
+                ? 'text-[#003A9F] dark:text-blue-400 font-semibold'
+                : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
+                }`}
+            >
+              <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              {sidebarOpen && <span>Day in History</span>}
             </button>
           </nav>
         </div>
@@ -2052,6 +2161,170 @@ export default function Dashboard() {
                   })}
                 </div>
               )}
+            </div>
+          )}
+
+          {/* ── TAB 2.75: This Day in History ── */}
+          {activeTab === 'history' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+              <div className="lg:col-span-7 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5">
+                <div className="flex items-center justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-4">
+                  <div>
+                    <h2 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-white tracking-tight">
+                      This Day in History
+                    </h2>
+                    <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+                      Appears on the homepage under Top Picks of the Day.
+                    </p>
+                  </div>
+                  {historyEditId && (
+                    <button
+                      type="button"
+                      onClick={resetHistoryForm}
+                      className="px-3 py-1.5 text-xs font-medium border border-neutral-200 dark:border-neutral-700 rounded-lg text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
+                </div>
+
+                <form onSubmit={handleSaveHistory} className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
+                        Headline / Event Title *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={historyTitle}
+                        onChange={(e) => setHistoryTitle(e.target.value)}
+                        placeholder="e.g. Voyager 1 Captures Pale Blue Dot"
+                        className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
+                        Date / Year Label
+                      </label>
+                      <input
+                        type="text"
+                        value={historyYear}
+                        onChange={(e) => setHistoryYear(e.target.value)}
+                        placeholder="e.g. Dec 1, 1991"
+                        className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F]"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
+                      Summary (2–3 lines) *
+                    </label>
+                    <textarea
+                      required
+                      rows={3}
+                      value={historySummary}
+                      onChange={(e) => setHistorySummary(e.target.value)}
+                      placeholder="Write a concise 2–3 line historical note for the homepage card..."
+                      className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] leading-relaxed"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
+                      Image (Optional)
+                    </label>
+                    <WebPUploader
+                      coverImageUrl={historyImageUrl}
+                      onUploadComplete={(url) => setHistoryImageUrl(url)}
+                      onRemove={() => setHistoryImageUrl('')}
+                      slug={historyTitle || 'history-card'}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
+                      Link URL (Optional)
+                    </label>
+                    <input
+                      type="url"
+                      value={historyLinkUrl}
+                      onChange={(e) => setHistoryLinkUrl(e.target.value)}
+                      placeholder="https://theopenbrief.app/articles/..."
+                      className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F]"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={savingHistory}
+                    className="w-full sm:w-auto px-6 py-2.5 bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] font-semibold text-xs rounded-xl hover:bg-[#383632] dark:hover:bg-[#E0DBD0] transition-colors disabled:opacity-50"
+                  >
+                    {savingHistory ? 'Saving...' : historyEditId ? 'Update Entry' : 'Publish to Homepage'}
+                  </button>
+                </form>
+              </div>
+
+              <div className="lg:col-span-5 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
+                <h3 className="text-base font-bold text-neutral-900 dark:text-white tracking-tight border-b border-neutral-100 dark:border-neutral-800 pb-3">
+                  Published Entries
+                </h3>
+                {loadingHistory ? (
+                  <p className="py-8 text-center text-xs text-neutral-400">Loading history entries...</p>
+                ) : historyEntries.length === 0 ? (
+                  <p className="py-8 text-center text-xs text-neutral-400">
+                    No entries yet. Publish one to display it on the homepage.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-neutral-100 dark:divide-neutral-800">
+                    {historyEntries.map((item, idx) => (
+                      <div key={item.id} className="py-3.5 first:pt-0 last:pb-0 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            {idx === 0 && (
+                              <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#E6EBF6] dark:bg-blue-950/60 text-[#003A9F] dark:text-blue-300">
+                                Live
+                              </span>
+                            )}
+                            {item.year_label && (
+                              <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
+                                {item.year_label}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setHistoryEditId(item.id)
+                                setHistoryTitle(item.title)
+                                setHistoryYear(item.year_label || '')
+                                setHistorySummary(item.summary)
+                                setHistoryImageUrl(item.image_url || '')
+                                setHistoryLinkUrl(item.link_url || '')
+                              }}
+                              className="px-2.5 py-1 text-xs font-medium border border-neutral-200 dark:border-neutral-700 rounded-lg text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteHistory(item.id)}
+                              className="px-2.5 py-1 text-xs font-medium border border-neutral-200 dark:border-neutral-700 rounded-lg text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+                        <h4 className="text-sm font-bold text-neutral-900 dark:text-white line-clamp-1">{item.title}</h4>
+                        <p className="text-xs text-neutral-500 dark:text-neutral-400 line-clamp-2">{item.summary}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           )}
 

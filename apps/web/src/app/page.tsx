@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { fetchArticles, Article } from '@/lib/api'
+import { fetchArticles, fetchHistoryEntry, Article } from '@/lib/api'
 import { getAuthorSlug, getSectionLabel } from '@/lib/utils'
 import ThemeToggle from '@/components/ThemeToggle'
 import CoverImage from '@/components/CoverImage'
@@ -8,6 +8,7 @@ import LocalDate from '@/components/LocalDate'
 import NewsletterSignup from '@/components/NewsletterSignup'
 import SectionHeroBlock from '@/components/SectionHeroBlock'
 import SectionTrioRow, { TrioPattern } from '@/components/SectionTrioRow'
+import ThisDayInHistory from '@/components/ThisDayInHistory'
 
 export const revalidate = 60
 
@@ -30,7 +31,10 @@ function pickStoryOfTheDay(articles: Article[]): Article | null {
 }
 
 export default async function HomePage() {
-  const allArticles = await fetchArticles()
+  const [allArticles, historyEntry] = await Promise.all([
+    fetchArticles(),
+    fetchHistoryEntry(),
+  ])
 
   // Track rendered article IDs so Story of the Day, Top Picks, and Section Strips never repeat
   const usedIds = new Set<string>()
@@ -213,6 +217,8 @@ export default async function HomePage() {
                     </div>
                   ))}
                 </div>
+
+                <ThisDayInHistory entry={historyEntry} />
               </div>
             </div>
           </section>

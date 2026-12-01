@@ -84,6 +84,22 @@ CREATE TABLE IF NOT EXISTS public.subscribers (
   CONSTRAINT subscribers_pkey PRIMARY KEY (id)
 );
 
+-- 5b. This Day in History Table
+CREATE TABLE IF NOT EXISTS public.history_entries (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  title text NOT NULL,
+  year_label text DEFAULT ''::text,
+  summary text NOT NULL,
+  image_url text DEFAULT ''::text,
+  link_url text DEFAULT ''::text,
+  status text NOT NULL DEFAULT 'published'::text,
+  author_id text DEFAULT ''::text,
+  published_at timestamp with time zone DEFAULT now(),
+  created_at timestamp with time zone DEFAULT now(),
+  updated_at timestamp with time zone DEFAULT now(),
+  CONSTRAINT history_entries_pkey PRIMARY KEY (id)
+);
+
 -- 6. Performance Indexes
 CREATE INDEX IF NOT EXISTS idx_articles_section_published ON public.articles(section, published_at DESC);
 CREATE INDEX IF NOT EXISTS idx_articles_slug ON public.articles(slug);

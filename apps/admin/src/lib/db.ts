@@ -144,6 +144,21 @@ export async function initDb() {
         created_at TIMESTAMPTZ DEFAULT NOW()
       );
 
+      -- This Day in History entries (written & published from Admin Studio)
+      CREATE TABLE IF NOT EXISTS public.history_entries (
+        id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
+        title TEXT NOT NULL,
+        year_label TEXT DEFAULT '',
+        summary TEXT NOT NULL,
+        image_url TEXT DEFAULT '',
+        link_url TEXT DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'published',
+        author_id TEXT DEFAULT '',
+        published_at TIMESTAMPTZ DEFAULT NOW(),
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      );
+
       -- Performance indexes for Supabase queries
       CREATE INDEX IF NOT EXISTS idx_articles_section_published ON public.articles(section, published_at DESC);
       CREATE INDEX IF NOT EXISTS idx_articles_slug ON public.articles(slug);

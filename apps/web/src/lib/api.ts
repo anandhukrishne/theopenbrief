@@ -221,3 +221,45 @@ export async function fetchEditionBySlug(slug: string): Promise<{ edition: Editi
 
   return null
 }
+
+export interface HistoryEntry {
+  id: string
+  title: string
+  yearLabel?: string
+  summary: string
+  imageUrl?: string
+  linkUrl?: string
+  publishedDate: string
+}
+
+export async function fetchHistoryEntry(): Promise<HistoryEntry | null> {
+  try {
+    const res = await fetch(`${CMS_URL}/api/history`, {
+      next: { revalidate: 60, tags: ['history'] },
+      headers: {
+        Accept: 'application/json',
+        'Cache-Control': 'no-cache',
+      },
+    })
+
+    if (res.ok) {
+      const data = await res.json()
+      const item = data?.entry
+      if (item && item.title && item.summary) {
+        return {
+          id: String(item.id),
+          title: item.title,
+          yearLabel: item.year_label || undefined,
+          summary: item.summary,
+          imageUrl: item.image_url || undefined,
+          linkUrl: item.link_url || undefined,
+          publishedDate: item.published_at || new Date().toISOString(),
+        }
+      }
+    }
+  } catch (err) {
+    console.warn(`[CMS API] Failed to fetch history entry (${CMS_URL}):`, (err as any)?.message)
+  }
+
+  return null
+}
