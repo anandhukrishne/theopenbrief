@@ -103,7 +103,7 @@ export default function WebPUploader({
         <div className="flex flex-wrap items-center gap-2.5">
           <label
             htmlFor={coverImageUrl ? replaceInputId : inputId}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-red-600 hover:bg-red-700 text-white cursor-pointer transition-colors shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-900 cursor-pointer transition-colors shadow-xs"
           >
             <span>+</span>
             <span>{isBusy ? statusLabel : coverImageUrl ? 'Change Image' : 'Upload Image'}</span>
@@ -120,7 +120,7 @@ export default function WebPUploader({
             <button
               type="button"
               onClick={onRemove}
-              className="px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white transition-colors"
+              className="px-3.5 py-2 text-xs font-medium rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white transition-colors"
             >
               Remove Image
             </button>
@@ -165,7 +165,7 @@ export default function WebPUploader({
                   type="button"
                   onClick={onRemove}
                   disabled={isBusy}
-                  className="flex-1 sm:flex-none text-center px-3 py-2 sm:py-1 text-[#D60B19] dark:text-red-400 hover:text-[#B30915] font-medium border border-red-200 dark:border-red-900/60 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+                  className="flex-1 sm:flex-none text-center px-3 py-2 sm:py-1 text-neutral-700 dark:text-neutral-200 hover:text-black dark:hover:text-white font-medium border border-neutral-200 dark:border-neutral-700 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
                 >
                   Remove
                 </button>
