@@ -10,19 +10,19 @@ const CAROUSEL_SLIDES = [
   },
   {
     image: '/carousel/slide-2.png',
-    title: 'Editorial Newspaper Edition',
+    title: 'Live Site',
   },
   {
     image: '/carousel/slide-3.png',
-    title: 'Newsroom & Staff Access',
+    title: 'Newsroom Team',
   },
   {
     image: '/carousel/slide-4.png',
-    title: 'Author Studio & Writing Desk',
+    title: 'Publishing platform',
   },
   {
     image: '/carousel/slide-5.png',
-    title: 'Supabase PostgreSQL Archive',
+    title: 'Article Management Dashboard',
   },
 ]
 
