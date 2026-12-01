@@ -298,7 +298,7 @@ export default async function ArticlePage({ params }: Props) {
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           {/* Left: Back link */}
           <Link
-            href={sectionMeta.href}
+            href="/"
             className="text-xs font-sans font-semibold text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors whitespace-nowrap shrink-0"
           >
             ← Back
@@ -332,13 +332,13 @@ export default async function ArticlePage({ params }: Props) {
       </header>
 
       {/* ── Main Canvas with Desktop Sidebar / Mobile Stack ── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
 
           {/* ── Left / Center Column: Article Body (col-span-8) ── */}
           <article className="lg:col-span-8 max-w-3xl">
             {/* Section Breadcrumbs */}
-            <nav className="mb-4 flex items-center gap-2 font-sans text-xs uppercase tracking-wider text-neutral-400 font-medium">
+            <nav className="mb-2.5 flex items-center gap-2 font-sans text-xs uppercase tracking-wider text-neutral-400 font-medium">
               <Link href="/" className="hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors">
                 Home
               </Link>
@@ -349,19 +349,19 @@ export default async function ArticlePage({ params }: Props) {
             </nav>
 
             {/* Primary Headline */}
-            <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold leading-[1.12] text-neutral-900 dark:text-neutral-50 tracking-tight mb-6">
+            <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold leading-[1.1] text-neutral-900 dark:text-neutral-50 tracking-tight mb-3">
               {article.title}
             </h1>
 
             {/* Standfirst / Excerpt in Literary Serif */}
             {article.excerpt && (
-              <p className="text-lg sm:text-xl text-neutral-600 dark:text-neutral-300 font-serif italic leading-relaxed mb-6 border-l-2 border-red-600 dark:border-red-400 pl-5">
+              <p className="text-lg sm:text-xl text-neutral-600 dark:text-neutral-300 font-serif italic leading-relaxed mb-4 border-l-2 border-red-600 dark:border-red-400 pl-4">
                 {article.excerpt}
               </p>
             )}
 
             {/* Byline Strip (Author link, published date, read time) */}
-            <div className="flex flex-wrap items-center justify-between gap-4 py-2.5 mb-6 border-y border-neutral-200 dark:border-neutral-800 text-xs font-sans text-neutral-500 dark:text-neutral-400 font-medium">
+            <div className="flex flex-wrap items-center justify-between gap-4 py-2 mb-5 border-y border-neutral-200 dark:border-neutral-800 text-xs font-sans text-neutral-500 dark:text-neutral-400 font-medium">
               <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                 <span className="inline-flex items-center gap-1.5">
                   <svg className="w-3.5 h-3.5 text-neutral-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -370,7 +370,7 @@ export default async function ArticlePage({ params }: Props) {
                   </svg>
                   <Link
                     href={`/authors/${authorSlug}`}
-                    className="font-semibold text-neutral-900 dark:text-neutral-100 hover:text-red-600 dark:hover:text-red-400 hover:underline transition-colors"
+                    className="font-medium text-neutral-500 dark:text-neutral-400 hover:text-red-600 dark:hover:text-red-400 hover:underline transition-colors"
                   >
                     {article.authorName}
                   </Link>
@@ -422,11 +422,11 @@ export default async function ArticlePage({ params }: Props) {
             </div>
 
             {/* ── About Author (Unboxed editorial layout) ── */}
-            <div className="mt-14 pt-8 border-t border-neutral-200 dark:border-neutral-800">
-              <div className="font-sans text-[10px] uppercase tracking-widest text-neutral-400 font-bold mb-4">
+            <div className="mt-8 pt-2">
+              <div className="font-sans text-[10px] uppercase tracking-widest text-neutral-400 font-bold mb-2.5">
                 About Author
               </div>
-              <div className="flex items-start gap-4 sm:gap-5">
+              <div className="flex items-center gap-3.5 sm:gap-4">
                 {/* Avatar Photo or Monogram */}
                 <Link href={`/authors/${authorSlug}`} className="shrink-0 group">
                   {article.authorAvatar ? (
@@ -446,14 +446,16 @@ export default async function ArticlePage({ params }: Props) {
                 <div className="flex-1 min-w-0">
                   <Link
                     href={`/authors/${authorSlug}`}
-                    className="text-base font-bold text-neutral-900 dark:text-neutral-100 hover:text-red-600 dark:hover:text-red-400 transition-colors inline-block"
+                    className="text-base font-bold text-neutral-900 dark:text-neutral-100 hover:text-red-600 dark:hover:text-red-400 transition-colors inline-block leading-tight"
                   >
                     {article.authorName}
                   </Link>
-                  <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed mt-1.5">
-                    {article.authorBio || 'Author and regular contributor at TheOpenBrief.'}
-                  </p>
-                  <div className="mt-2.5">
+                  {(article.authorBio || article.authorBeat) && (
+                    <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-snug mt-0.5">
+                      {article.authorBio || article.authorBeat}
+                    </p>
+                  )}
+                  <div className="mt-1">
                     <Link
                       href={`/authors/${authorSlug}`}
                       className="text-xs font-sans font-semibold text-red-600 dark:text-red-400 hover:underline"
@@ -466,7 +468,9 @@ export default async function ArticlePage({ params }: Props) {
             </div>
 
             {/* ── Bottom Newsletter Signup ── */}
-            <NewsletterSignup variant="article" />
+            <div className="mt-6">
+              <NewsletterSignup variant="article" />
+            </div>
 
             {/* ── Mobile "Also Read" Section ── */}
             {alsoReadArticles.length > 0 && (
@@ -484,15 +488,15 @@ export default async function ArticlePage({ params }: Props) {
                       <div className="w-16 h-16 shrink-0 bg-neutral-100 dark:bg-neutral-900 rounded-xs overflow-hidden border border-neutral-200 dark:border-neutral-800">
                         <CoverImage src={art.coverImage} alt={art.title} monogramSize="sm" />
                       </div>
-                      <div className="flex-1 min-w-0 space-y-1">
-                        <span className="text-[10px] font-sans uppercase text-red-600 dark:text-red-400 font-bold block">
+                      <div className="flex-1 min-w-0 space-y-0.5">
+                        <span className="text-[10px] font-sans uppercase text-red-600 dark:text-red-400 font-bold block leading-tight">
                           {getSectionLabel(art.section)}
                         </span>
                         <h4 className="text-sm sm:text-base font-bold leading-snug group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors line-clamp-2">
                           {art.title}
                         </h4>
                         {art.excerpt && (
-                          <p className="text-xs text-neutral-600 dark:text-neutral-400 line-clamp-2 leading-relaxed">
+                          <p className="text-xs text-neutral-600 dark:text-neutral-400 line-clamp-2 leading-snug pt-0.5">
                             {art.excerpt}
                           </p>
                         )}
@@ -524,15 +528,15 @@ export default async function ArticlePage({ params }: Props) {
                       <div className="w-16 h-16 shrink-0 bg-neutral-100 dark:bg-neutral-900 rounded-xs overflow-hidden border border-neutral-200 dark:border-neutral-800">
                         <CoverImage src={art.coverImage} alt={art.title} monogramSize="sm" />
                       </div>
-                      <div className="flex-1 min-w-0 space-y-1">
-                        <span className="text-[10px] font-sans uppercase text-red-600 dark:text-red-400 font-bold block">
+                      <div className="flex-1 min-w-0 space-y-0.5">
+                        <span className="text-[10px] font-sans uppercase text-red-600 dark:text-red-400 font-bold block leading-tight">
                           {getSectionLabel(art.section)}
                         </span>
                         <h4 className="text-sm sm:text-base font-bold leading-snug group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors line-clamp-2">
                           {art.title}
                         </h4>
                         {art.excerpt && (
-                          <p className="text-xs text-neutral-600 dark:text-neutral-400 line-clamp-2 leading-relaxed">
+                          <p className="text-xs text-neutral-600 dark:text-neutral-400 line-clamp-2 leading-snug pt-0.5">
                             {art.excerpt}
                           </p>
                         )}

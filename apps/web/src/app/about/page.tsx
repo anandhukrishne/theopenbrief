@@ -24,23 +24,23 @@ export default function AboutPage() {
     <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors">
       <SiteHeader section="about" />
 
-      <div className="max-w-3xl mx-auto px-6 py-16 sm:py-24">
-        <div className="font-sans text-[10px] uppercase tracking-widest text-red-600 dark:text-red-400 mb-4 font-bold">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <div className="font-sans text-[10px] uppercase tracking-widest text-red-600 dark:text-red-400 mb-2 font-bold">
           Origins and Manifesto
         </div>
 
-        <h1 className="text-4xl sm:text-6xl font-extrabold mb-8 tracking-tight text-neutral-900 dark:text-neutral-50 leading-tight">
+        <h1 className="text-3xl sm:text-5xl font-extrabold mb-4 tracking-tight text-neutral-900 dark:text-neutral-50 leading-tight">
           A deliberate attempt at removing the harm that social media is doing to society.
         </h1>
 
-        <blockquote className="text-xl sm:text-2xl text-neutral-600 dark:text-neutral-300 leading-relaxed mb-10 font-serif italic border-l-2 border-red-600 dark:border-red-400 pl-6">
+        <blockquote className="text-lg sm:text-2xl text-neutral-600 dark:text-neutral-300 leading-relaxed mb-6 font-serif italic border-l-2 border-red-600 dark:border-red-400 pl-5">
           &ldquo;You can learn new things at any time in your life if you&apos;re willing to be a beginner.&rdquo;
-          <footer className="mt-2 not-italic font-sans text-xs uppercase tracking-widest text-neutral-500 dark:text-neutral-400 font-semibold">
+          <footer className="mt-1.5 not-italic font-sans text-xs uppercase tracking-widest text-neutral-500 dark:text-neutral-400 font-semibold">
             — Barbara Sher
           </footer>
         </blockquote>
 
-        <div className="space-y-6 text-neutral-800 dark:text-neutral-200 leading-relaxed text-base sm:text-lg">
+        <div className="space-y-4 text-neutral-800 dark:text-neutral-200 leading-relaxed text-base sm:text-lg">
           <p>
             Exactly three years ago, I learned the most important lesson of my life: being driven by a grudge only closes doors and drives people away, whereas approaching the world with openness builds something that lasts a lifetime. This is the reason why I chose this name for{' '}
             <strong className="font-semibold text-neutral-900 dark:text-neutral-100">TheOpenBrief</strong>, and the standard we at TOB hold ourselves to before every article is published.

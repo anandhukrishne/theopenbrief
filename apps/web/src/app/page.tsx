@@ -139,11 +139,11 @@ export default async function HomePage() {
 
         {/* ── Top Publication Lead: Story of the Day & Top Picks ── */}
         {heroArticle && (
-          <section className="py-8 sm:py-10 border-b border-neutral-300 dark:border-neutral-800">
+          <section className="py-6 sm:py-8 border-b border-neutral-300 dark:border-neutral-800">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
               {/* Left Side: Story of the day */}
-              <div className="lg:col-span-7 space-y-3">
-                <div className="text-[10px] font-bold text-red-600 dark:text-red-500 uppercase tracking-widest font-sans">
+              <div className="lg:col-span-7 space-y-2.5">
+                <div className="text-[10px] font-bold text-red-600 dark:text-red-500 uppercase tracking-widest font-sans leading-none">
                   Story of the day
                 </div>
 
@@ -152,7 +152,7 @@ export default async function HomePage() {
                     {heroArticle.title}
                   </h1>
                   {heroArticle.excerpt && (
-                    <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 mt-2 line-clamp-2">
+                    <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 mt-1.5 line-clamp-2">
                       {heroArticle.excerpt}
                     </p>
                   )}

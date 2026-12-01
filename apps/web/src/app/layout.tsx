@@ -85,26 +85,26 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="flex-1">{children}</div>
 
         {/* ── Universal Site-Wide Footer ── */}
-        <footer className="border-t border-neutral-300 dark:border-neutral-800 bg-[#F9FAFB] dark:bg-[#090D17] mt-24">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-6 sm:pt-14 sm:pb-8">
+        <footer className="border-t border-neutral-300 dark:border-neutral-800 bg-[#F9FAFB] dark:bg-[#090D17] mt-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-4 sm:pt-10 sm:pb-5">
 
             {/* ── Desktop Layout (lg and up) ── */}
             <div className="hidden lg:block">
-              <div className="grid grid-cols-12 gap-8 pb-10 border-b border-neutral-300 dark:border-neutral-800 items-start">
+              <div className="grid grid-cols-12 gap-8 pb-6 border-b border-neutral-300 dark:border-neutral-800 items-start">
 
                 {/* Col 1 (col-span-5): About Brand + Quick Icons */}
-                <div className="col-span-5 space-y-5 pr-6">
+                <div className="col-span-5 space-y-3 pr-6">
                   <Link href="/" className="inline-block">
                     <img src="/tob-mark.png" alt="TheOpenBrief" className="h-9 w-auto object-contain dark:hidden" />
                     <img src="/tob-mark-white.png" alt="TheOpenBrief" className="h-9 w-auto object-contain hidden dark:block" />
                   </Link>
 
-                  <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-md pt-1">
+                  <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-md">
                     An independent publication dedicated to in-depth visual explainers, movie and show reviews, and recent technological advancements.
                   </p>
 
                   {/* 4 Quick Editorial Icons: WhatsApp Channel, Download, RSS, Email */}
-                  <div className="flex items-center gap-2.5 pt-1">
+                  <div className="flex items-center gap-2.5 pt-0.5">
                     <a
                       href="https://whatsapp.com/channel/0029VbE7ysZLCoX22KRwnq1t"
                       target="_blank"
@@ -156,11 +156,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </div>
 
                 {/* Col 2 (col-span-4): Sections (2-column compact grid) */}
-                <div className="col-span-4 space-y-4">
+                <div className="col-span-4 space-y-2.5">
                   <span className="text-[11px] font-sans font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 block">
                     Sections
                   </span>
-                  <ul className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                  <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">
                     <li>
                       <Link href="/journal" className="hover:text-red-600 dark:hover:text-red-400 transition-colors block">
                         OpenBrief Plus
@@ -195,13 +195,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </div>
 
                 {/* Col 3 (col-span-3): Contact Us */}
-                <div className="col-span-3 space-y-4">
+                <div className="col-span-3 space-y-2.5">
                   <span className="text-[11px] font-sans font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 block">
                     Contact Us
                   </span>
-                  <div className="text-xs font-sans space-y-3">
+                  <div className="text-xs font-sans space-y-2">
                     <div>
-                      <span className="text-neutral-400 dark:text-neutral-500 block mb-1">Editorial Desk:</span>
+                      <span className="text-neutral-400 dark:text-neutral-500 block mb-0.5">Editorial Desk:</span>
                       <a
                         href="mailto:support1@theopenbrief.app"
                         className="font-medium text-neutral-900 dark:text-neutral-100 hover:underline block break-all"
@@ -209,7 +209,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         support1@theopenbrief.app
                       </a>
                     </div>
-                    <div className="pt-2 flex flex-col gap-2 text-neutral-600 dark:text-neutral-400 font-medium">
+                    <div className="pt-1 flex flex-col gap-1.5 text-neutral-600 dark:text-neutral-400 font-medium">
                       <Link href="/about" className="hover:text-black dark:hover:text-white transition-colors underline">
                         About
                       </Link>
@@ -227,7 +227,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </div>
 
               {/* Desktop Bottom Bar: Copyright on Left, Legal & Credits on Right */}
-              <div className="pt-6 flex items-center justify-between gap-4 text-xs font-sans text-neutral-500 dark:text-neutral-400 font-medium">
+              <div className="pt-4 flex items-center justify-between gap-4 text-xs font-sans text-neutral-500 dark:text-neutral-400 font-medium">
                 <p>© {currentYear} TheOpenBrief. All rights reserved.</p>
 
                 <div className="flex items-center gap-4 text-neutral-400">

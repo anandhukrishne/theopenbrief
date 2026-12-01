@@ -76,7 +76,7 @@ export default function SectionHeroBlock({
   const companionArticles = articles.slice(1, 3)
 
   const FeaturedArticleCard = (
-    <article className="relative z-10 space-y-2.5">
+    <article className="relative z-10 space-y-2">
       <Link href={`/articles/${leadArticle.slug}`} prefetch={false} className="group block space-y-2">
         <div className="w-full aspect-[16/9] overflow-hidden rounded-xs bg-neutral-200 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700">
           <CoverImage
@@ -87,7 +87,7 @@ export default function SectionHeroBlock({
           />
         </div>
 
-        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight text-neutral-900 dark:text-neutral-50 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors pt-0.5">
+        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight text-neutral-900 dark:text-neutral-50 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">
           {leadArticle.title}
         </h2>
       </Link>
@@ -98,7 +98,7 @@ export default function SectionHeroBlock({
         </p>
       )}
 
-      <div className="pt-1 flex items-center justify-between gap-3 text-xs font-sans text-neutral-500 dark:text-neutral-400 font-medium">
+      <div className="pt-0.5 flex items-center justify-between gap-3 text-xs font-sans text-neutral-500 dark:text-neutral-400 font-medium">
         <Link
           href={`/authors/${getAuthorSlug(leadArticle.authorName)}`}
           prefetch={false}
@@ -122,8 +122,8 @@ export default function SectionHeroBlock({
   )
 
   const SectionHeaderAndStack = (
-    <div className="space-y-6">
-      <div className="relative pb-3 border-b border-neutral-300 dark:border-neutral-800 flex items-end justify-between overflow-visible min-h-[60px]">
+    <div className="space-y-4">
+      <div className="relative pb-2.5 border-b border-neutral-300 dark:border-neutral-800 flex items-end justify-between overflow-visible min-h-[52px]">
         <div className="relative z-10 flex items-center gap-3">
           <Link href={href} className="group inline-flex items-center">
             <SectionBrandHeading section={section} title={title} />
@@ -194,14 +194,14 @@ export default function SectionHeroBlock({
             </article>
           ))
         ) : (
-          <p className="text-xs text-neutral-400 font-sans py-4">No additional stories in this section.</p>
+          <p className="text-xs text-neutral-400 font-sans py-1.5">No additional stories in this section.</p>
         )}
       </div>
     </div>
   )
 
   return (
-    <section className="relative py-8 sm:py-12 border-b border-neutral-300 dark:border-neutral-800">
+    <section className="relative py-5 sm:py-8 border-b border-neutral-300 dark:border-neutral-800">
       <div className="hidden lg:grid lg:grid-cols-12 gap-10 items-start">
         {layout === 'featured-left' ? (
           <>

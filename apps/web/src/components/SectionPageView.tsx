@@ -34,7 +34,7 @@ export default async function SectionPageView({
     <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors">
       <SiteHeader section={section} />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-5">
         {articles.length === 0 ? (
           <div className="py-24 text-center border border-dashed border-neutral-300 dark:border-neutral-800 rounded-xs p-8 max-w-xl mx-auto my-12">
             <span className="font-sans text-[10px] uppercase tracking-widest text-neutral-400 block mb-2 font-bold">

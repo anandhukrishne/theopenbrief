@@ -33,14 +33,14 @@ export default function SiteHeader({ section }: { section?: string | null }) {
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-1.5 lg:gap-2.5 text-xs font-bold tracking-wider uppercase">
+        <nav className="hidden md:flex items-center gap-0.5 lg:gap-1 text-xs font-bold tracking-wider uppercase">
           {NAV_LINKS.map((l) => {
             const isActive = section === l.section
             return (
               <Link
                 key={l.href}
                 href={l.href}
-                className={`px-[18px] py-2 rounded-full transition-colors whitespace-nowrap ${
+                className={`px-3.5 py-1.5 rounded-full transition-colors whitespace-nowrap ${
                   isActive
                     ? 'bg-red-600 text-white dark:bg-red-600 dark:text-white font-bold shadow-xs'
                     : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800/70 hover:text-neutral-900 dark:hover:text-white'

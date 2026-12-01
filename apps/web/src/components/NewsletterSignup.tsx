@@ -99,7 +99,7 @@ export default function NewsletterSignup({ variant = 'about', className = '' }: 
 
   return (
     <section
-      className={`relative overflow-hidden border border-neutral-300 dark:border-neutral-800 bg-[#F9FAFB] dark:bg-[#181818] rounded-xs ${isHome ? 'my-12 p-6 sm:p-8' : 'mt-12 p-6 sm:p-7'
+      className={`relative overflow-hidden border border-neutral-300 dark:border-neutral-800 bg-[#F9FAFB] dark:bg-[#181818] rounded-xs ${isHome ? 'my-8 p-5 sm:p-6' : 'mt-5 p-4 sm:p-5'
         } ${className}`}
     >
       {/* Subtle Envelope & Dispatch Sheet Watermark */}
@@ -124,15 +124,15 @@ export default function NewsletterSignup({ variant = 'about', className = '' }: 
         <path d="M174 142l-48-38" />
       </svg>
 
-      <div className={`relative z-10 ${isHome ? 'flex flex-col lg:flex-row lg:items-center justify-between gap-6' : 'space-y-4'}`}>
-        <div className={isHome ? 'max-w-xl space-y-1.5' : 'space-y-1.5'}>
-          <span className="text-[10px] font-sans font-bold uppercase tracking-widest text-red-600 dark:text-red-400 block">
+      <div className={`relative z-10 ${isHome ? 'flex flex-col lg:flex-row lg:items-center justify-between gap-5' : 'space-y-3'}`}>
+        <div className={isHome ? 'max-w-xl space-y-1' : 'space-y-0.5'}>
+          <span className="text-[10px] font-sans font-bold uppercase tracking-widest text-red-600 dark:text-red-400 block leading-none">
             {copy.eyebrow}
           </span>
-          <h2 className="text-lg sm:text-xl font-extrabold text-neutral-900 dark:text-neutral-50 tracking-tight">
+          <h2 className="text-lg sm:text-xl font-extrabold text-neutral-900 dark:text-neutral-50 tracking-tight leading-snug">
             {copy.title}
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+          <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-snug">
             {copy.description}
           </p>
         </div>

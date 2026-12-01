@@ -11,22 +11,22 @@ export default function PrivacyPage() {
     <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors">
       <SiteHeader section={null} />
 
-      <div className="max-w-3xl mx-auto px-6 py-16 sm:py-24">
-        <div className="font-sans text-[10px] uppercase tracking-widest text-red-600 dark:text-red-400 mb-4 font-bold">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <div className="font-sans text-[10px] uppercase tracking-widest text-red-600 dark:text-red-400 mb-2 font-bold">
           Legal &amp; Trust
         </div>
 
-        <h1 className="text-4xl sm:text-5xl font-extrabold mb-6 tracking-tight text-neutral-900 dark:text-neutral-50 leading-tight">
+        <h1 className="text-3xl sm:text-5xl font-extrabold mb-3 tracking-tight text-neutral-900 dark:text-neutral-50 leading-tight">
           Privacy Policy
         </h1>
 
-        <p className="text-base sm:text-lg text-neutral-600 dark:text-neutral-300 font-serif italic leading-relaxed mb-12 border-l-2 border-red-600 dark:border-red-400 pl-5">
+        <p className="text-base sm:text-lg text-neutral-600 dark:text-neutral-300 font-serif italic leading-relaxed mb-6 border-l-2 border-red-600 dark:border-red-400 pl-4">
           We built TheOpenBrief to respect your attention and your privacy—zero ad trackers, zero third-party behavioral pixels, and minimal data collection.
         </p>
 
         <div className="divide-y divide-neutral-200 dark:divide-neutral-800 text-neutral-700 dark:text-neutral-300 leading-relaxed text-base">
-          <section className="py-6 first:pt-0">
-            <h2 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-2.5">
+          <section className="py-4 first:pt-0">
+            <h2 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-1.5">
               1. Information We Collect
             </h2>
             <p className="text-sm sm:text-base leading-relaxed">
@@ -34,8 +34,8 @@ export default function PrivacyPage() {
             </p>
           </section>
 
-          <section className="py-6">
-            <h2 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-2.5">
+          <section className="py-4">
+            <h2 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-1.5">
               2. How We Use Information
             </h2>
             <p className="text-sm sm:text-base leading-relaxed">
@@ -43,8 +43,8 @@ export default function PrivacyPage() {
             </p>
           </section>
 
-          <section className="py-6">
-            <h2 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-2.5">
+          <section className="py-4">
+            <h2 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-1.5">
               3. Cookies &amp; Local Storage
             </h2>
             <p className="text-sm sm:text-base leading-relaxed">
@@ -52,8 +52,8 @@ export default function PrivacyPage() {
             </p>
           </section>
 
-          <section className="py-6">
-            <h2 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-2.5">
+          <section className="py-4">
+            <h2 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-1.5">
               4. Data Security &amp; Infrastructure
             </h2>
             <p className="text-sm sm:text-base leading-relaxed">
@@ -61,8 +61,8 @@ export default function PrivacyPage() {
             </p>
           </section>
 
-          <section className="py-6">
-            <h2 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-2.5">
+          <section className="py-4">
+            <h2 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-1.5">
               5. Your Rights &amp; Unsubscribing
             </h2>
             <p className="text-sm sm:text-base leading-relaxed">
@@ -70,8 +70,8 @@ export default function PrivacyPage() {
             </p>
           </section>
 
-          <section className="py-6">
-            <h2 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-2.5">
+          <section className="py-4">
+            <h2 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-1.5">
               6. Contact
             </h2>
             <p className="text-sm sm:text-base leading-relaxed">
