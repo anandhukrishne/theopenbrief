@@ -492,6 +492,126 @@ export default function Dashboard() {
     }
   }
 
+  // Insert or toggle bullet / numbered list at the line level
+  const insertList = (type: 'ul' | 'ol') => {
+    const apply = () => {
+      const textarea = textareaRef.current
+      if (!textarea) return
+
+      const start = textarea.selectionStart
+      const end = textarea.selectionEnd
+      const lineStart = content.lastIndexOf('\n', Math.max(0, start - 1)) + 1
+      const nextNewline = content.indexOf('\n', end)
+      const lineEnd = nextNewline === -1 ? content.length : nextNewline
+
+      const block = content.substring(lineStart, lineEnd)
+      const lines = block.split('\n')
+
+      const allUnordered = lines.every((l) => !l.trim() || /^\s*[-*]\s+/.test(l))
+      const allOrdered = lines.every((l) => !l.trim() || /^\s*\d+\.\s+/.test(l))
+
+      let nextLines: string[]
+      if (type === 'ul') {
+        if (allUnordered && lines.some((l) => l.trim())) {
+          nextLines = lines.map((l) => l.replace(/^(\s*)[-*]\s+/, '$1'))
+        } else {
+          nextLines = lines.map((l) => {
+            const stripped = l.replace(/^(\s*)(?:[-*]|\d+\.)\s+/, '$1')
+            return `- ${stripped.trimStart()}`
+          })
+        }
+      } else {
+        if (allOrdered && lines.some((l) => l.trim())) {
+          nextLines = lines.map((l) => l.replace(/^(\s*)\d+\.\s+/, '$1'))
+        } else {
+          let num = 1
+          nextLines = lines.map((l) => {
+            const stripped = l.replace(/^(\s*)(?:[-*]|\d+\.)\s+/, '$1')
+            return `${num++}. ${stripped.trimStart()}`
+          })
+        }
+      }
+
+      const replacement = nextLines.join('\n')
+      const newContent = content.substring(0, lineStart) + replacement + content.substring(lineEnd)
+      updateContentWithHistory(newContent)
+
+      setTimeout(() => {
+        textarea.focus()
+        const cursorPos = lineStart + replacement.length
+        textarea.setSelectionRange(cursorPos, cursorPos)
+      }, 0)
+    }
+
+    if (editorMode === 'preview') {
+      setEditorMode('edit')
+      setTimeout(apply, 20)
+    } else {
+      apply()
+    }
+  }
+
+  // Continue bullet / numbered lists automatically on Enter
+  const handleEditorKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
+    const textarea = e.currentTarget
+    const start = textarea.selectionStart
+    const end = textarea.selectionEnd
+    if (start !== end) return
+
+    const lineStart = content.lastIndexOf('\n', Math.max(0, start - 1)) + 1
+    const currentLine = content.substring(lineStart, start)
+
+    const ulMatch = currentLine.match(/^(\s*)([-*])\s+(.*)$/)
+    if (ulMatch) {
+      e.preventDefault()
+      const [, indent, marker, itemText] = ulMatch
+      if (!itemText.trim()) {
+        // Exit list if current item is empty
+        const newContent = content.substring(0, lineStart) + content.substring(start)
+        updateContentWithHistory(newContent)
+        setTimeout(() => {
+          textarea.focus()
+          textarea.setSelectionRange(lineStart, lineStart)
+        }, 0)
+      } else {
+        const insertion = `\n${indent}${marker} `
+        const newContent = content.substring(0, start) + insertion + content.substring(end)
+        updateContentWithHistory(newContent)
+        setTimeout(() => {
+          textarea.focus()
+          const nextPos = start + insertion.length
+          textarea.setSelectionRange(nextPos, nextPos)
+        }, 0)
+      }
+      return
+    }
+
+    const olMatch = currentLine.match(/^(\s*)(\d+)\.\s+(.*)$/)
+    if (olMatch) {
+      e.preventDefault()
+      const [, indent, numStr, itemText] = olMatch
+      if (!itemText.trim()) {
+        // Exit list if current item is empty
+        const newContent = content.substring(0, lineStart) + content.substring(start)
+        updateContentWithHistory(newContent)
+        setTimeout(() => {
+          textarea.focus()
+          textarea.setSelectionRange(lineStart, lineStart)
+        }, 0)
+      } else {
+        const insertion = `\n${indent}${Number(numStr) + 1}. `
+        const newContent = content.substring(0, start) + insertion + content.substring(end)
+        updateContentWithHistory(newContent)
+        setTimeout(() => {
+          textarea.focus()
+          const nextPos = start + insertion.length
+          textarea.setSelectionRange(nextPos, nextPos)
+        }, 0)
+      }
+    }
+  }
+
   // Insert markdown link (auto-switches from Preview to Write if needed)
   const insertLink = () => {
     const apply = () => {
@@ -820,7 +940,7 @@ export default function Dashboard() {
             type="button"
             onClick={() => setSidebarOpen((v) => !v)}
             title={sidebarOpen ? 'Collapse menu' : 'Expand menu'}
-            className={`w-full flex items-center ${sidebarOpen ? 'gap-3 px-3' : 'justify-center px-2'} py-2.5 rounded-xl text-xs font-semibold text-neutral-500 dark:text-neutral-400 hover:bg-white dark:hover:bg-neutral-800/70 hover:text-neutral-900 dark:hover:text-white transition-colors`}
+            className={`${sidebarOpen ? 'w-full gap-3 px-3.5 justify-start' : 'w-10 h-10 mx-auto justify-center'} py-2 rounded-full text-xs font-semibold text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white transition-colors flex items-center`}
           >
             <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <line x1="3" y1="6" x2="21" y2="6" />
@@ -830,14 +950,14 @@ export default function Dashboard() {
             {sidebarOpen && <span>Menu</span>}
           </button>
 
-          <nav className="space-y-1.5">
+          <nav className="space-y-2">
             <button
               type="button"
               onClick={() => setActiveTab('editor')}
               title="Writing Desk"
-              className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-3' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'editor'
-                  ? 'bg-[#D60B19] text-white shadow-xs font-semibold'
-                  : 'text-neutral-400 dark:text-neutral-500 hover:bg-white dark:hover:bg-neutral-800/70 hover:text-neutral-900 dark:hover:text-white'
+              className={`${sidebarOpen ? 'w-full px-3.5 justify-start gap-3' : 'w-10 h-10 mx-auto justify-center'} py-2 rounded-full text-xs font-medium transition-all flex items-center ${activeTab === 'editor'
+                  ? 'bg-[#E6EBF6] dark:bg-blue-500/20 text-[#003A9F] dark:text-blue-400 ring-1 ring-[#003A9F]/20 dark:ring-blue-400/30 font-semibold'
+                  : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
                 }`}
             >
               <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
@@ -850,9 +970,9 @@ export default function Dashboard() {
               type="button"
               onClick={() => { setActiveTab('archive'); fetchArchive() }}
               title={`Articles (${articles.length})`}
-              className={`relative w-full ${sidebarOpen ? 'px-3 justify-start gap-3' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'archive'
-                  ? 'bg-[#D60B19] text-white shadow-xs font-semibold'
-                  : 'text-neutral-400 dark:text-neutral-500 hover:bg-white dark:hover:bg-neutral-800/70 hover:text-neutral-900 dark:hover:text-white'
+              className={`relative ${sidebarOpen ? 'w-full px-3.5 justify-start gap-3' : 'w-10 h-10 mx-auto justify-center'} py-2 rounded-full text-xs font-medium transition-all flex items-center ${activeTab === 'archive'
+                  ? 'bg-[#E6EBF6] dark:bg-blue-500/20 text-[#003A9F] dark:text-blue-400 ring-1 ring-[#003A9F]/20 dark:ring-blue-400/30 font-semibold'
+                  : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
                 }`}
             >
               <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
@@ -861,13 +981,13 @@ export default function Dashboard() {
               {sidebarOpen ? (
                 <span className="flex items-center gap-2">
                   <span>Articles</span>
-                  <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${activeTab === 'archive' ? 'bg-white/20 text-white' : 'bg-white dark:bg-neutral-800 text-[#003A9F] dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700'}`}>
+                  <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-semibold ${activeTab === 'archive' ? 'bg-[#003A9F] text-white dark:bg-blue-500' : 'bg-white dark:bg-neutral-800 text-[#003A9F] dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700'}`}>
                     {articles.length}
                   </span>
                 </span>
               ) : (
                 articles.length > 0 && (
-                  <span className={`absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-bold flex items-center justify-center ${activeTab === 'archive' ? 'bg-white text-[#D60B19]' : 'bg-[#003A9F] text-white'}`}>
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-bold flex items-center justify-center bg-[#003A9F] dark:bg-blue-500 text-white">
                     {articles.length}
                   </span>
                 )
@@ -879,9 +999,9 @@ export default function Dashboard() {
                 type="button"
                 onClick={() => { setActiveTab('staff'); fetchStaff() }}
                 title="Staff & Access"
-                className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-3' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'staff'
-                    ? 'bg-[#D60B19] text-white shadow-xs font-semibold'
-                    : 'text-neutral-400 dark:text-neutral-500 hover:bg-white dark:hover:bg-neutral-800/70 hover:text-neutral-900 dark:hover:text-white'
+                className={`${sidebarOpen ? 'w-full px-3.5 justify-start gap-3' : 'w-10 h-10 mx-auto justify-center'} py-2 rounded-full text-xs font-medium transition-all flex items-center ${activeTab === 'staff'
+                    ? 'bg-[#E6EBF6] dark:bg-blue-500/20 text-[#003A9F] dark:text-blue-400 ring-1 ring-[#003A9F]/20 dark:ring-blue-400/30 font-semibold'
+                    : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
                   }`}
               >
                 <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
@@ -895,9 +1015,9 @@ export default function Dashboard() {
               type="button"
               onClick={() => { setActiveTab('drafts'); fetchDrafts() }}
               title={`Drafts (${drafts.length})`}
-              className={`relative w-full ${sidebarOpen ? 'px-3 justify-start gap-3' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'drafts'
-                  ? 'bg-[#D60B19] text-white shadow-xs font-semibold'
-                  : 'text-neutral-400 dark:text-neutral-500 hover:bg-white dark:hover:bg-neutral-800/70 hover:text-neutral-900 dark:hover:text-white'
+              className={`relative ${sidebarOpen ? 'w-full px-3.5 justify-start gap-3' : 'w-10 h-10 mx-auto justify-center'} py-2 rounded-full text-xs font-medium transition-all flex items-center ${activeTab === 'drafts'
+                  ? 'bg-[#E6EBF6] dark:bg-blue-500/20 text-[#003A9F] dark:text-blue-400 ring-1 ring-[#003A9F]/20 dark:ring-blue-400/30 font-semibold'
+                  : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
                 }`}
             >
               <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -909,13 +1029,13 @@ export default function Dashboard() {
               {sidebarOpen ? (
                 <span className="flex items-center gap-2">
                   <span>Drafts</span>
-                  <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${activeTab === 'drafts' ? 'bg-white/20 text-white' : 'bg-white dark:bg-neutral-800 text-[#003A9F] dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700'}`}>
+                  <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-semibold ${activeTab === 'drafts' ? 'bg-[#003A9F] text-white dark:bg-blue-500' : 'bg-white dark:bg-neutral-800 text-[#003A9F] dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700'}`}>
                     {drafts.length}
                   </span>
                 </span>
               ) : (
                 drafts.length > 0 && (
-                  <span className={`absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-bold flex items-center justify-center ${activeTab === 'drafts' ? 'bg-white text-[#D60B19]' : 'bg-[#009FAF] text-white'}`}>
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-bold flex items-center justify-center bg-[#003A9F] dark:bg-blue-500 text-white">
                     {drafts.length}
                   </span>
                 )
@@ -925,14 +1045,14 @@ export default function Dashboard() {
         </div>
 
         {/* Bottom of Sidebar: FAQ + Profile Photo (Settings) + Sign Out */}
-        <div className="space-y-1.5 pt-3 border-t border-neutral-200 dark:border-neutral-800">
+        <div className="space-y-2 pt-3 border-t border-neutral-200 dark:border-neutral-800">
           <button
             type="button"
             onClick={() => setActiveTab('faq')}
             title="FAQ"
-            className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-3' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'faq'
-                ? 'bg-[#D60B19] text-white shadow-xs font-semibold'
-                : 'text-neutral-400 dark:text-neutral-500 hover:bg-white dark:hover:bg-neutral-800/70 hover:text-neutral-900 dark:hover:text-white'
+            className={`${sidebarOpen ? 'w-full px-3.5 justify-start gap-3' : 'w-10 h-10 mx-auto justify-center'} py-2 rounded-full text-xs font-medium transition-all flex items-center ${activeTab === 'faq'
+                ? 'bg-[#E6EBF6] dark:bg-blue-500/20 text-[#003A9F] dark:text-blue-400 ring-1 ring-[#003A9F]/20 dark:ring-blue-400/30 font-semibold'
+                : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
               }`}
           >
             <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -947,16 +1067,16 @@ export default function Dashboard() {
             type="button"
             onClick={() => setActiveTab('profile')}
             title="Profile & Settings"
-            className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-3' : 'px-2 justify-center'} py-2 rounded-xl text-xs font-medium transition-all flex items-center ${activeTab === 'profile'
-                ? 'bg-[#D60B19] text-white shadow-xs font-semibold'
-                : 'text-neutral-400 dark:text-neutral-500 hover:bg-white dark:hover:bg-neutral-800/70 hover:text-neutral-900 dark:hover:text-white'
+            className={`${sidebarOpen ? 'w-full px-3.5 justify-start gap-3' : 'w-10 h-10 mx-auto justify-center'} py-1.5 rounded-full text-xs font-medium transition-all flex items-center ${activeTab === 'profile'
+                ? 'bg-[#E6EBF6] dark:bg-blue-500/20 text-[#003A9F] dark:text-blue-400 ring-1 ring-[#003A9F]/20 dark:ring-blue-400/30 font-semibold'
+                : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
               }`}
           >
-            <div className={`w-6 h-6 rounded-full overflow-hidden border shrink-0 flex items-center justify-center ${activeTab === 'profile' ? 'border-white/60 bg-white/20' : 'border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800'}`}>
+            <div className={`w-7 h-7 rounded-full overflow-hidden border shrink-0 flex items-center justify-center ${activeTab === 'profile' ? 'border-[#003A9F]/40 dark:border-blue-400/50 bg-white dark:bg-neutral-800' : 'border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800'}`}>
               {profileAvatarUrl ? (
                 <img src={profileAvatarUrl} alt={profile?.name || 'Profile'} className="w-full h-full object-cover" />
               ) : (
-                <span className={`text-[10px] font-bold ${activeTab === 'profile' ? 'text-white' : 'text-[#003A9F] dark:text-neutral-200'}`}>
+                <span className="text-[10px] font-bold text-[#003A9F] dark:text-blue-300">
                   {(profile?.name || 'A').slice(0, 2).toUpperCase()}
                 </span>
               )}
@@ -968,7 +1088,7 @@ export default function Dashboard() {
             type="button"
             onClick={handleLogout}
             title="Sign Out"
-            className={`w-full ${sidebarOpen ? 'px-3 justify-start gap-3' : 'px-2 justify-center'} py-2.5 rounded-xl text-xs font-medium text-neutral-400 dark:text-neutral-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-[#D60B19] dark:hover:text-rose-400 transition-all flex items-center`}
+            className={`${sidebarOpen ? 'w-full px-3.5 justify-start gap-3' : 'w-10 h-10 mx-auto justify-center'} py-2 rounded-full text-xs font-medium text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white transition-all flex items-center`}
           >
             <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
               <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
@@ -981,10 +1101,10 @@ export default function Dashboard() {
       {/* Main Column (to the right of Sidebar) */}
       <div className={`flex-1 flex flex-col min-w-0 transition-all duration-200 ${sidebarOpen ? 'sm:pl-56' : 'sm:pl-16'}`}>
         {/* Sticky Header (Toolbar + Publish on Editor, Brand Logo elsewhere) */}
-        <header className="sticky top-0 z-20 min-h-[56px] bg-white/95 dark:bg-[#181818]/95 backdrop-blur-xs border-b border-neutral-200 dark:border-neutral-800 px-3 sm:px-6 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3">
+        <header className="sticky top-0 z-20 min-h-[56px] bg-white/95 dark:bg-[#181818]/95 backdrop-blur-xs border-b border-neutral-200 dark:border-neutral-800 px-3 sm:px-6 py-2 flex items-center justify-between gap-2 sm:gap-3">
           {activeTab === 'editor' ? (
-            <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
-              <div className="flex flex-wrap sm:flex-nowrap items-center gap-0.5 text-xs">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+              <div className="flex flex-nowrap items-center gap-0.5 text-xs overflow-x-auto no-scrollbar min-w-0 flex-1 py-0.5">
                 <button
                   type="button"
                   onClick={handleUndo}
@@ -1120,7 +1240,7 @@ export default function Dashboard() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => insertMarkdown('- ')}
+                  onClick={() => insertList('ul')}
                   className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-[#E6EBF6]/70 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0 transition-colors"
                   title="Bullet List"
                 >
@@ -1135,7 +1255,7 @@ export default function Dashboard() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => insertMarkdown('1. ')}
+                  onClick={() => insertList('ol')}
                   className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-[#E6EBF6]/70 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0 transition-colors font-mono text-[11px] font-bold"
                   title="Numbered List"
                 >
@@ -1191,12 +1311,12 @@ export default function Dashboard() {
           <div className="flex items-center gap-2.5 shrink-0">
             {activeTab === 'editor' && (
               <div className="hidden sm:block relative" ref={publishMenuRef}>
-                <div className="inline-flex items-stretch h-9 rounded-lg overflow-hidden shadow-xs border border-[#B30915]">
+                <div className="inline-flex items-stretch h-9 rounded-lg overflow-hidden shadow-xs border border-neutral-900 dark:border-neutral-200">
                   <button
                     type="button"
                     onClick={() => publishArticle('published')}
                     disabled={publishing || savingDraft || !canEditCurrent}
-                    className="px-4 bg-[#D60B19] hover:bg-[#B30915] text-white font-semibold text-xs transition-colors disabled:opacity-50"
+                    className="px-4 bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-900 font-semibold text-xs transition-colors disabled:opacity-50"
                   >
                     {publishing
                       ? 'Publishing...'
@@ -1206,14 +1326,14 @@ export default function Dashboard() {
                           ? 'Update'
                           : 'Publish'}
                   </button>
-                  <div className="w-px bg-white/25" />
+                  <div className="w-px bg-white/25 dark:bg-neutral-900/20" />
                   <button
                     type="button"
                     onClick={() => setPublishMenuOpen((v) => !v)}
                     disabled={publishing || savingDraft || !canEditCurrent}
                     title="More publishing actions"
                     aria-label="More publishing actions"
-                    className="px-2.5 bg-[#D60B19] hover:bg-[#B30915] text-white transition-colors disabled:opacity-50 flex items-center justify-center"
+                    className="px-2.5 bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-900 transition-colors disabled:opacity-50 flex items-center justify-center"
                   >
                     <svg className={`w-3.5 h-3.5 transition-transform ${publishMenuOpen ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="currentColor">
                       <path d="M7 10l5 5 5-5z" />
@@ -1229,7 +1349,7 @@ export default function Dashboard() {
                       className="w-full text-left px-3.5 py-2 hover:bg-[#E6EBF6]/60 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-medium flex items-center justify-between"
                     >
                       <span>Save Draft</span>
-                      <span className="text-[10px] text-[#003A9F] dark:text-slate-400 font-semibold">Private</span>
+                      <span className="text-[10px] text-[#003A9F] dark:text-blue-400 font-semibold">Private</span>
                     </button>
 
                     {editingId && (
@@ -1248,7 +1368,7 @@ export default function Dashboard() {
                               type="button"
                               disabled={deleting}
                               onClick={() => handleDeleteArticle(editingId, title)}
-                              className="w-full text-left px-3.5 py-2 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-[#D60B19] dark:text-rose-400 font-semibold"
+                              className="w-full text-left px-3.5 py-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 font-semibold"
                             >
                               {deleting ? 'Deleting...' : 'Delete Article'}
                             </button>
@@ -1434,6 +1554,7 @@ export default function Dashboard() {
                   ref={textareaRef}
                   value={content}
                   onChange={(e) => updateContentWithHistory(e.target.value)}
+                  onKeyDown={handleEditorKeyDown}
                   required
                   rows={18}
                   placeholder="Write your article or technical breakdown here in clean Markdown..."
@@ -1447,6 +1568,7 @@ export default function Dashboard() {
                     ref={textareaRef}
                     value={content}
                     onChange={(e) => updateContentWithHistory(e.target.value)}
+                    onKeyDown={handleEditorKeyDown}
                     required
                     rows={20}
                     placeholder="Markdown draft..."
@@ -1521,7 +1643,7 @@ export default function Dashboard() {
                           onChange={(e) => setIsStoryOfTheDay(e.target.checked)}
                           className="sr-only peer"
                         />
-                        <div className="w-9 h-5 bg-neutral-300 dark:bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neutral-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#D60B19]"></div>
+                        <div className="w-9 h-5 bg-neutral-300 dark:bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neutral-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#003A9F] dark:peer-checked:bg-blue-500"></div>
                       </label>
                     </div>
 
@@ -1576,7 +1698,7 @@ export default function Dashboard() {
                     type="button"
                     disabled={deleting}
                     onClick={() => handleDeleteArticle(editingId, title)}
-                    className="w-full py-2.5 text-xs font-sans text-red-600 bg-white border border-red-200 rounded-xl hover:bg-red-50 transition-colors"
+                    className="w-full py-2.5 text-xs font-sans text-neutral-700 dark:text-neutral-200 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
                   >
                     {deleting ? 'Deleting...' : 'Delete This Article'}
                   </button>
@@ -1620,7 +1742,7 @@ export default function Dashboard() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('editor')}
-                  className="px-4 py-2 bg-[#D60B19] text-white rounded-lg text-xs font-sans font-semibold hover:bg-[#B30915]"
+                  className="px-4 py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 rounded-lg text-xs font-sans font-semibold hover:bg-black dark:hover:bg-neutral-200"
                 >
                   Draft First Article →
                 </button>
@@ -1644,7 +1766,7 @@ export default function Dashboard() {
                             {art.section === 'standalone' ? 'general' : art.section}
                           </span>
                           {art.is_story_of_the_day && (
-                            <span className="text-[10px] font-sans uppercase tracking-wider px-2 py-0.5 rounded bg-[#D60B19] text-white font-bold">
+                            <span className="text-[10px] font-sans uppercase tracking-wider px-2 py-0.5 rounded bg-[#E6EBF6] dark:bg-blue-950/60 text-[#003A9F] dark:text-blue-300 border border-blue-200 dark:border-blue-800 font-bold">
                               Story of the Day
                             </span>
                           )}
@@ -1678,14 +1800,14 @@ export default function Dashboard() {
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2 pt-1 sm:pt-0 shrink-0 flex-wrap">
+                      <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 pt-1 sm:pt-0 shrink-0">
                         {canManage ? (
                           <>
                             <button
                               type="button"
                               onClick={() => handleToggleStoryOfTheDay(art.id, Boolean(art.is_story_of_the_day))}
                               className={`px-3 py-2 sm:py-1.5 text-xs font-sans border rounded-lg transition-colors text-center ${art.is_story_of_the_day
-                                  ? 'bg-red-50 dark:bg-red-950/40 text-[#D60B19] dark:text-red-300 border-red-300 dark:border-red-900 hover:bg-red-100'
+                                  ? 'bg-[#E6EBF6] dark:bg-blue-950/40 text-[#003A9F] dark:text-blue-300 border-blue-200 dark:border-blue-800 hover:bg-blue-100/70'
                                   : 'bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-200 border-neutral-200 dark:border-neutral-700 hover:border-neutral-900 dark:hover:border-neutral-400'
                                 }`}
                             >
@@ -1694,14 +1816,14 @@ export default function Dashboard() {
                             <button
                               type="button"
                               onClick={() => editArticle(art.id)}
-                              className="flex-1 sm:flex-none px-3.5 py-2 sm:py-1.5 text-xs font-sans bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-lg hover:border-black dark:hover:border-neutral-400 transition-colors text-center"
+                              className="px-3.5 py-2 sm:py-1.5 text-xs font-sans font-semibold bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border border-neutral-900 dark:border-white rounded-lg hover:bg-black dark:hover:bg-neutral-200 transition-colors text-center"
                             >
                               Edit
                             </button>
                             <button
                               type="button"
                               onClick={() => handleDeleteArticle(art.id, art.title)}
-                              className="flex-1 sm:flex-none px-3.5 py-2 sm:py-1.5 text-xs font-sans text-[#D60B19] dark:text-red-400 bg-white dark:bg-neutral-900 border border-red-200 dark:border-red-900/60 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors text-center"
+                              className="px-3.5 py-2 sm:py-1.5 text-xs font-sans text-neutral-600 dark:text-neutral-300 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors text-center"
                             >
                               Delete
                             </button>
@@ -1713,7 +1835,7 @@ export default function Dashboard() {
                           href={`https://theopenbrief.app/articles/${art.slug}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="px-3 py-2 sm:py-1.5 text-xs font-sans text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 sm:border-transparent rounded-lg hover:text-black dark:hover:text-white shrink-0"
+                          className="px-3 py-2 sm:py-1.5 text-xs font-sans text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 sm:border-transparent rounded-lg hover:text-black dark:hover:text-white shrink-0 text-center"
                         >
                           Live ↗
                         </a>
@@ -1737,7 +1859,7 @@ export default function Dashboard() {
                   resetForm()
                   setActiveTab('editor')
                 }}
-                className="px-3.5 py-2 text-xs font-semibold rounded-xl bg-red-600 text-white hover:bg-red-700 transition-colors"
+                className="px-3.5 py-2 text-xs font-semibold rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 hover:bg-black dark:hover:bg-neutral-200 transition-colors"
               >
                 + New Draft
               </button>
@@ -1798,7 +1920,7 @@ export default function Dashboard() {
                             type="button"
                             onClick={() => handleDeleteArticle(draft.id, draft.title)}
                             disabled={deleting}
-                            className="px-3.5 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-lg transition-colors"
+                            className="px-3.5 py-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg transition-colors"
                           >
                             Delete
                           </button>
@@ -1814,19 +1936,35 @@ export default function Dashboard() {
 
         {/* ── TAB 3: My Profile ── */}
         {activeTab === 'profile' && (
-          <div className="w-full bg-white dark:bg-[#181818] border border-red-200/70 dark:border-slate-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-6">
-            <div>
+          <div className="w-full bg-white dark:bg-[#181818] border border-neutral-200 dark:border-slate-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">My Profile</h2>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('faq')}
+                  className="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-200 hover:border-[#003A9F] hover:text-[#003A9F] dark:hover:text-blue-400 transition-colors"
+                >
+                  FAQ
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                >
+                  Sign Out
+                </button>
+              </div>
             </div>
 
             <form onSubmit={handleSaveProfile} className="space-y-6">
               {/* Avatar Row: Small Circular Preview + Compact Change/Remove Buttons */}
               <div className="flex flex-col sm:flex-row sm:items-center gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
-                <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950 flex items-center justify-center shrink-0">
+                <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-blue-200 dark:border-blue-900 bg-[#E6EBF6] dark:bg-blue-950/60 flex items-center justify-center shrink-0">
                   {profileAvatarUrl ? (
                     <img src={profileAvatarUrl} alt={profileName} className="w-full h-full object-cover" />
                   ) : (
-                    <span className="font-bold text-red-700 dark:text-red-300 text-lg">
+                    <span className="font-bold text-[#003A9F] dark:text-blue-300 text-lg">
                       {(profileName || 'A').slice(0, 2).toUpperCase()}
                     </span>
                   )}
@@ -1855,7 +1993,7 @@ export default function Dashboard() {
                     onChange={(e) => setProfileName(e.target.value)}
                     required
                     placeholder="e.g. AnandhuKrishne"
-                    className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 transition-all"
+                    className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] transition-all"
                   />
                 </div>
 
@@ -1868,7 +2006,7 @@ export default function Dashboard() {
                     value={profileBeat}
                     onChange={(e) => setProfileBeat(e.target.value)}
                     placeholder="e.g. Technology & Systems, Lead Columnist"
-                    className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 transition-all"
+                    className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] transition-all"
                   />
                 </div>
               </div>
@@ -1883,7 +2021,7 @@ export default function Dashboard() {
                   onChange={(e) => setProfileBio(e.target.value)}
                   rows={3}
                   placeholder="A short sentence or two about your editorial background or focus area..."
-                  className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 transition-all leading-relaxed"
+                  className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] transition-all leading-relaxed"
                 />
               </div>
 
@@ -1906,7 +2044,7 @@ export default function Dashboard() {
                     Editorial Role
                   </label>
                   <div className="flex flex-wrap items-center gap-2.5 px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 rounded-xl">
-                    <span className="px-2.5 py-0.5 text-[11px] font-sans uppercase font-bold rounded-md bg-red-600 text-white">
+                    <span className="px-2.5 py-0.5 text-[11px] font-sans uppercase font-bold rounded-md bg-[#003A9F] text-white">
                       {profile?.role}
                     </span>
                     <span className="text-xs text-slate-500 dark:text-slate-300">
@@ -1923,7 +2061,7 @@ export default function Dashboard() {
               <button
                 type="submit"
                 disabled={savingProfile}
-                className="w-full sm:w-auto py-3 sm:py-2.5 px-6 bg-red-600 text-white font-semibold text-sm rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 shadow-xs"
+                className="w-full sm:w-auto py-3 sm:py-2.5 px-6 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-semibold text-sm rounded-xl hover:bg-black dark:hover:bg-neutral-200 transition-colors disabled:opacity-50 shadow-xs"
               >
                 {savingProfile ? 'Saving Profile...' : 'Save Profile Changes'}
               </button>
@@ -2017,8 +2155,8 @@ export default function Dashboard() {
                 <span className="text-base font-bold text-neutral-900 dark:text-white tracking-tight">
                   Add Member
                 </span>
-                <span className="w-7 h-7 rounded-full border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 flex items-center justify-center text-sm font-bold text-neutral-700 dark:text-neutral-200">
-                  {mobileAddMemberOpen ? '−' : '+'}
+                <span className="px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-xs font-semibold text-neutral-800 dark:text-neutral-200">
+                  {mobileAddMemberOpen ? 'Close' : '+ Add'}
                 </span>
               </button>
 
@@ -2107,7 +2245,7 @@ export default function Dashboard() {
                               setStaffRoleMenuOpen(false)
                             }}
                             className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-[#E6EBF6]/70 dark:hover:bg-slate-800 transition-colors ${staffRole === opt.value
-                                ? 'font-semibold text-[#D60B19] dark:text-red-400 bg-[#E6EBF6]/40 dark:bg-slate-800/60'
+                                ? 'font-semibold text-[#003A9F] dark:text-blue-400 bg-[#E6EBF6]/40 dark:bg-slate-800/60'
                                 : 'text-slate-700 dark:text-slate-200'
                               }`}
                           >
@@ -2140,7 +2278,7 @@ export default function Dashboard() {
                 <button
                   type="submit"
                   disabled={savingStaff}
-                  className="w-full py-3 sm:py-2.5 px-4 bg-[#D60B19] text-white font-semibold text-xs rounded-xl hover:bg-[#B30915] transition-colors disabled:opacity-50 shadow-xs"
+                  className="w-full py-3 sm:py-2.5 px-4 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-semibold text-xs rounded-xl hover:bg-black dark:hover:bg-neutral-200 transition-colors disabled:opacity-50 shadow-xs"
                 >
                   {savingStaff ? 'Saving User Credentials...' : 'Save User Credentials'}
                 </button>
@@ -2174,9 +2312,9 @@ export default function Dashboard() {
                             </div>
                             <span
                               className={`uppercase text-[10px] px-2 py-0.5 rounded font-bold shrink-0 font-sans ${m.role === 'admin'
-                                  ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
+                                  ? 'bg-[#E6EBF6] text-[#003A9F] dark:bg-blue-950/60 dark:text-blue-300'
                                   : m.role === 'editor'
-                                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                                    ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
                                     : 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'
                                 }`}
                             >
@@ -2202,7 +2340,7 @@ export default function Dashboard() {
                               <button
                                 type="button"
                                 onClick={() => handleDeleteStaff(m.id, m.name)}
-                                className="px-3 py-2 text-xs font-sans text-rose-600 border border-rose-200 rounded-lg hover:bg-rose-50"
+                                className="px-3 py-2 text-xs font-sans text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800"
                               >
                                 Revoke
                               </button>
@@ -2247,9 +2385,9 @@ export default function Dashboard() {
                               <td className="py-3.5 pr-3">
                                 <span
                                   className={`uppercase text-[10px] px-2 py-0.5 rounded font-bold inline-block font-sans ${m.role === 'admin'
-                                      ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
+                                      ? 'bg-[#E6EBF6] text-[#003A9F] dark:bg-blue-950/60 dark:text-blue-300'
                                       : m.role === 'editor'
-                                        ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                                        ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
                                         : 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'
                                     }`}
                                 >
@@ -2277,7 +2415,7 @@ export default function Dashboard() {
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteStaff(m.id, m.name)}
-                                    className="p-1.5 text-[#D60B19] dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded transition-colors inline-block"
+                                    className="p-1.5 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded transition-colors inline-block"
                                     title="Revoke Access"
                                   >
                                     <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -2369,7 +2507,7 @@ export default function Dashboard() {
                                   setEditRoleMenuOpen(false)
                                 }}
                                 className={`w-full text-left px-3 py-2 flex items-center justify-between hover:bg-[#E6EBF6]/70 dark:hover:bg-slate-800 ${editRoleValue === opt.value
-                                    ? 'font-semibold text-[#D60B19] dark:text-red-400'
+                                    ? 'font-semibold text-[#003A9F] dark:text-blue-400'
                                     : 'text-slate-700 dark:text-slate-200'
                                   }`}
                               >
@@ -2419,7 +2557,7 @@ export default function Dashboard() {
             type="button"
             onClick={() => publishArticle('draft')}
             disabled={savingDraft || publishing || !canEditCurrent}
-            className="px-3 py-2 bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-100 font-semibold text-xs rounded-xl border border-neutral-200 dark:border-neutral-700 disabled:opacity-50 shrink-0"
+            className="px-3.5 py-2 bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-100 font-semibold text-xs rounded-lg border border-neutral-200 dark:border-neutral-700 disabled:opacity-50 shrink-0"
           >
             {savingDraft ? 'Saving...' : 'Save Draft'}
           </button>
@@ -2427,8 +2565,8 @@ export default function Dashboard() {
           <button
             type="button"
             onClick={() => setEditorMode((m) => (m === 'preview' ? 'edit' : 'preview'))}
-            className={`px-3.5 py-2 font-semibold text-xs rounded-xl border transition-colors shrink-0 ${editorMode === 'preview'
-                ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border-neutral-900 dark:border-white'
+            className={`px-3.5 py-2 font-semibold text-xs rounded-lg border transition-colors shrink-0 ${editorMode === 'preview'
+                ? 'bg-[#003A9F] text-white border-[#003A9F]'
                 : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-100 border-neutral-200 dark:border-neutral-700'
               }`}
           >
@@ -2439,24 +2577,24 @@ export default function Dashboard() {
             type="button"
             onClick={() => publishArticle('published')}
             disabled={publishing || savingDraft || !canEditCurrent}
-            className="px-4 py-2 bg-[#D60B19] text-white font-semibold text-xs rounded-xl hover:bg-[#B30915] transition-colors disabled:opacity-50 shrink-0"
+            className="px-4 py-2 bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-900 font-semibold text-xs rounded-lg transition-colors disabled:opacity-50 shrink-0"
           >
             {publishing ? 'Publishing...' : editingId ? 'Update' : 'Publish'}
           </button>
         </div>
       )}
 
-      {/* ── Fixed Mobile Bottom Tab Bar (< sm) with Squircle Bookmark Active Tag ── */}
-      <nav className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white dark:bg-[#181818] border-t border-neutral-200 dark:border-neutral-800 h-[56px] px-1.5 flex items-end overflow-hidden">
+      {/* ── Fixed Mobile Bottom Tab Bar (< sm) ── */}
+      <nav className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white dark:bg-[#181818] border-t border-neutral-200 dark:border-neutral-800 h-[56px] px-1.5 flex items-center gap-1 overflow-hidden">
         <button
           type="button"
           onClick={() => setActiveTab('editor')}
-          className="flex-1 flex items-center justify-center h-full pt-1"
+          className="flex-1 flex items-center justify-center h-full py-1.5"
         >
           <span
-            className={`w-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-all ${activeTab === 'editor'
-                ? 'bg-[#D60B19]/15 dark:bg-white/15 text-[#D60B19] dark:text-white font-bold rounded-t-2xl px-2 pt-1.5 pb-2 -mb-1'
-                : 'text-neutral-400 dark:text-neutral-500 pb-1.5'
+            className={`w-full h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-all rounded-full ${activeTab === 'editor'
+                ? 'bg-[#E6EBF6] dark:bg-blue-500/20 text-[#003A9F] dark:text-blue-400 font-bold'
+                : 'text-neutral-400 dark:text-neutral-500'
               }`}
           >
             <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -2469,12 +2607,12 @@ export default function Dashboard() {
         <button
           type="button"
           onClick={() => { setActiveTab('archive'); fetchArchive() }}
-          className="flex-1 flex items-center justify-center h-full pt-1"
+          className="flex-1 flex items-center justify-center h-full py-1.5"
         >
           <span
-            className={`w-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-all ${activeTab === 'archive'
-                ? 'bg-[#D60B19]/15 dark:bg-white/15 text-[#D60B19] dark:text-white font-bold rounded-t-2xl px-2 pt-1.5 pb-2 -mb-1'
-                : 'text-neutral-400 dark:text-neutral-500 pb-1.5'
+            className={`w-full h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-all rounded-full ${activeTab === 'archive'
+                ? 'bg-[#E6EBF6] dark:bg-blue-500/20 text-[#003A9F] dark:text-blue-400 font-bold'
+                : 'text-neutral-400 dark:text-neutral-500'
               }`}
           >
             <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -2487,12 +2625,12 @@ export default function Dashboard() {
         <button
           type="button"
           onClick={() => { setActiveTab('drafts'); fetchDrafts() }}
-          className="flex-1 flex items-center justify-center h-full pt-1"
+          className="flex-1 flex items-center justify-center h-full py-1.5"
         >
           <span
-            className={`w-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-all ${activeTab === 'drafts'
-                ? 'bg-[#D60B19]/15 dark:bg-white/15 text-[#D60B19] dark:text-white font-bold rounded-t-2xl px-2 pt-1.5 pb-2 -mb-1'
-                : 'text-neutral-400 dark:text-neutral-500 pb-1.5'
+            className={`w-full h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-all rounded-full ${activeTab === 'drafts'
+                ? 'bg-[#E6EBF6] dark:bg-blue-500/20 text-[#003A9F] dark:text-blue-400 font-bold'
+                : 'text-neutral-400 dark:text-neutral-500'
               }`}
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -2507,12 +2645,12 @@ export default function Dashboard() {
           <button
             type="button"
             onClick={() => { setActiveTab('staff'); fetchStaff() }}
-            className="flex-1 flex items-center justify-center h-full pt-1"
+            className="flex-1 flex items-center justify-center h-full py-1.5"
           >
             <span
-              className={`w-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-all ${activeTab === 'staff'
-                  ? 'bg-[#D60B19]/15 dark:bg-white/15 text-[#D60B19] dark:text-white font-bold rounded-t-2xl px-2 pt-1.5 pb-2 -mb-1'
-                  : 'text-neutral-400 dark:text-neutral-500 pb-1.5'
+              className={`w-full h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-all rounded-full ${activeTab === 'staff'
+                  ? 'bg-[#E6EBF6] dark:bg-blue-500/20 text-[#003A9F] dark:text-blue-400 font-bold'
+                  : 'text-neutral-400 dark:text-neutral-500'
                 }`}
             >
               <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -2526,12 +2664,12 @@ export default function Dashboard() {
         <button
           type="button"
           onClick={() => setActiveTab('profile')}
-          className="flex-1 flex items-center justify-center h-full pt-1"
+          className="flex-1 flex items-center justify-center h-full py-1.5"
         >
           <span
-            className={`w-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-all ${activeTab === 'profile'
-                ? 'bg-[#D60B19]/15 dark:bg-white/15 text-[#D60B19] dark:text-white font-bold rounded-t-2xl px-2 pt-1.5 pb-2 -mb-1'
-                : 'text-neutral-400 dark:text-neutral-500 pb-1.5'
+            className={`w-full h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-sans transition-all rounded-full ${activeTab === 'profile'
+                ? 'bg-[#E6EBF6] dark:bg-blue-500/20 text-[#003A9F] dark:text-blue-400 font-bold'
+                : 'text-neutral-400 dark:text-neutral-500'
               }`}
           >
             <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -2572,10 +2710,32 @@ function renderInlineFormatting(text: string) {
 function MarkdownViewer({ content }: { content: string }) {
   if (!content) return <p className="text-slate-400 italic">No content written yet...</p>
 
+  const normalized = content.replace(/\r\n/g, '\n').replace(/\r/g, '\n')
+  const rawBlocks = normalized.split(/\n{2,}/)
+  const isUnorderedBlock = (b: string) => {
+    const lines = b.trim().split('\n').filter(Boolean)
+    return lines.length > 0 && lines.every((line) => /^\s*[-*]\s+/.test(line))
+  }
+  const isOrderedBlock = (b: string) => {
+    const lines = b.trim().split('\n').filter(Boolean)
+    return lines.length > 0 && lines.every((line) => /^\s*\d+\.\s+/.test(line))
+  }
+
+  const mergedBlocks: string[] = []
+  for (const block of rawBlocks) {
+    const trimmed = block.trim()
+    if (!trimmed) continue
+    const prev = mergedBlocks[mergedBlocks.length - 1]
+    if (prev && ((isUnorderedBlock(prev) && isUnorderedBlock(trimmed)) || (isOrderedBlock(prev) && isOrderedBlock(trimmed)))) {
+      mergedBlocks[mergedBlocks.length - 1] = `${prev}\n${trimmed}`
+    } else {
+      mergedBlocks.push(trimmed)
+    }
+  }
+
   return (
     <div className="space-y-4">
-      {content.split('\n\n').map((block, idx) => {
-        const text = block.trim()
+      {mergedBlocks.map((text, idx) => {
         if (!text) return null
         if (text.startsWith('![') && text.includes('](')) {
           const match = text.match(/!\[(.*?)\]\((.*?)\)/)
@@ -2611,16 +2771,16 @@ function MarkdownViewer({ content }: { content: string }) {
             </pre>
           )
         }
-        if (text.split('\n').every((line) => line.trim().startsWith('- '))) {
+        if (text.split('\n').every((line) => /^\s*[-*]\s+/.test(line))) {
           return (
             <ul key={idx} className="list-disc pl-5 space-y-1.5 text-slate-700 dark:text-slate-300">
               {text.split('\n').map((line, li) => (
-                <li key={li}>{renderInlineFormatting(line.trim().slice(2))}</li>
+                <li key={li}>{renderInlineFormatting(line.trim().replace(/^[-*]\s+/, ''))}</li>
               ))}
             </ul>
           )
         }
-        if (text.split('\n').every((line) => /^\d+\.\s+/.test(line.trim()))) {
+        if (text.split('\n').every((line) => /^\s*\d+\.\s+/.test(line))) {
           return (
             <ol key={idx} className="list-decimal pl-5 space-y-1.5 text-slate-700 dark:text-slate-300">
               {text.split('\n').map((line, li) => (

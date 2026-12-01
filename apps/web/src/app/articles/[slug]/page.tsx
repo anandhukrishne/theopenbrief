@@ -126,8 +126,30 @@ function renderMarkdownContent(rawContent: string) {
   const normalized = rawContent.replace(/\r\n/g, '\n').replace(/\r/g, '\n')
   const rawBlocks = normalized.split(/\n{2,}/)
 
-  return rawBlocks.map((block, blockIndex) => {
+  // Merge consecutive list blocks of the same type so loose lists (- a\n\n- b or 1. a\n\n1. b)
+  // render as a single <ul> or <ol> instead of spinning up a new list per item.
+  const isUnorderedBlock = (b: string) => {
+    const lines = b.trim().split('\n').filter(Boolean)
+    return lines.length > 0 && lines.every((line) => /^\s*[-*]\s+/.test(line))
+  }
+  const isOrderedBlock = (b: string) => {
+    const lines = b.trim().split('\n').filter(Boolean)
+    return lines.length > 0 && lines.every((line) => /^\s*\d+\.\s+/.test(line))
+  }
+
+  const mergedBlocks: string[] = []
+  for (const block of rawBlocks) {
     const trimmed = block.trim()
+    if (!trimmed) continue
+    const prev = mergedBlocks[mergedBlocks.length - 1]
+    if (prev && ((isUnorderedBlock(prev) && isUnorderedBlock(trimmed)) || (isOrderedBlock(prev) && isOrderedBlock(trimmed)))) {
+      mergedBlocks[mergedBlocks.length - 1] = `${prev}\n${trimmed}`
+    } else {
+      mergedBlocks.push(trimmed)
+    }
+  }
+
+  return mergedBlocks.map((trimmed, blockIndex) => {
     if (!trimmed) return null
 
     // Markdown Images: ![caption](url)
