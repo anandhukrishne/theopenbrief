@@ -227,7 +227,9 @@ export interface HistoryEntry {
   title: string
   yearLabel?: string
   summary: string
+  content?: string
   imageUrl?: string
+  imageCaption?: string
   linkUrl?: string
   publishedDate: string
 }
@@ -251,7 +253,9 @@ export async function fetchHistoryEntry(): Promise<HistoryEntry | null> {
           title: item.title,
           yearLabel: item.year_label || undefined,
           summary: item.summary,
+          content: item.content || undefined,
           imageUrl: item.image_url || undefined,
+          imageCaption: item.image_caption || undefined,
           linkUrl: item.link_url || undefined,
           publishedDate: item.published_at || new Date().toISOString(),
         }

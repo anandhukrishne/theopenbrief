@@ -150,7 +150,9 @@ export async function initDb() {
         title TEXT NOT NULL,
         year_label TEXT DEFAULT '',
         summary TEXT NOT NULL,
+        content TEXT DEFAULT '',
         image_url TEXT DEFAULT '',
+        image_caption TEXT DEFAULT '',
         link_url TEXT DEFAULT '',
         status TEXT NOT NULL DEFAULT 'published',
         author_id TEXT DEFAULT '',
@@ -158,6 +160,8 @@ export async function initDb() {
         created_at TIMESTAMPTZ DEFAULT NOW(),
         updated_at TIMESTAMPTZ DEFAULT NOW()
       );
+      ALTER TABLE public.history_entries ADD COLUMN IF NOT EXISTS content TEXT DEFAULT '';
+      ALTER TABLE public.history_entries ADD COLUMN IF NOT EXISTS image_caption TEXT DEFAULT '';
 
       -- Performance indexes for Supabase queries
       CREATE INDEX IF NOT EXISTS idx_articles_section_published ON public.articles(section, published_at DESC);

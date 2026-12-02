@@ -338,7 +338,9 @@ export default function Dashboard() {
     title: string
     year_label?: string
     summary: string
+    content?: string
     image_url?: string
+    image_caption?: string
     link_url?: string
     status: string
     published_at: string
@@ -349,7 +351,9 @@ export default function Dashboard() {
   const [historyTitle, setHistoryTitle] = useState('')
   const [historyYear, setHistoryYear] = useState('')
   const [historySummary, setHistorySummary] = useState('')
+  const [historyContent, setHistoryContent] = useState('')
   const [historyImageUrl, setHistoryImageUrl] = useState('')
+  const [historyImageCaption, setHistoryImageCaption] = useState('')
   const [historyLinkUrl, setHistoryLinkUrl] = useState('')
 
   const fetchHistory = async () => {
@@ -372,7 +376,9 @@ export default function Dashboard() {
     setHistoryTitle('')
     setHistoryYear('')
     setHistorySummary('')
+    setHistoryContent('')
     setHistoryImageUrl('')
+    setHistoryImageCaption('')
     setHistoryLinkUrl('')
   }
 
@@ -393,7 +399,9 @@ export default function Dashboard() {
           title: historyTitle,
           year_label: historyYear,
           summary: historySummary,
+          content: historyContent,
           image_url: historyImageUrl,
+          image_caption: historyImageCaption,
           link_url: historyLinkUrl,
           status: 'published',
         }),
@@ -2220,28 +2228,55 @@ export default function Dashboard() {
 
                   <div>
                     <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                      Summary (2–3 lines) *
+                      Standfirst / Card Summary (2–3 lines) *
                     </label>
                     <textarea
                       required
-                      rows={3}
+                      rows={2}
                       value={historySummary}
                       onChange={(e) => setHistorySummary(e.target.value)}
-                      placeholder="Write a concise 2–3 line historical note for the homepage card..."
+                      placeholder="Short preview shown on the homepage card and as the standfirst..."
                       className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] leading-relaxed"
                     />
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                      Image (Optional)
+                      Full Article / Reference Body (Markdown)
                     </label>
-                    <WebPUploader
-                      coverImageUrl={historyImageUrl}
-                      onUploadComplete={(url) => setHistoryImageUrl(url)}
-                      onRemove={() => setHistoryImageUrl('')}
-                      slug={historyTitle || 'history-card'}
+                    <textarea
+                      rows={6}
+                      value={historyContent}
+                      onChange={(e) => setHistoryContent(e.target.value)}
+                      placeholder="Write the full historical note or reference breakdown shown in the popup article card..."
+                      className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] leading-relaxed"
                     />
+                  </div>
+
+                  <div className="space-y-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
+                        Cover Image (Optional)
+                      </label>
+                      <WebPUploader
+                        coverImageUrl={historyImageUrl}
+                        onUploadComplete={(url) => setHistoryImageUrl(url)}
+                        onRemove={() => setHistoryImageUrl('')}
+                        slug={historyTitle || 'history-card'}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
+                        Image Caption (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={historyImageCaption}
+                        onChange={(e) => setHistoryImageCaption(e.target.value)}
+                        placeholder="e.g. NASA / JPL archival photograph, 1990"
+                        className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F]"
+                      />
+                    </div>
                   </div>
 
                   <div>
@@ -2302,7 +2337,9 @@ export default function Dashboard() {
                                 setHistoryTitle(item.title)
                                 setHistoryYear(item.year_label || '')
                                 setHistorySummary(item.summary)
+                                setHistoryContent(item.content || '')
                                 setHistoryImageUrl(item.image_url || '')
+                                setHistoryImageCaption(item.image_caption || '')
                                 setHistoryLinkUrl(item.link_url || '')
                               }}
                               className="px-2.5 py-1 text-xs font-medium border border-neutral-200 dark:border-neutral-700 rounded-lg text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800"

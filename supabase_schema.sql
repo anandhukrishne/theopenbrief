@@ -90,7 +90,9 @@ CREATE TABLE IF NOT EXISTS public.history_entries (
   title text NOT NULL,
   year_label text DEFAULT ''::text,
   summary text NOT NULL,
+  content text DEFAULT ''::text,
   image_url text DEFAULT ''::text,
+  image_caption text DEFAULT ''::text,
   link_url text DEFAULT ''::text,
   status text NOT NULL DEFAULT 'published'::text,
   author_id text DEFAULT ''::text,
@@ -99,6 +101,8 @@ CREATE TABLE IF NOT EXISTS public.history_entries (
   updated_at timestamp with time zone DEFAULT now(),
   CONSTRAINT history_entries_pkey PRIMARY KEY (id)
 );
+ALTER TABLE public.history_entries ADD COLUMN IF NOT EXISTS content text DEFAULT ''::text;
+ALTER TABLE public.history_entries ADD COLUMN IF NOT EXISTS image_caption text DEFAULT ''::text;
 
 -- 6. Performance Indexes
 CREATE INDEX IF NOT EXISTS idx_articles_section_published ON public.articles(section, published_at DESC);

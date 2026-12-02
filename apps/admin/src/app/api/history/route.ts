@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
       }
       const res = await db.query(
-        `SELECT id, title, year_label, summary, image_url, link_url, status, author_id, published_at, created_at, updated_at
+        `SELECT id, title, year_label, summary, content, image_url, image_caption, link_url, status, author_id, published_at, created_at, updated_at
          FROM public.history_entries
          ORDER BY published_at DESC, created_at DESC
          LIMIT 50`
@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
     }
 
     const res = await db.query(
-      `SELECT id, title, year_label, summary, image_url, link_url, status, published_at
+      `SELECT id, title, year_label, summary, content, image_url, image_caption, link_url, status, published_at
        FROM public.history_entries
        WHERE status = 'published'
        ORDER BY published_at DESC, created_at DESC
@@ -66,12 +66,24 @@ export async function POST(req: NextRequest) {
 
     await initDb()
     const body = await req.json()
-    const { id, title, year_label = '', summary, image_url = '', link_url = '', status = 'published' } = body
+    const {
+      id,
+      title,
+      year_label = '',
+      summary,
+      content = '',
+      image_url = '',
+      image_caption = '',
+      link_url = '',
+      status = 'published',
+    } = body
 
     const cleanTitle = String(title || '').trim()
     const cleanSummary = String(summary || '').trim()
+    const cleanContent = String(content || '').trim()
     const cleanYear = String(year_label || '').trim()
     const cleanImage = String(image_url || '').trim()
+    const cleanCaption = String(image_caption || '').trim()
     const cleanLink = String(link_url || '').trim()
     const cleanStatus = status === 'draft' ? 'draft' : 'published'
 
@@ -83,10 +95,10 @@ export async function POST(req: NextRequest) {
     if (id) {
       const updateRes = await db.query(
         `UPDATE public.history_entries
-         SET title = $1, year_label = $2, summary = $3, image_url = $4, link_url = $5, status = $6, updated_at = NOW()
-         WHERE id = $7
+         SET title = $1, year_label = $2, summary = $3, content = $4, image_url = $5, image_caption = $6, link_url = $7, status = $8, updated_at = NOW()
+         WHERE id = $9
          RETURNING *`,
-        [cleanTitle, cleanYear, cleanSummary, cleanImage, cleanLink, cleanStatus, id]
+        [cleanTitle, cleanYear, cleanSummary, cleanContent, cleanImage, cleanCaption, cleanLink, cleanStatus, id]
       )
       if (updateRes.rows.length === 0) {
         return NextResponse.json({ error: 'History entry not found' }, { status: 404 })
@@ -94,10 +106,10 @@ export async function POST(req: NextRequest) {
       savedRow = updateRes.rows[0]
     } else {
       const insertRes = await db.query(
-        `INSERT INTO public.history_entries (title, year_label, summary, image_url, link_url, status, author_id)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
+        `INSERT INTO public.history_entries (title, year_label, summary, content, image_url, image_caption, link_url, status, author_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
          RETURNING *`,
-        [cleanTitle, cleanYear, cleanSummary, cleanImage, cleanLink, cleanStatus, user.uid]
+        [cleanTitle, cleanYear, cleanSummary, cleanContent, cleanImage, cleanCaption, cleanLink, cleanStatus, user.uid]
       )
       savedRow = insertRes.rows[0]
     }
