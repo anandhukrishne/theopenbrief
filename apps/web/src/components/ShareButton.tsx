@@ -6,9 +6,10 @@ interface ShareButtonProps {
   title: string
   slug: string
   excerpt?: string
+  url?: string
 }
 
-export default function ShareButton({ title, slug, excerpt }: ShareButtonProps) {
+export default function ShareButton({ title, slug, excerpt, url }: ShareButtonProps) {
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const [canNativeShare, setCanNativeShare] = useState(false)
@@ -16,9 +17,10 @@ export default function ShareButton({ title, slug, excerpt }: ShareButtonProps) 
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const articleUrl =
-    typeof window !== 'undefined'
+    url ||
+    (typeof window !== 'undefined'
       ? window.location.href
-      : `https://theopenbrief.app/articles/${slug}`
+      : `https://theopenbrief.app/articles/${slug}`)
 
   useEffect(() => {
     setCanNativeShare(typeof navigator !== 'undefined' && typeof navigator.share === 'function')

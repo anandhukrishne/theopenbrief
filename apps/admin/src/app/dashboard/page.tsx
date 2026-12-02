@@ -336,6 +336,8 @@ export default function Dashboard() {
   const [historyEntries, setHistoryEntries] = useState<Array<{
     id: string
     title: string
+    slug?: string
+    entry_date?: string
     year_label?: string
     summary: string
     content?: string
@@ -349,9 +351,14 @@ export default function Dashboard() {
   const [savingHistory, setSavingHistory] = useState(false)
   const [historyEditId, setHistoryEditId] = useState<string | null>(null)
   const [historyTitle, setHistoryTitle] = useState('')
+  const [historyEntryDate, setHistoryEntryDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [historySlug, setHistorySlug] = useState(() => new Date().toISOString().slice(0, 10))
+  const [historySlugTouched, setHistorySlugTouched] = useState(false)
   const [historyYear, setHistoryYear] = useState('')
   const [historySummary, setHistorySummary] = useState('')
   const [historyContent, setHistoryContent] = useState('')
+  const [historyEditorMode, setHistoryEditorMode] = useState<'edit' | 'preview'>('edit')
+  const historyTextareaRef = useRef<HTMLTextAreaElement>(null)
   const [historyImageUrl, setHistoryImageUrl] = useState('')
   const [historyImageCaption, setHistoryImageCaption] = useState('')
   const [historyLinkUrl, setHistoryLinkUrl] = useState('')
@@ -372,14 +379,108 @@ export default function Dashboard() {
   }
 
   const resetHistoryForm = () => {
+    const today = new Date().toISOString().slice(0, 10)
     setHistoryEditId(null)
     setHistoryTitle('')
+    setHistoryEntryDate(today)
+    setHistorySlug(today)
+    setHistorySlugTouched(false)
     setHistoryYear('')
     setHistorySummary('')
     setHistoryContent('')
+    setHistoryEditorMode('edit')
     setHistoryImageUrl('')
     setHistoryImageCaption('')
     setHistoryLinkUrl('')
+  }
+
+  const insertHistoryMarkdown = (before: string, after: string = '') => {
+    const apply = () => {
+      const textarea = historyTextareaRef.current
+      if (!textarea) return
+      const start = textarea.selectionStart
+      const end = textarea.selectionEnd
+      const selected = historyContent.substring(start, end)
+      const replacement = before + selected + after
+      setHistoryContent(historyContent.substring(0, start) + replacement + historyContent.substring(end))
+      setTimeout(() => {
+        textarea.focus()
+        textarea.setSelectionRange(start + before.length, end + before.length)
+      }, 0)
+    }
+    if (historyEditorMode === 'preview') {
+      setHistoryEditorMode('edit')
+      setTimeout(apply, 20)
+    } else {
+      apply()
+    }
+  }
+
+  const insertHistoryList = (type: 'ul' | 'ol') => {
+    const apply = () => {
+      const textarea = historyTextareaRef.current
+      if (!textarea) return
+      const start = textarea.selectionStart
+      const end = textarea.selectionEnd
+      const lineStart = historyContent.lastIndexOf('\n', Math.max(0, start - 1)) + 1
+      const nextNewline = historyContent.indexOf('\n', end)
+      const lineEnd = nextNewline === -1 ? historyContent.length : nextNewline
+      const lines = historyContent.substring(lineStart, lineEnd).split('\n')
+      let num = 1
+      const nextLines = lines.map((l) => {
+        const stripped = l.replace(/^(\s*)(?:[-*]|\d+\.)\s+/, '$1')
+        return type === 'ul' ? `- ${stripped.trimStart()}` : `${num++}. ${stripped.trimStart()}`
+      })
+      const replacement = nextLines.join('\n')
+      setHistoryContent(historyContent.substring(0, lineStart) + replacement + historyContent.substring(lineEnd))
+      setTimeout(() => {
+        textarea.focus()
+        const pos = lineStart + replacement.length
+        textarea.setSelectionRange(pos, pos)
+      }, 0)
+    }
+    if (historyEditorMode === 'preview') {
+      setHistoryEditorMode('edit')
+      setTimeout(apply, 20)
+    } else {
+      apply()
+    }
+  }
+
+  const handleHistoryKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
+    const textarea = e.currentTarget
+    const start = textarea.selectionStart
+    if (start !== textarea.selectionEnd) return
+    const lineStart = historyContent.lastIndexOf('\n', Math.max(0, start - 1)) + 1
+    const currentLine = historyContent.substring(lineStart, start)
+    const ulMatch = currentLine.match(/^(\s*)([-*])\s+(.*)$/)
+    if (ulMatch) {
+      e.preventDefault()
+      const [, indent, marker, itemText] = ulMatch
+      const insertion = itemText.trim() ? `\n${indent}${marker} ` : ''
+      if (!insertion) {
+        setHistoryContent(historyContent.substring(0, lineStart) + historyContent.substring(start))
+        setTimeout(() => { textarea.focus(); textarea.setSelectionRange(lineStart, lineStart) }, 0)
+      } else {
+        setHistoryContent(historyContent.substring(0, start) + insertion + historyContent.substring(start))
+        setTimeout(() => { textarea.focus(); const p = start + insertion.length; textarea.setSelectionRange(p, p) }, 0)
+      }
+      return
+    }
+    const olMatch = currentLine.match(/^(\s*)(\d+)\.\s+(.*)$/)
+    if (olMatch) {
+      e.preventDefault()
+      const [, indent, numStr, itemText] = olMatch
+      if (!itemText.trim()) {
+        setHistoryContent(historyContent.substring(0, lineStart) + historyContent.substring(start))
+        setTimeout(() => { textarea.focus(); textarea.setSelectionRange(lineStart, lineStart) }, 0)
+      } else {
+        const insertion = `\n${indent}${Number(numStr) + 1}. `
+        setHistoryContent(historyContent.substring(0, start) + insertion + historyContent.substring(start))
+        setTimeout(() => { textarea.focus(); const p = start + insertion.length; textarea.setSelectionRange(p, p) }, 0)
+      }
+    }
   }
 
   const handleSaveHistory = async (e: React.FormEvent) => {
@@ -397,6 +498,8 @@ export default function Dashboard() {
         body: JSON.stringify({
           id: historyEditId || undefined,
           title: historyTitle,
+          slug: historySlug || historyEntryDate,
+          entry_date: historyEntryDate,
           year_label: historyYear,
           summary: historySummary,
           content: historyContent,
@@ -2197,30 +2300,65 @@ export default function Dashboard() {
                 </div>
 
                 <form onSubmit={handleSaveHistory} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
+                      Headline / Event Title *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={historyTitle}
+                      onChange={(e) => setHistoryTitle(e.target.value)}
+                      placeholder="e.g. Gas Leak in Bhopal, India"
+                      className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F]"
+                    />
+                  </div>
+
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div className="sm:col-span-2">
+                    <div>
                       <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                        Headline / Event Title *
+                        Calendar Date *
                       </label>
                       <input
-                        type="text"
+                        type="date"
                         required
-                        value={historyTitle}
-                        onChange={(e) => setHistoryTitle(e.target.value)}
-                        placeholder="e.g. Voyager 1 Captures Pale Blue Dot"
+                        value={historyEntryDate}
+                        onChange={(e) => {
+                          const val = e.target.value
+                          setHistoryEntryDate(val)
+                          if (!historySlugTouched && val) {
+                            setHistorySlug(val)
+                          }
+                        }}
                         className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F]"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                        Date / Year Label
+                        Shareable Slug
+                      </label>
+                      <input
+                        type="text"
+                        value={historySlug}
+                        onChange={(e) => {
+                          setHistorySlug(e.target.value)
+                          setHistorySlugTouched(true)
+                        }}
+                        placeholder="YYYY-MM-DD"
+                        className="w-full px-3.5 py-2.5 text-sm font-mono bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
+                        Historical Year / Label
                       </label>
                       <input
                         type="text"
                         value={historyYear}
                         onChange={(e) => setHistoryYear(e.target.value)}
-                        placeholder="e.g. Dec 1, 1991"
+                        placeholder="e.g. Dec 2, 1984"
                         className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F]"
                       />
                     </div>
@@ -2240,17 +2378,54 @@ export default function Dashboard() {
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                      Full Article / Reference Body (Markdown)
-                    </label>
-                    <textarea
-                      rows={6}
-                      value={historyContent}
-                      onChange={(e) => setHistoryContent(e.target.value)}
-                      placeholder="Write the full historical note or reference breakdown shown in the popup article card..."
-                      className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] leading-relaxed"
-                    />
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                        Full Article / Reference Body (Markdown)
+                      </label>
+                      <div className="flex items-center gap-1 bg-neutral-100 dark:bg-neutral-800 p-0.5 rounded-lg text-[11px] border border-neutral-200 dark:border-neutral-700">
+                        <button
+                          type="button"
+                          onClick={() => setHistoryEditorMode('edit')}
+                          className={`px-2.5 py-1 rounded-md ${historyEditorMode === 'edit' ? 'bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] font-semibold' : 'text-neutral-500 dark:text-neutral-400'}`}
+                        >
+                          Write
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setHistoryEditorMode('preview')}
+                          className={`px-2.5 py-1 rounded-md ${historyEditorMode === 'preview' ? 'bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] font-semibold' : 'text-neutral-500 dark:text-neutral-400'}`}
+                        >
+                          Preview
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1 px-2 py-1.5 rounded-t-xl border border-b-0 border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-xs">
+                      <button type="button" onClick={() => insertHistoryMarkdown('**', '**')} className="px-2 py-1 rounded hover:bg-neutral-200/70 dark:hover:bg-neutral-800 font-bold" title="Bold">B</button>
+                      <button type="button" onClick={() => insertHistoryMarkdown('*', '*')} className="px-2 py-1 rounded hover:bg-neutral-200/70 dark:hover:bg-neutral-800 italic font-serif" title="Italic">I</button>
+                      <button type="button" onClick={() => insertHistoryMarkdown('## ')} className="px-2 py-1 rounded hover:bg-neutral-200/70 dark:hover:bg-neutral-800 font-semibold" title="Heading 2">H2</button>
+                      <button type="button" onClick={() => insertHistoryMarkdown('> ')} className="px-2 py-1 rounded hover:bg-neutral-200/70 dark:hover:bg-neutral-800" title="Quote">❝</button>
+                      <button type="button" onClick={() => insertHistoryList('ul')} className="px-2 py-1 rounded hover:bg-neutral-200/70 dark:hover:bg-neutral-800" title="Bullet List">• List</button>
+                      <button type="button" onClick={() => insertHistoryList('ol')} className="px-2 py-1 rounded hover:bg-neutral-200/70 dark:hover:bg-neutral-800 font-mono" title="Numbered List">1. List</button>
+                      <button type="button" onClick={() => insertHistoryMarkdown('[', '](https://)')} className="px-2 py-1 rounded hover:bg-neutral-200/70 dark:hover:bg-neutral-800" title="Link">Link</button>
+                    </div>
+
+                    {historyEditorMode === 'edit' ? (
+                      <textarea
+                        ref={historyTextareaRef}
+                        rows={7}
+                        value={historyContent}
+                        onChange={(e) => setHistoryContent(e.target.value)}
+                        onKeyDown={handleHistoryKeyDown}
+                        placeholder="Write the full historical note or reference breakdown in Markdown..."
+                        className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-b-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] leading-relaxed"
+                      />
+                    ) : (
+                      <div className="p-4 border border-neutral-200 dark:border-neutral-700 rounded-b-xl bg-white dark:bg-[#121212] min-h-[180px] text-sm">
+                        <MarkdownViewer content={historyContent} />
+                      </div>
+                    )}
                   </div>
 
                   <div className="space-y-3">
@@ -2335,9 +2510,13 @@ export default function Dashboard() {
                               onClick={() => {
                                 setHistoryEditId(item.id)
                                 setHistoryTitle(item.title)
+                                setHistoryEntryDate(item.entry_date || new Date().toISOString().slice(0, 10))
+                                setHistorySlug(item.slug || item.entry_date || '')
+                                setHistorySlugTouched(true)
                                 setHistoryYear(item.year_label || '')
                                 setHistorySummary(item.summary)
                                 setHistoryContent(item.content || '')
+                                setHistoryEditorMode('edit')
                                 setHistoryImageUrl(item.image_url || '')
                                 setHistoryImageCaption(item.image_caption || '')
                                 setHistoryLinkUrl(item.link_url || '')

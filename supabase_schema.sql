@@ -88,6 +88,8 @@ CREATE TABLE IF NOT EXISTS public.subscribers (
 CREATE TABLE IF NOT EXISTS public.history_entries (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   title text NOT NULL,
+  slug text DEFAULT ''::text,
+  entry_date date DEFAULT CURRENT_DATE,
   year_label text DEFAULT ''::text,
   summary text NOT NULL,
   content text DEFAULT ''::text,
@@ -101,6 +103,8 @@ CREATE TABLE IF NOT EXISTS public.history_entries (
   updated_at timestamp with time zone DEFAULT now(),
   CONSTRAINT history_entries_pkey PRIMARY KEY (id)
 );
+ALTER TABLE public.history_entries ADD COLUMN IF NOT EXISTS slug text DEFAULT ''::text;
+ALTER TABLE public.history_entries ADD COLUMN IF NOT EXISTS entry_date date DEFAULT CURRENT_DATE;
 ALTER TABLE public.history_entries ADD COLUMN IF NOT EXISTS content text DEFAULT ''::text;
 ALTER TABLE public.history_entries ADD COLUMN IF NOT EXISTS image_caption text DEFAULT ''::text;
 
@@ -122,8 +126,9 @@ ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.editions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.subscribers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.auth_rate_limits ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.history_entries ENABLE ROW LEVEL SECURITY;
 
--- Public read access to published articles and editions
+-- Public read access to published articles, editions, and history entries
 DROP POLICY IF EXISTS "Public can view published articles" ON public.articles;
 CREATE POLICY "Public can view published articles"
   ON public.articles FOR SELECT
@@ -132,6 +137,11 @@ CREATE POLICY "Public can view published articles"
 DROP POLICY IF EXISTS "Public can view published editions" ON public.editions;
 CREATE POLICY "Public can view published editions"
   ON public.editions FOR SELECT
+  USING (status = 'published');
+
+DROP POLICY IF EXISTS "Public can view published history_entries" ON public.history_entries;
+CREATE POLICY "Public can view published history_entries"
+  ON public.history_entries FOR SELECT
   USING (status = 'published');
 
 -- Service role full access to all tables
@@ -162,6 +172,12 @@ CREATE POLICY "Service role full access to subscribers"
 DROP POLICY IF EXISTS "Service role full access to auth_rate_limits" ON public.auth_rate_limits;
 CREATE POLICY "Service role full access to auth_rate_limits"
   ON public.auth_rate_limits FOR ALL
+  USING (auth.jwt() ->> 'role' = 'service_role' OR auth.role() = 'service_role')
+  WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Service role full access to history_entries" ON public.history_entries;
+CREATE POLICY "Service role full access to history_entries"
+  ON public.history_entries FOR ALL
   USING (auth.jwt() ->> 'role' = 'service_role' OR auth.role() = 'service_role')
   WITH CHECK (true);
 

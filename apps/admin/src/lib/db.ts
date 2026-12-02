@@ -148,6 +148,8 @@ export async function initDb() {
       CREATE TABLE IF NOT EXISTS public.history_entries (
         id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
         title TEXT NOT NULL,
+        slug TEXT DEFAULT '',
+        entry_date DATE DEFAULT CURRENT_DATE,
         year_label TEXT DEFAULT '',
         summary TEXT NOT NULL,
         content TEXT DEFAULT '',
@@ -160,6 +162,8 @@ export async function initDb() {
         created_at TIMESTAMPTZ DEFAULT NOW(),
         updated_at TIMESTAMPTZ DEFAULT NOW()
       );
+      ALTER TABLE public.history_entries ADD COLUMN IF NOT EXISTS slug TEXT DEFAULT '';
+      ALTER TABLE public.history_entries ADD COLUMN IF NOT EXISTS entry_date DATE DEFAULT CURRENT_DATE;
       ALTER TABLE public.history_entries ADD COLUMN IF NOT EXISTS content TEXT DEFAULT '';
       ALTER TABLE public.history_entries ADD COLUMN IF NOT EXISTS image_caption TEXT DEFAULT '';
 
@@ -171,6 +175,19 @@ export async function initDb() {
       CREATE INDEX IF NOT EXISTS idx_editions_slug ON public.editions(slug);
       CREATE INDEX IF NOT EXISTS idx_editions_status ON public.editions(status);
       CREATE INDEX IF NOT EXISTS idx_profiles_email ON public.profiles(email);
+      CREATE INDEX IF NOT EXISTS idx_history_entries_status_published ON public.history_entries(status, published_at DESC);
+
+      -- Ensure RLS policies exist for history_entries
+      ALTER TABLE public.history_entries ENABLE ROW LEVEL SECURITY;
+      DROP POLICY IF EXISTS "Public can view published history_entries" ON public.history_entries;
+      CREATE POLICY "Public can view published history_entries"
+        ON public.history_entries FOR SELECT
+        USING (status = 'published');
+      DROP POLICY IF EXISTS "Service role full access to history_entries" ON public.history_entries;
+      CREATE POLICY "Service role full access to history_entries"
+        ON public.history_entries FOR ALL
+        USING (auth.jwt() ->> 'role' = 'service_role' OR auth.role() = 'service_role')
+        WITH CHECK (true);
     `)
 
     dbInitialized = true

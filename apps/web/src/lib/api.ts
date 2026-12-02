@@ -225,6 +225,8 @@ export async function fetchEditionBySlug(slug: string): Promise<{ edition: Editi
 export interface HistoryEntry {
   id: string
   title: string
+  slug: string
+  entryDate: string
   yearLabel?: string
   summary: string
   content?: string
@@ -232,6 +234,25 @@ export interface HistoryEntry {
   imageCaption?: string
   linkUrl?: string
   publishedDate: string
+}
+
+function normalizeHistoryEntry(item: any): HistoryEntry {
+  const entryDate =
+    item.entry_date ||
+    (item.published_at ? String(item.published_at).slice(0, 10) : new Date().toISOString().slice(0, 10))
+  return {
+    id: String(item.id),
+    title: item.title,
+    slug: item.slug || entryDate,
+    entryDate,
+    yearLabel: item.year_label || undefined,
+    summary: item.summary,
+    content: item.content || undefined,
+    imageUrl: item.image_url || undefined,
+    imageCaption: item.image_caption || undefined,
+    linkUrl: item.link_url || undefined,
+    publishedDate: item.published_at || new Date().toISOString(),
+  }
 }
 
 export async function fetchHistoryEntry(): Promise<HistoryEntry | null> {
@@ -248,17 +269,7 @@ export async function fetchHistoryEntry(): Promise<HistoryEntry | null> {
       const data = await res.json()
       const item = data?.entry
       if (item && item.title && item.summary) {
-        return {
-          id: String(item.id),
-          title: item.title,
-          yearLabel: item.year_label || undefined,
-          summary: item.summary,
-          content: item.content || undefined,
-          imageUrl: item.image_url || undefined,
-          imageCaption: item.image_caption || undefined,
-          linkUrl: item.link_url || undefined,
-          publishedDate: item.published_at || new Date().toISOString(),
-        }
+        return normalizeHistoryEntry(item)
       }
     }
   } catch (err) {
@@ -266,4 +277,51 @@ export async function fetchHistoryEntry(): Promise<HistoryEntry | null> {
   }
 
   return null
+}
+
+export async function fetchHistoryBySlug(slug: string): Promise<HistoryEntry | null> {
+  try {
+    const res = await fetch(`${CMS_URL}/api/history?slug=${encodeURIComponent(slug)}`, {
+      next: { revalidate: 60, tags: ['history', `history:${slug}`] },
+      headers: {
+        Accept: 'application/json',
+        'Cache-Control': 'no-cache',
+      },
+    })
+
+    if (res.ok) {
+      const data = await res.json()
+      const item = data?.entry
+      if (item && item.title && item.summary) {
+        return normalizeHistoryEntry(item)
+      }
+    }
+  } catch (err) {
+    console.warn(`[CMS API] Failed to fetch history entry '${slug}':`, (err as any)?.message)
+  }
+
+  return null
+}
+
+export async function fetchHistoryList(): Promise<HistoryEntry[]> {
+  try {
+    const res = await fetch(`${CMS_URL}/api/history?list=1`, {
+      next: { revalidate: 60, tags: ['history'] },
+      headers: {
+        Accept: 'application/json',
+        'Cache-Control': 'no-cache',
+      },
+    })
+
+    if (res.ok) {
+      const data = await res.json()
+      if (Array.isArray(data?.entries)) {
+        return data.entries.filter((i: any) => i && i.title && i.summary).map(normalizeHistoryEntry)
+      }
+    }
+  } catch (err) {
+    console.warn(`[CMS API] Failed to fetch history list (${CMS_URL}):`, (err as any)?.message)
+  }
+
+  return []
 }
