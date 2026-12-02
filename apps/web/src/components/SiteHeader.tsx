@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import ThemeToggle from '@/components/ThemeToggle'
 
@@ -14,6 +14,64 @@ const NAV_LINKS = [
 
 export default function SiteHeader({ section }: { section?: string | null }) {
   const [open, setOpen] = useState(false)
+  const [pendingSection, setPendingSection] = useState<string | null | undefined>(section)
+  const navRef = useRef<HTMLElement>(null)
+  const [pill, setPill] = useState<{ left: number; width: number; visible: boolean }>({
+    left: 0,
+    width: 0,
+    visible: false,
+  })
+
+  useEffect(() => {
+    setPendingSection(section)
+  }, [section])
+
+  useEffect(() => {
+    const activeSec = pendingSection
+    const navEl = navRef.current
+    if (!navEl) return
+
+    const targetLink = activeSec
+      ? (navEl.querySelector(`[data-section="${activeSec}"]`) as HTMLElement | null)
+      : null
+
+    if (!targetLink) {
+      setPill((prev) => ({ ...prev, visible: false }))
+      return
+    }
+
+    const nextRect = { left: targetLink.offsetLeft, width: targetLink.offsetWidth, visible: true }
+
+    // On route transition, start from the previously clicked pill position if available and glide to the new one
+    try {
+      const prevRaw = sessionStorage.getItem('tob-nav-pill')
+      if (prevRaw) {
+        const prev = JSON.parse(prevRaw)
+        if (typeof prev.left === 'number' && typeof prev.width === 'number' && prev.left !== nextRect.left) {
+          setPill({ left: prev.left, width: prev.width, visible: true })
+          sessionStorage.removeItem('tob-nav-pill')
+          const frame = requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              setPill(nextRect)
+            })
+          })
+          return () => cancelAnimationFrame(frame)
+        }
+      }
+    } catch { }
+
+    setPill(nextRect)
+  }, [pendingSection])
+
+  const handleDesktopNavClick = (sec: string, e: React.MouseEvent<HTMLAnchorElement>) => {
+    const el = e.currentTarget
+    const current = pill.visible ? pill : { left: el.offsetLeft, width: el.offsetWidth }
+    try {
+      sessionStorage.setItem('tob-nav-pill', JSON.stringify({ left: current.left, width: current.width }))
+    } catch { }
+    setPendingSection(sec)
+    setPill({ left: el.offsetLeft, width: el.offsetWidth, visible: true })
+  }
 
   return (
     <header className="sticky top-0 z-30 border-b border-neutral-300 dark:border-neutral-800 bg-white/95 dark:bg-[#141414]/95 backdrop-blur">
@@ -42,17 +100,32 @@ export default function SiteHeader({ section }: { section?: string | null }) {
           />
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-0.5 lg:gap-1 text-xs font-bold tracking-wider uppercase">
+        {/* Desktop Nav with Sliding Red Pill */}
+        <nav
+          ref={navRef}
+          className="relative hidden md:flex items-center gap-0.5 lg:gap-1 text-xs font-bold tracking-wider uppercase"
+        >
+          {pill.visible && (
+            <span
+              aria-hidden="true"
+              style={{
+                transform: `translate3d(${pill.left}px, 0, 0)`,
+                width: `${pill.width}px`,
+              }}
+              className="pointer-events-none absolute top-0 bottom-0 left-0 z-0 rounded-full bg-red-600 shadow-xs transition-all duration-300 ease-out"
+            />
+          )}
           {NAV_LINKS.map((l) => {
-            const isActive = section === l.section
+            const isActive = pendingSection === l.section
             return (
               <Link
                 key={l.href}
                 href={l.href}
-                className={`px-3.5 py-1.5 rounded-full transition-colors whitespace-nowrap ${
+                data-section={l.section}
+                onClick={(e) => handleDesktopNavClick(l.section, e)}
+                className={`relative z-10 px-3.5 py-1.5 rounded-full transition-colors whitespace-nowrap ${
                   isActive
-                    ? 'bg-red-600 text-white dark:bg-red-600 dark:text-white font-bold shadow-xs'
+                    ? 'text-white font-bold'
                     : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800/70 hover:text-neutral-900 dark:hover:text-white'
                 }`}
               >

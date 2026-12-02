@@ -143,7 +143,7 @@ export default function SectionHeroBlock({
 
   const SectionHeaderAndStack = (
     <div className="space-y-4">
-      <div className="relative pb-2.5 border-b border-neutral-300 dark:border-neutral-800 flex items-end justify-between overflow-hidden min-h-[52px]">
+      <div className="relative py-2 border-b border-neutral-300 dark:border-neutral-800 flex items-center justify-between overflow-hidden min-h-[60px]">
         <div className="relative z-10 flex items-center gap-3">
           <Link href={href} className="group inline-flex items-center">
             <SectionBrandHeading section={section} title={title} priority={isSectionPage} />
@@ -160,12 +160,12 @@ export default function SectionHeroBlock({
         )}
 
         <div
-          className={`absolute pointer-events-none ${
+          className={`absolute top-1/2 -translate-y-1/2 pointer-events-none ${
             section === 'explainers'
-              ? 'right-6 -top-4 w-36 h-36 sm:w-44 sm:h-44'
+              ? 'right-20 w-12 h-12 sm:w-14 sm:h-14'
               : section === 'journal'
-              ? 'left-10 -top-8 w-44 h-44 sm:w-52 sm:h-52'
-              : 'right-4 -top-6 w-36 h-36'
+              ? 'left-40 sm:left-48 w-12 h-12 sm:w-14 sm:h-14'
+              : 'right-20 w-12 h-12 sm:w-14 sm:h-14'
           }`}
         >
           <SectionWatermark section={section} className="w-full h-full" />
@@ -237,7 +237,7 @@ export default function SectionHeroBlock({
       </div>
 
       <div className="lg:hidden space-y-6">
-        <div className="relative pb-3 border-b border-neutral-300 dark:border-neutral-800 flex items-end justify-between overflow-hidden min-h-[60px]">
+        <div className="relative py-2 border-b border-neutral-300 dark:border-neutral-800 flex items-center justify-between overflow-hidden min-h-[56px]">
           {section === 'explainers' ? (
             <>
               {!isSectionPage ? (
@@ -252,10 +252,10 @@ export default function SectionHeroBlock({
               )}
               <div className="relative z-10 flex items-center gap-3">
                 <Link href={href} className="group inline-flex items-center">
-                  <SectionBrandHeading section={section} title={title} alignRight />
+                  <SectionBrandHeading section={section} title={title} alignRight priority={isSectionPage} />
                 </Link>
               </div>
-              <div className="absolute pointer-events-none right-0 -top-4 w-36 h-36">
+              <div className="absolute top-1/2 -translate-y-1/2 pointer-events-none right-2 w-12 h-12">
                 <SectionWatermark section={section} className="w-full h-full" />
               </div>
             </>
@@ -263,7 +263,7 @@ export default function SectionHeroBlock({
             <>
               <div className="relative z-10 flex items-center gap-3">
                 <Link href={href} className="group inline-flex items-center">
-                  <SectionBrandHeading section={section} title={title} />
+                  <SectionBrandHeading section={section} title={title} priority={isSectionPage} />
                 </Link>
               </div>
               {!isSectionPage && (
@@ -275,10 +275,10 @@ export default function SectionHeroBlock({
                 </Link>
               )}
               <div
-                className={`absolute pointer-events-none ${
+                className={`absolute top-1/2 -translate-y-1/2 pointer-events-none ${
                   section === 'journal'
-                    ? 'left-4 -top-6 w-36 h-36'
-                    : 'right-2 -top-6 w-32 h-32'
+                    ? 'left-36 w-12 h-12'
+                    : 'right-2 w-12 h-12'
                 }`}
               >
                 <SectionWatermark section={section} className="w-full h-full" />
