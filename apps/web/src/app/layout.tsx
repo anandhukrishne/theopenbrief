@@ -65,6 +65,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
         <link rel="icon" type="image/png" href="/favicon.png" />
+        <link rel="preconnect" href="https://admin.theopenbrief.app" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://admin.theopenbrief.app" />
+        <link rel="preconnect" href="https://bzcjkncanqovufaxiafp.supabase.co" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://bzcjkncanqovufaxiafp.supabase.co" />
         <script
           dangerouslySetInnerHTML={{
             __html: `

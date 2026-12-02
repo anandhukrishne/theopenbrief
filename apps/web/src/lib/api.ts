@@ -105,7 +105,6 @@ export async function fetchArticles(sectionFilter?: string, limit?: number): Pro
       next: { revalidate: 60, tags },
       headers: {
         Accept: 'application/json',
-        'Cache-Control': 'no-cache',
       },
     })
 
@@ -128,7 +127,6 @@ export async function fetchArticleBySlug(slug: string): Promise<Article | null> 
       next: { revalidate: 60, tags: ['articles', `article:${slug}`] },
       headers: {
         Accept: 'application/json',
-        'Cache-Control': 'no-cache',
       },
     })
 
@@ -151,7 +149,6 @@ export async function fetchArticlesByAuthor(author: string): Promise<Article[]> 
       next: { revalidate: 60, tags: ['articles', `author:${author}`] },
       headers: {
         Accept: 'application/json',
-        'Cache-Control': 'no-cache',
       },
     })
 
@@ -179,7 +176,6 @@ export async function fetchEditions(): Promise<Edition[]> {
       next: { revalidate: 3600, tags: ['editions'] },
       headers: {
         Accept: 'application/json',
-        'Cache-Control': 'no-cache',
       },
     })
 
@@ -202,7 +198,6 @@ export async function fetchEditionBySlug(slug: string): Promise<{ edition: Editi
       next: { revalidate: 3600, tags: ['editions', `edition:${slug}`] },
       headers: {
         Accept: 'application/json',
-        'Cache-Control': 'no-cache',
       },
     })
 
@@ -261,7 +256,6 @@ export async function fetchHistoryEntry(): Promise<HistoryEntry | null> {
       next: { revalidate: 60, tags: ['history'] },
       headers: {
         Accept: 'application/json',
-        'Cache-Control': 'no-cache',
       },
     })
 
@@ -285,7 +279,6 @@ export async function fetchHistoryBySlug(slug: string): Promise<HistoryEntry | n
       next: { revalidate: 60, tags: ['history', `history:${slug}`] },
       headers: {
         Accept: 'application/json',
-        'Cache-Control': 'no-cache',
       },
     })
 
@@ -309,7 +302,6 @@ export async function fetchHistoryList(): Promise<HistoryEntry[]> {
       next: { revalidate: 60, tags: ['history'] },
       headers: {
         Accept: 'application/json',
-        'Cache-Control': 'no-cache',
       },
     })
 

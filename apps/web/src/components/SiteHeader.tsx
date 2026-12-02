@@ -23,11 +23,21 @@ export default function SiteHeader({ section }: { section?: string | null }) {
           <img
             src="/logo.png"
             alt="TheOpenBrief.app"
+            width={180}
+            height={32}
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
             className="h-7 sm:h-8 w-auto object-contain dark:hidden"
           />
           <img
             src="/logo-white.png"
             alt="TheOpenBrief.app"
+            width={180}
+            height={32}
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
             className="h-7 sm:h-8 w-auto object-contain hidden dark:block"
           />
         </Link>

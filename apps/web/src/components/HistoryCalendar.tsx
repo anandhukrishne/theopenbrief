@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { HistoryEntry } from '@/lib/api'
 import ShareButton from '@/components/ShareButton'
+import CoverImage from '@/components/CoverImage'
 import { renderCaption, renderHistoryBody } from '@/components/ThisDayInHistory'
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
@@ -226,9 +227,10 @@ export default function HistoryCalendar({ entries }: { entries: HistoryEntry[] }
                 >
                   {item.imageUrl ? (
                     <>
-                      <img
+                      <CoverImage
                         src={item.imageUrl}
                         alt={item.title}
+                        monogramSize="md"
                         className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />

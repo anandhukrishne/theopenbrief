@@ -36,7 +36,17 @@ const SECTION_LOGOS: Record<string, { light: string; dark: string; alt: string }
   },
 }
 
-function SectionBrandHeading({ section, title, alignRight = false }: { section: string; title: string; alignRight?: boolean }) {
+function SectionBrandHeading({
+  section,
+  title,
+  alignRight = false,
+  priority = false,
+}: {
+  section: string
+  title: string
+  alignRight?: boolean
+  priority?: boolean
+}) {
   const logo = SECTION_LOGOS[section]
   if (logo) {
     return (
@@ -44,11 +54,21 @@ function SectionBrandHeading({ section, title, alignRight = false }: { section: 
         <img
           src={logo.light}
           alt={logo.alt}
+          width={180}
+          height={36}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+          fetchPriority={priority ? 'high' : 'auto'}
           className="h-7 sm:h-9 w-auto object-contain dark:hidden"
         />
         <img
           src={logo.dark}
           alt={logo.alt}
+          width={180}
+          height={36}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+          fetchPriority={priority ? 'high' : 'auto'}
           className="h-7 sm:h-9 w-auto object-contain hidden dark:block"
         />
       </>
@@ -126,7 +146,7 @@ export default function SectionHeroBlock({
       <div className="relative pb-2.5 border-b border-neutral-300 dark:border-neutral-800 flex items-end justify-between overflow-visible min-h-[52px]">
         <div className="relative z-10 flex items-center gap-3">
           <Link href={href} className="group inline-flex items-center">
-            <SectionBrandHeading section={section} title={title} />
+            <SectionBrandHeading section={section} title={title} priority={isSectionPage} />
           </Link>
         </div>
 

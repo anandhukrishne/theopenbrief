@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { HistoryEntry } from '@/lib/api'
 import ShareButton from '@/components/ShareButton'
+import CoverImage from '@/components/CoverImage'
 
 function renderInlineFormatting(text: string) {
   const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|~~[^~]+~~|\[[^\]]+\]\([^)]+\))/g)
@@ -211,9 +212,10 @@ export default function ThisDayInHistory({ entry }: { entry: HistoryEntry | null
         >
           {entry.imageUrl && (
             <div className="w-24 sm:w-28 aspect-[4/3] shrink-0 bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 overflow-hidden">
-              <img
+              <CoverImage
                 src={entry.imageUrl}
                 alt={entry.title}
+                monogramSize="sm"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
               />
             </div>
