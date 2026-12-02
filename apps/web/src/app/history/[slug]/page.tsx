@@ -54,7 +54,7 @@ export default async function HistorySlugPage({ params }: Props) {
         </div>
       </header>
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         <div className="mb-2.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2 font-sans text-xs uppercase tracking-wider font-bold text-red-600 dark:text-red-400">
             <span>This Day in History</span>

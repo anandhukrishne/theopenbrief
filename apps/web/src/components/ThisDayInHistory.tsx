@@ -206,10 +206,10 @@ export default function ThisDayInHistory({ entry }: { entry: HistoryEntry | null
         >
           <article
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-800 rounded-sm shadow-2xl my-auto overflow-hidden"
+            className="w-full max-w-7xl bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-800 rounded-sm shadow-2xl my-auto"
           >
             {/* Top Bar */}
-            <div className="flex items-center justify-between gap-4 px-5 sm:px-8 py-3.5 border-b border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-[#141414]/95 sticky top-0 z-10">
+            <div className="flex items-center justify-between gap-4 px-5 sm:px-8 py-3.5 border-b border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-[#141414]/95 sticky top-0 z-20">
               <div className="flex items-center gap-2 font-sans text-xs uppercase tracking-wider font-bold text-red-600 dark:text-red-400">
                 <span>This Day in History</span>
                 {entry.yearLabel && (
@@ -225,6 +225,7 @@ export default function ThisDayInHistory({ entry }: { entry: HistoryEntry | null
                   title={entry.title}
                   slug={entry.slug}
                   excerpt={entry.summary}
+                  placement="bottom"
                   url={
                     typeof window !== 'undefined'
                       ? `${window.location.origin}/history/${entry.slug}`

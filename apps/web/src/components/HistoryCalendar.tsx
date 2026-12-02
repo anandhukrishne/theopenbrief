@@ -6,7 +6,7 @@ import { HistoryEntry } from '@/lib/api'
 import ShareButton from '@/components/ShareButton'
 import { renderHistoryBody } from '@/components/ThisDayInHistory'
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 
 export default function HistoryCalendar({ entries }: { entries: HistoryEntry[] }) {
   const initialDate = useMemo(() => {
@@ -20,6 +20,8 @@ export default function HistoryCalendar({ entries }: { entries: HistoryEntry[] }
 
   const [viewMonth, setViewMonth] = useState<Date>(initialDate)
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc')
+  const [sortMenuOpen, setSortMenuOpen] = useState(false)
+  const [visibleCount, setVisibleCount] = useState(6)
   const [selectedEntry, setSelectedEntry] = useState<HistoryEntry | null>(null)
 
   useEffect(() => {
@@ -86,20 +88,59 @@ export default function HistoryCalendar({ entries }: { entries: HistoryEntry[] }
             </h2>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="relative">
             <button
               type="button"
-              onClick={() => setSortOrder((s) => (s === 'desc' ? 'asc' : 'desc'))}
-              className="px-3 py-1.5 text-xs font-sans font-semibold rounded-full border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-red-600 hover:text-red-600 dark:hover:border-red-400 dark:hover:text-red-400 transition-colors cursor-pointer"
+              onClick={() => setSortMenuOpen((v) => !v)}
+              aria-expanded={sortMenuOpen}
+              aria-label="Sort entries by date"
+              className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-sans font-semibold rounded-full border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-red-600 hover:text-red-600 dark:hover:border-red-400 dark:hover:text-red-400 transition-colors cursor-pointer"
             >
-              Sort: {sortOrder === 'desc' ? 'Newest First ↓' : 'Oldest First ↑'}
+              {/* Shawarma / Sort Menu Icon */}
+              <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="6" y1="12" x2="18" y2="12" />
+                <line x1="9" y1="18" x2="15" y2="18" />
+              </svg>
+              <span>{sortOrder === 'desc' ? 'Newest First' : 'Oldest First'}</span>
             </button>
+
+            {sortMenuOpen && (
+              <div className="absolute right-0 mt-1.5 w-40 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-lg py-1 z-30 text-xs font-sans">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSortOrder('desc')
+                    setSortMenuOpen(false)
+                  }}
+                  className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-neutral-100 dark:hover:bg-neutral-800 ${
+                    sortOrder === 'desc' ? 'font-bold text-red-600 dark:text-red-400' : 'text-neutral-700 dark:text-neutral-200'
+                  }`}
+                >
+                  <span>Newest First</span>
+                  {sortOrder === 'desc' && <span>✓</span>}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSortOrder('asc')
+                    setSortMenuOpen(false)
+                  }}
+                  className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-neutral-100 dark:hover:bg-neutral-800 ${
+                    sortOrder === 'asc' ? 'font-bold text-red-600 dark:text-red-400' : 'text-neutral-700 dark:text-neutral-200'
+                  }`}
+                >
+                  <span>Oldest First</span>
+                  {sortOrder === 'asc' && <span>✓</span>}
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Calendar Grid (7 cols) */}
-          <div className="lg:col-span-7 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#161616] rounded-sm p-4 sm:p-5">
+          {/* Compact Calendar Grid (5 cols) */}
+          <div className="lg:col-span-5 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#161616] rounded-sm p-4">
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-neutral-200 dark:border-neutral-800">
               <h3 className="text-sm sm:text-base font-bold text-neutral-900 dark:text-neutral-100">
                 {monthLabel}
@@ -174,34 +215,52 @@ export default function HistoryCalendar({ entries }: { entries: HistoryEntry[] }
             </div>
           </div>
 
-          {/* Date-Sorted List (5 cols) */}
-          <div className="lg:col-span-5 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#161616] rounded-sm p-4 sm:p-5 divide-y divide-neutral-200 dark:divide-neutral-800 max-h-[420px] overflow-y-auto">
-            {sortedEntries.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setSelectedEntry(item)}
-                className="w-full text-left py-3 first:pt-0 last:pb-0 flex items-center gap-3 group cursor-pointer"
-              >
-                <div className="w-11 h-11 rounded-full overflow-hidden border border-neutral-300 dark:border-neutral-700 bg-neutral-900 text-white flex items-center justify-center shrink-0">
+          {/* Date-Sorted Square Cards (7 cols, max 6 visible at a time) */}
+          <div className="lg:col-span-7 space-y-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {sortedEntries.slice(0, visibleCount).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSelectedEntry(item)}
+                  className="group relative aspect-square border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#161616] rounded-sm overflow-hidden text-left flex flex-col justify-end p-3 hover:border-red-600 dark:hover:border-red-400 transition-colors cursor-pointer"
+                >
                   {item.imageUrl ? (
-                    <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                    <>
+                      <img
+                        src={item.imageUrl}
+                        alt={item.title}
+                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
+                    </>
                   ) : (
-                    <span className="text-[10px] font-bold">TOB</span>
+                    <div className="absolute inset-0 bg-neutral-900 dark:bg-neutral-800" />
                   )}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 text-[10px] font-sans font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
-                    <span>{item.entryDate}</span>
-                    {item.yearLabel && <span className="text-neutral-400">• {item.yearLabel}</span>}
+
+                  <div className="relative z-10 space-y-0.5">
+                    <div className="text-[10px] font-sans font-bold uppercase tracking-wider text-red-400 truncate">
+                      {item.yearLabel || item.entryDate}
+                    </div>
+                    <h4 className="text-xs sm:text-sm font-bold text-white leading-snug line-clamp-2 group-hover:underline">
+                      {item.title}
+                    </h4>
                   </div>
-                  <h4 className="text-sm font-bold text-neutral-900 dark:text-neutral-100 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors line-clamp-1">
-                    {item.title}
-                  </h4>
-                  <p className="text-xs text-neutral-500 dark:text-neutral-400 line-clamp-1">{item.summary}</p>
-                </div>
-              </button>
-            ))}
+                </button>
+              ))}
+            </div>
+
+            {sortedEntries.length > visibleCount && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((c) => c + 6)}
+                  className="px-4 py-1.5 text-xs font-sans font-semibold rounded-full border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-red-600 hover:text-red-600 dark:hover:border-red-400 dark:hover:text-red-400 transition-colors cursor-pointer"
+                >
+                  Show more +
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -217,9 +276,9 @@ export default function HistoryCalendar({ entries }: { entries: HistoryEntry[] }
         >
           <article
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-800 rounded-sm shadow-2xl my-auto overflow-hidden"
+            className="w-full max-w-7xl bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-800 rounded-sm shadow-2xl my-auto"
           >
-            <div className="flex items-center justify-between gap-4 px-5 sm:px-8 py-3.5 border-b border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-[#141414]/95 sticky top-0 z-10">
+            <div className="flex items-center justify-between gap-4 px-5 sm:px-8 py-3.5 border-b border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-[#141414]/95 sticky top-0 z-20">
               <div className="flex items-center gap-2 font-sans text-xs uppercase tracking-wider font-bold text-red-600 dark:text-red-400">
                 <span>This Day in History</span>
                 {selectedEntry.yearLabel && (
@@ -235,6 +294,7 @@ export default function HistoryCalendar({ entries }: { entries: HistoryEntry[] }
                   title={selectedEntry.title}
                   slug={selectedEntry.slug}
                   excerpt={selectedEntry.summary}
+                  placement="bottom"
                   url={
                     typeof window !== 'undefined'
                       ? `${window.location.origin}/history/${selectedEntry.slug}`

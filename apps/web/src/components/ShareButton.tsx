@@ -7,9 +7,10 @@ interface ShareButtonProps {
   slug: string
   excerpt?: string
   url?: string
+  placement?: 'top' | 'bottom'
 }
 
-export default function ShareButton({ title, slug, excerpt, url }: ShareButtonProps) {
+export default function ShareButton({ title, slug, excerpt, url, placement = 'top' }: ShareButtonProps) {
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const [canNativeShare, setCanNativeShare] = useState(false)
@@ -101,13 +102,19 @@ export default function ShareButton({ title, slug, excerpt, url }: ShareButtonPr
       onMouseLeave={handleMouseLeave}
       className="relative inline-flex items-center"
     >
-      {/* Floating Facebook-style Pop-Up Share Tray */}
+      {/* Floating Pop-Up Share Tray */}
       <div
         role="menu"
         aria-label="Share options"
-        className={`absolute bottom-full left-0 sm:left-auto sm:right-0 mb-2.5 z-30 max-w-[calc(100vw-2rem)] flex items-center gap-1.5 p-1.5 rounded-xl bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-700 shadow-xl transition-all duration-200 ease-out origin-bottom-left sm:origin-bottom-right ${open
+        className={`absolute ${
+          placement === 'bottom'
+            ? 'top-full right-0 mt-2.5 origin-top-right'
+            : 'bottom-full left-0 sm:left-auto sm:right-0 mb-2.5 origin-bottom-left sm:origin-bottom-right'
+        } z-50 max-w-[calc(100vw-2rem)] flex items-center gap-1.5 p-1.5 rounded-xl bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-700 shadow-xl transition-all duration-200 ease-out ${open
             ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
-            : 'opacity-0 translate-y-2 scale-95 pointer-events-none'
+            : placement === 'bottom'
+              ? 'opacity-0 -translate-y-2 scale-95 pointer-events-none'
+              : 'opacity-0 translate-y-2 scale-95 pointer-events-none'
           }`}
       >
         {/* 1. Copy Title + Link (Default Card Copy) */}
