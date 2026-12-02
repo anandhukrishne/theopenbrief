@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { HistoryEntry } from '@/lib/api'
 import ShareButton from '@/components/ShareButton'
 import CoverImage from '@/components/CoverImage'
-import { renderCaption, renderHistoryBody } from '@/components/ThisDayInHistory'
+import { renderCaption, renderHistoryBody } from '@/lib/historyMarkup'
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 

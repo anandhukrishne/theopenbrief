@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { fetchHistoryBySlug } from '@/lib/api'
 import ThemeToggle from '@/components/ThemeToggle'
 import ShareButton from '@/components/ShareButton'
-import { renderCaption, renderHistoryBody } from '@/components/ThisDayInHistory'
+import { renderCaption, renderHistoryBody } from '@/lib/historyMarkup'
 
 export const revalidate = 60
 

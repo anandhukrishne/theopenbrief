@@ -22,11 +22,11 @@ export default function SectionWatermark({ section, className = '' }: SectionWat
     case 'journal':
       return (
         <div className={`pointer-events-none select-none z-0 ${className}`}>
-          {/* Clean minimalist plus symbol - visible in both light & dark mode */}
+          {/* Clean minimalist plus symbol - subtle watermark in both light & dark mode */}
           <svg
             viewBox="0 0 300 300"
             xmlns="http://www.w3.org/2000/svg"
-            className="w-full h-full text-rose-400 fill-rose-400 opacity-60 dark:text-rose-300 dark:fill-rose-300 dark:opacity-85"
+            className="w-full h-full text-rose-400 fill-rose-400 opacity-35 dark:text-rose-400 dark:fill-rose-400 dark:opacity-25"
           >
             {/* Vertical bar */}
             <rect x="130" y="40" width="40" height="220" rx="4" fill="currentColor" fillOpacity="0.4" />

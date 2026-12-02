@@ -143,7 +143,7 @@ export default function SectionHeroBlock({
 
   const SectionHeaderAndStack = (
     <div className="space-y-4">
-      <div className="relative pb-2.5 border-b border-neutral-300 dark:border-neutral-800 flex items-end justify-between overflow-visible min-h-[52px]">
+      <div className="relative pb-2.5 border-b border-neutral-300 dark:border-neutral-800 flex items-end justify-between overflow-hidden min-h-[52px]">
         <div className="relative z-10 flex items-center gap-3">
           <Link href={href} className="group inline-flex items-center">
             <SectionBrandHeading section={section} title={title} priority={isSectionPage} />
@@ -172,7 +172,7 @@ export default function SectionHeroBlock({
         </div>
       </div>
 
-      <div className="space-y-4">
+      <div className="relative z-10 space-y-4">
         {companionArticles.length > 0 ? (
           companionArticles.map((art) => (
             <article
@@ -289,7 +289,7 @@ export default function SectionHeroBlock({
 
         {FeaturedArticleCard}
 
-        <div className="space-y-4">
+        <div className="relative z-10 space-y-4">
           {companionArticles.length > 0 ? (
             companionArticles.map((art) => (
               <article
