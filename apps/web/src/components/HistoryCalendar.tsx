@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { HistoryEntry } from '@/lib/api'
 import ShareButton from '@/components/ShareButton'
-import { renderHistoryBody } from '@/components/ThisDayInHistory'
+import { renderCaption, renderHistoryBody } from '@/components/ThisDayInHistory'
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 
@@ -79,14 +79,9 @@ export default function HistoryCalendar({ entries }: { entries: HistoryEntry[] }
     <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-10">
       <div className="border-t border-neutral-300 dark:border-neutral-800 pt-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <span className="text-[10px] font-sans font-bold uppercase tracking-widest text-red-600 dark:text-red-400 block">
-              Archive by Date
-            </span>
-            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50">
-              This Day in History Calendar
-            </h2>
-          </div>
+          <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50">
+            This Day in History Calendar
+          </h2>
 
           <div className="relative">
             <button
@@ -150,24 +145,28 @@ export default function HistoryCalendar({ entries }: { entries: HistoryEntry[] }
                   type="button"
                   onClick={() => setViewMonth(new Date(year, month - 1, 1))}
                   aria-label="Previous month"
-                  className="w-7 h-7 rounded-full border border-neutral-200 dark:border-neutral-700 flex items-center justify-center text-sm text-neutral-600 dark:text-neutral-300 hover:border-red-600 hover:text-red-600 transition-colors cursor-pointer"
+                  className="w-7 h-7 rounded-full border border-neutral-300 dark:border-neutral-600 flex items-center justify-center text-neutral-800 dark:text-neutral-100 hover:border-red-600 hover:text-red-600 dark:hover:border-red-400 dark:hover:text-red-400 transition-colors cursor-pointer"
                 >
-                  ‹
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="15 18 9 12 15 6" />
+                  </svg>
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewMonth(new Date(year, month + 1, 1))}
                   aria-label="Next month"
-                  className="w-7 h-7 rounded-full border border-neutral-200 dark:border-neutral-700 flex items-center justify-center text-sm text-neutral-600 dark:text-neutral-300 hover:border-red-600 hover:text-red-600 transition-colors cursor-pointer"
+                  className="w-7 h-7 rounded-full border border-neutral-300 dark:border-neutral-600 flex items-center justify-center text-neutral-800 dark:text-neutral-100 hover:border-red-600 hover:text-red-600 dark:hover:border-red-400 dark:hover:text-red-400 transition-colors cursor-pointer"
                 >
-                  ›
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
                 </button>
               </div>
             </div>
 
             <div className="grid grid-cols-7 gap-1 text-center mb-1.5">
-              {WEEKDAYS.map((wd) => (
-                <div key={wd} className="text-[10px] font-sans font-bold uppercase tracking-wider text-neutral-400 py-1">
+              {WEEKDAYS.map((wd, idx) => (
+                <div key={idx} className="text-[11px] font-sans font-extrabold uppercase tracking-wider text-neutral-700 dark:text-neutral-200 py-1">
                   {wd}
                 </div>
               ))}
@@ -272,13 +271,13 @@ export default function HistoryCalendar({ entries }: { entries: HistoryEntry[] }
           aria-modal="true"
           aria-label={selectedEntry.title}
           onClick={() => setSelectedEntry(null)}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs overflow-y-auto p-3 sm:p-6 md:p-10 flex items-start justify-center"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs px-0 sm:px-6 flex items-stretch justify-center"
         >
           <article
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-7xl bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-800 rounded-sm shadow-2xl my-auto"
+            className="w-full max-w-7xl h-full max-h-screen flex flex-col bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border-x border-neutral-200 dark:border-neutral-800 shadow-2xl"
           >
-            <div className="flex items-center justify-between gap-4 px-5 sm:px-8 py-3.5 border-b border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-[#141414]/95 sticky top-0 z-20">
+            <div className="shrink-0 flex items-center justify-between gap-4 px-5 sm:px-8 py-3.5 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141414] z-30">
               <div className="flex items-center gap-2 font-sans text-xs uppercase tracking-wider font-bold text-red-600 dark:text-red-400">
                 <span>This Day in History</span>
                 {selectedEntry.yearLabel && (
@@ -315,7 +314,7 @@ export default function HistoryCalendar({ entries }: { entries: HistoryEntry[] }
               </div>
             </div>
 
-            <div className="px-5 sm:px-8 py-6 sm:py-8">
+            <div className="flex-1 overflow-y-auto px-5 sm:px-8 py-6 sm:py-8">
               <h1 className="text-3xl sm:text-5xl font-extrabold leading-[1.1] text-neutral-900 dark:text-neutral-50 tracking-tight mb-3">
                 {selectedEntry.title}
               </h1>
@@ -333,7 +332,7 @@ export default function HistoryCalendar({ entries }: { entries: HistoryEntry[] }
                   </div>
                   {selectedEntry.imageCaption && (
                     <figcaption className="mt-2 text-xs font-sans text-neutral-500 dark:text-neutral-400 text-center font-medium">
-                      {selectedEntry.imageCaption}
+                      {renderCaption(selectedEntry.imageCaption)}
                     </figcaption>
                   )}
                 </figure>

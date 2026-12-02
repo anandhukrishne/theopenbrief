@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { fetchHistoryBySlug } from '@/lib/api'
 import ThemeToggle from '@/components/ThemeToggle'
 import ShareButton from '@/components/ShareButton'
-import { renderHistoryBody } from '@/components/ThisDayInHistory'
+import { renderCaption, renderHistoryBody } from '@/components/ThisDayInHistory'
 
 export const revalidate = 60
 
@@ -90,7 +90,7 @@ export default async function HistorySlugPage({ params }: Props) {
             </div>
             {entry.imageCaption && (
               <figcaption className="mt-2 text-xs font-sans text-neutral-500 dark:text-neutral-400 text-center font-medium">
-                {entry.imageCaption}
+                {renderCaption(entry.imageCaption)}
               </figcaption>
             )}
           </figure>

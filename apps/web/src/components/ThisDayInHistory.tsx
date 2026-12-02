@@ -47,6 +47,44 @@ function renderInlineFormatting(text: string) {
   })
 }
 
+export function renderCaption(raw: string) {
+  // Safely parse <a href="...">label</a> or Markdown [label](url) without dangerouslySetInnerHTML
+  const tokenRegex = /(<a\s+[^>]*href=["']([^"']+)["'][^>]*>(.*?)<\/a>|\[([^\]]+)\]\(([^)]+)\))/gi
+  const nodes: React.ReactNode[] = []
+  let lastIndex = 0
+  let match: RegExpExecArray | null
+
+  while ((match = tokenRegex.exec(raw)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(raw.slice(lastIndex, match.index))
+    }
+    const href = match[2] || match[5]
+    const label = (match[3] || match[4] || '').replace(/<[^>]+>/g, '')
+    if (href && /^https?:\/\//i.test(href)) {
+      nodes.push(
+        <a
+          key={match.index}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline hover:text-red-600 dark:hover:text-red-400 transition-colors"
+        >
+          {label || href}
+        </a>
+      )
+    } else {
+      nodes.push(label)
+    }
+    lastIndex = tokenRegex.lastIndex
+  }
+
+  if (lastIndex < raw.length) {
+    nodes.push(raw.slice(lastIndex))
+  }
+
+  return nodes.length > 0 ? nodes : raw
+}
+
 export function renderHistoryBody(rawContent: string) {
   const normalized = rawContent.replace(/\r\n/g, '\n').replace(/\r/g, '\n')
   const rawBlocks = normalized.split(/\n{2,}/)
@@ -195,21 +233,21 @@ export default function ThisDayInHistory({ entry }: { entry: HistoryEntry | null
         </button>
       </div>
 
-      {/* ── Pop-up Article Card (same max-w-3xl dimensions & typography as Article Page) ── */}
+      {/* ── Pop-up Article Card (fixed header + scrollable body) ── */}
       {open && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={entry.title}
           onClick={() => setOpen(false)}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs overflow-y-auto p-3 sm:p-6 md:p-10 flex items-start justify-center"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs px-0 sm:px-6 flex items-stretch justify-center"
         >
           <article
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-7xl bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-800 rounded-sm shadow-2xl my-auto"
+            className="w-full max-w-7xl h-full max-h-screen flex flex-col bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border-x border-neutral-200 dark:border-neutral-800 shadow-2xl"
           >
-            {/* Top Bar */}
-            <div className="flex items-center justify-between gap-4 px-5 sm:px-8 py-3.5 border-b border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-[#141414]/95 sticky top-0 z-20">
+            {/* Fixed Modal Header */}
+            <div className="shrink-0 flex items-center justify-between gap-4 px-5 sm:px-8 py-3.5 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141414] z-30">
               <div className="flex items-center gap-2 font-sans text-xs uppercase tracking-wider font-bold text-red-600 dark:text-red-400">
                 <span>This Day in History</span>
                 {entry.yearLabel && (
@@ -246,8 +284,8 @@ export default function ThisDayInHistory({ entry }: { entry: HistoryEntry | null
               </div>
             </div>
 
-            {/* Article Content (same editorial dimensions & spacing as /articles/[slug]) */}
-            <div className="px-5 sm:px-8 py-6 sm:py-8">
+            {/* Scrollable Article Content */}
+            <div className="flex-1 overflow-y-auto px-5 sm:px-8 py-6 sm:py-8">
               <h1 className="text-3xl sm:text-5xl font-extrabold leading-[1.1] text-neutral-900 dark:text-neutral-50 tracking-tight mb-3">
                 {entry.title}
               </h1>
@@ -269,7 +307,7 @@ export default function ThisDayInHistory({ entry }: { entry: HistoryEntry | null
                   </div>
                   {entry.imageCaption && (
                     <figcaption className="mt-2 text-xs font-sans text-neutral-500 dark:text-neutral-400 text-center font-medium">
-                      {entry.imageCaption}
+                      {renderCaption(entry.imageCaption)}
                     </figcaption>
                   )}
                 </figure>
