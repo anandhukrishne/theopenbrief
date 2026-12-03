@@ -143,10 +143,10 @@ export default async function HomePage() {
 
         {/* ── Top Publication Lead: Story of the Day & Top Picks ── */}
         {heroArticle && (
-          <section className="py-6 sm:py-8 border-b border-neutral-300 dark:border-neutral-800">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+          <section className="py-3 sm:py-5 border-b border-neutral-300 dark:border-neutral-800">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10">
               {/* Left Side: Story of the day */}
-              <div className="lg:col-span-7 space-y-2.5">
+              <div className="lg:col-span-7 space-y-1">
                 <div className="text-[10px] font-bold text-red-600 dark:text-red-500 uppercase tracking-widest font-sans leading-none">
                   Story of the day
                 </div>
@@ -156,7 +156,7 @@ export default async function HomePage() {
                     {heroArticle.title}
                   </h1>
                   {heroArticle.excerpt && (
-                    <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 mt-1.5 line-clamp-2">
+                    <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 mt-0.5 line-clamp-2">
                       {heroArticle.excerpt}
                     </p>
                   )}
@@ -185,7 +185,7 @@ export default async function HomePage() {
 
                 <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
                   {topPicks.map((pick, i) => (
-                    <div key={pick.id || i} className="py-3.5 first:pt-2 last:pb-0 flex gap-3.5 items-center">
+                    <div key={pick.id || i} className="py-2 first:pt-1 last:pb-0 flex gap-3.5 items-center">
                       <Link
                         href={`/articles/${pick.slug}`}
                         prefetch={false}
@@ -199,8 +199,8 @@ export default async function HomePage() {
                         />
                       </Link>
 
-                      <div className="flex-1 min-w-0 space-y-1">
-                        <span className="text-[10px] font-sans font-bold uppercase text-red-600 dark:text-red-400 block">
+                      <div className="flex-1 min-w-0 space-y-0.5">
+                        <span className="text-[10px] font-sans font-bold uppercase text-red-600 dark:text-red-400 block leading-none">
                           {getSectionLabel(pick.section)}
                         </span>
                         <Link href={`/articles/${pick.slug}`} prefetch={false}>
@@ -209,7 +209,7 @@ export default async function HomePage() {
                           </h3>
                         </Link>
                         {pick.excerpt && (
-                          <p className="text-xs text-neutral-600 dark:text-neutral-400 line-clamp-2 leading-relaxed">
+                          <p className="text-xs text-neutral-600 dark:text-neutral-400 line-clamp-2 leading-snug">
                             {pick.excerpt}
                           </p>
                         )}

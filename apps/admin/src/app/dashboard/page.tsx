@@ -2694,12 +2694,12 @@ export default function Dashboard() {
                   <span>
                     Developed by{' '}
                     <a
-                      href="https://anandhukrishne.tech"
+                      href="https://anandhukrishne.github.io"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-slate-600 dark:text-slate-300 hover:text-black dark:hover:text-white transition-colors underline"
                     >
-                      45 STUDioS
+                      AnandhuKrishne
                     </a>
                   </span>
                   <span>•</span>

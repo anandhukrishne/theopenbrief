@@ -96,8 +96,8 @@ export default function SectionHeroBlock({
   const companionArticles = articles.slice(1, 3)
 
   const FeaturedArticleCard = (
-    <article className="relative z-10 space-y-2">
-      <Link href={`/articles/${leadArticle.slug}`} prefetch={false} className="group block space-y-2">
+    <article className="relative z-10 space-y-1.5">
+      <Link href={`/articles/${leadArticle.slug}`} prefetch={false} className="group block space-y-1.5">
         <div className="w-full aspect-[16/9] overflow-hidden rounded-xs bg-neutral-200 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700">
           <CoverImage
             src={leadArticle.coverImage}
@@ -118,7 +118,7 @@ export default function SectionHeroBlock({
         </p>
       )}
 
-      <div className="pt-0.5 flex items-center justify-between gap-3 text-xs font-sans text-neutral-500 dark:text-neutral-400 font-medium">
+      <div className="pt-0 flex items-center justify-between gap-3 text-xs font-sans text-neutral-500 dark:text-neutral-400 font-medium">
         <Link
           href={`/authors/${getAuthorSlug(leadArticle.authorName)}`}
           prefetch={false}
@@ -192,7 +192,7 @@ export default function SectionHeroBlock({
                 />
               </Link>
 
-              <div className="flex-1 min-w-0 space-y-1.5">
+              <div className="flex-1 min-w-0 space-y-0.5">
                 <Link href={`/articles/${art.slug}`} prefetch={false}>
                   <h4 className="text-sm sm:text-base font-bold leading-snug text-neutral-900 dark:text-neutral-100 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors line-clamp-2">
                     {art.title}
@@ -221,7 +221,7 @@ export default function SectionHeroBlock({
   )
 
   return (
-    <section className="relative py-5 sm:py-8 border-b border-neutral-300 dark:border-neutral-800">
+    <section className="relative py-3.5 sm:py-6 border-b border-neutral-300 dark:border-neutral-800">
       <div className="hidden lg:grid lg:grid-cols-12 gap-10 items-start">
         {layout === 'featured-left' ? (
           <>
@@ -308,7 +308,7 @@ export default function SectionHeroBlock({
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                   />
                 </Link>
-                <div className="flex-1 min-w-0 space-y-1.5">
+                <div className="flex-1 min-w-0 space-y-0.5">
                   <Link href={`/articles/${art.slug}`} prefetch={false}>
                     <h4 className="text-sm sm:text-base font-bold leading-snug text-neutral-900 dark:text-neutral-100 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors line-clamp-2">
                       {art.title}

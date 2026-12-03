@@ -14,7 +14,7 @@ export default function TechPage() {
       title="TechnoBrief"
       href="/tech"
       layout="featured-left"
-      emptyDescription="No articles published in TechnoBrief yet. Check back soon for engineering breakdowns."
+      emptyDescription="No articles published in TechnoBrief yet."
     />
   )
 }

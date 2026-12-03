@@ -14,7 +14,7 @@ export default function JournalPage() {
       title="OpenBrief Plus"
       href="/journal"
       layout="featured-right"
-      emptyDescription="No stories have been published in OpenBrief Plus yet. Check back soon for essays and dispatches."
+      emptyDescription="No stories have been published in OpenBrief Plus yet."
     />
   )
 }

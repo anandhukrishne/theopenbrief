@@ -63,11 +63,11 @@ export default function HomeNav() {
 
       {/* Mobile drawer */}
       {open && (
-        <div className="md:hidden border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141414] px-3 py-3 flex flex-col gap-1.5">
+        <div className="md:hidden border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141414] px-3 py-2 flex flex-col gap-0.5">
           <Link
             href="/"
             onClick={() => setOpen(false)}
-            className="text-sm font-bold tracking-wider uppercase px-5 py-3 rounded-full bg-red-600 text-white shadow-xs transition-colors"
+            className="text-sm font-bold tracking-wider uppercase px-4 py-2 rounded-full bg-red-600 text-white shadow-xs transition-colors"
           >
             HOME
           </Link>
@@ -76,7 +76,7 @@ export default function HomeNav() {
               key={l.href}
               href={l.href}
               onClick={() => setOpen(false)}
-              className="text-sm font-bold tracking-wider uppercase px-5 py-3 rounded-full text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/70 transition-colors"
+              className="text-sm font-bold tracking-wider uppercase px-4 py-2 rounded-full text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/70 transition-colors"
             >
               {l.label}
             </Link>

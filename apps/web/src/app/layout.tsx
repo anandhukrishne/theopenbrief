@@ -122,18 +122,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                       </svg>
                     </a>
                     <Link
-                      href="/download"
-                      aria-label="Download App"
-                      title="Download App"
-                      className="w-8 h-8 rounded-full border border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:text-red-600 dark:hover:text-red-400 hover:border-red-600 dark:hover:border-red-400 transition-colors"
-                    >
-                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                        <polyline points="7 10 12 15 17 10" />
-                        <line x1="12" y1="15" x2="12" y2="3" />
-                      </svg>
-                    </Link>
-                    <Link
                       href="/rss"
                       aria-label="RSS Feed"
                       title="RSS Feed"
@@ -240,12 +228,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   <span>
                     Developed by{' '}
                     <a
-                      href="https://anandhukrishne.tech"
+                      href="https://anandhukrishne.github.io"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white underline transition-colors"
                     >
-                      45 STUDioS
+                      AnandhuKrishne
                     </a>
                   </span>
                 </div>
@@ -265,10 +253,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
 
             {/* ── Mobile Layout (< lg) ── */}
-            <div className="block lg:hidden space-y-6">
+            <div className="block lg:hidden space-y-4">
 
               {/* Brand Section */}
-              <div className="space-y-3 text-left px-2">
+              <div className="space-y-2 text-left px-2">
                 <Link href="/" className="inline-block">
                   <img src="/tob-mark.png" alt="TheOpenBrief" className="h-8 w-auto object-contain dark:hidden" />
                   <img src="/tob-mark-white.png" alt="TheOpenBrief" className="h-8 w-auto object-contain hidden dark:block" />
@@ -277,8 +265,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   An independent publication dedicated to in-depth visual explainers, movie and show reviews, and recent technological advancements.
                 </p>
 
-                {/* 4 Quick Editorial Icons: WhatsApp Channel, Download, RSS, Email */}
-                <div className="flex items-center gap-2.5 pt-1">
+                {/* 3 Quick Editorial Icons: WhatsApp Channel, RSS, Email */}
+                <div className="flex items-center gap-2.5">
                   <a
                     href="https://whatsapp.com/channel/0029VbE7ysZLCoX22KRwnq1t"
                     target="_blank"
@@ -291,18 +279,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                       <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.828 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.328-1.766-.656-3.094-1.344-5.109-4.484-5.266-4.688-.156-.203-1.25-1.672-1.25-3.188 0-1.516.797-2.266 1.078-2.578.281-.313.609-.391.813-.391.203 0 .406.016.578.016.188 0 .438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.297.5-.156.172-.328.391-.469.516-.156.141-.313.297-.141.594.172.297.766 1.266 1.656 2.047 1.141 1.016 2.094 1.328 2.391 1.484.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.141.266.109 1.719.813 2.016.953.297.141.484.219.563.344.078.125.078.719-.172 1.422z" />
                     </svg>
                   </a>
-                  <Link
-                    href="/download"
-                    aria-label="Download App"
-                    title="Download App"
-                    className="w-8 h-8 rounded-full border border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:text-red-600 dark:hover:text-red-400 hover:border-red-600 dark:hover:border-red-400 transition-colors"
-                  >
-                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                      <polyline points="7 10 12 15 17 10" />
-                      <line x1="12" y1="15" x2="12" y2="3" />
-                    </svg>
-                  </Link>
                   <Link
                     href="/rss"
                     aria-label="RSS Feed"
@@ -330,13 +306,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </div>
 
               {/* 12-col grid (5 cols Sections, 7 cols Contact Us so email never wraps awkwardly) */}
-              <div className="grid grid-cols-12 gap-4 text-left px-2 pt-5 border-t border-neutral-200 dark:border-neutral-800">
+              <div className="grid grid-cols-12 gap-4 text-left px-2 pt-3.5 border-t border-neutral-200 dark:border-neutral-800">
                 {/* Sections Column */}
-                <div className="col-span-5 space-y-3">
+                <div className="col-span-5 space-y-1.5">
                   <span className="text-[11px] font-sans font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 block">
                     Sections
                   </span>
-                  <ul className="flex flex-col space-y-2 text-xs font-medium text-neutral-700 dark:text-neutral-300">
+                  <ul className="flex flex-col space-y-1 text-xs font-medium text-neutral-700 dark:text-neutral-300">
                     <li>
                       <Link href="/journal" className="hover:text-red-600 dark:hover:text-red-400 transition-colors">
                         OpenBrief Plus
@@ -371,13 +347,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </div>
 
                 {/* Contact Us Column */}
-                <div className="col-span-7 space-y-3">
+                <div className="col-span-7 space-y-1.5">
                   <span className="text-[11px] font-sans font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 block">
                     Contact Us
                   </span>
-                  <div className="text-xs font-sans space-y-2.5">
+                  <div className="text-xs font-sans space-y-1.5">
                     <div>
-                      <span className="text-neutral-400 dark:text-neutral-500 block mb-1">Editorial Desk:</span>
+                      <span className="text-neutral-400 dark:text-neutral-500 block">Editorial Desk:</span>
                       <a
                         href="mailto:support1@theopenbrief.app"
                         className="font-medium text-neutral-900 dark:text-neutral-100 hover:underline block text-[11px] sm:text-xs whitespace-nowrap"
@@ -385,7 +361,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         support1@theopenbrief.app
                       </a>
                     </div>
-                    <div className="flex flex-col gap-1.5 pt-1 text-neutral-600 dark:text-neutral-400 font-medium">
+                    <div className="flex flex-col gap-1 pt-0.5 text-neutral-600 dark:text-neutral-400 font-medium">
                       <Link href="/about" className="hover:text-black dark:hover:text-white transition-colors underline">
                         About
                       </Link>
@@ -403,7 +379,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </div>
 
               {/* Mobile Legal Links & Copyright */}
-              <div className="pt-4 border-t border-neutral-200 dark:border-neutral-800 space-y-3 text-xs font-sans text-neutral-500 dark:text-neutral-400 px-4 text-center font-medium">
+              <div className="pt-3 border-t border-neutral-200 dark:border-neutral-800 space-y-2 text-xs font-sans text-neutral-500 dark:text-neutral-400 px-4 text-center font-medium">
                 <div className="flex items-center justify-center gap-6">
                   <Link href="/privacy" className="hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors">
                     Privacy
@@ -415,7 +391,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     RSS
                   </Link>
                 </div>
-                <div className="flex flex-col items-center gap-1 pt-1">
+                <div className="flex flex-col items-center gap-0.5">
                   <p>© {currentYear} TheOpenBrief. All rights reserved.</p>
                   <div className="flex items-center justify-center gap-2 text-neutral-400 text-[11px]">
                     <span>Global</span>
@@ -423,12 +399,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <span>
                       Developed by{' '}
                       <a
-                        href="https://anandhukrishne.tech"
+                        href="https://anandhukrishne.github.io"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white underline transition-colors"
                       >
-                        45 STUDioS
+                        AnandhuKrishne
                       </a>
                     </span>
                   </div>

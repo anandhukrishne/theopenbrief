@@ -19,7 +19,7 @@ export default async function GeneralPage() {
         title="General"
         href="/general"
         layout="featured-left"
-        emptyDescription="No general articles published yet. Check back soon."
+        emptyDescription="No general articles published yet."
       />
       <HistoryCalendar entries={historyEntries} />
     </>

@@ -14,7 +14,7 @@ export default function ExplainersPage() {
       title="TOB Explainers"
       href="/explainers"
       layout="featured-left"
-      emptyDescription="No explainers have been published yet. Check back soon for structural breakdowns."
+      emptyDescription="No explainers have been published yet."
     />
   )
 }

@@ -338,14 +338,19 @@ export default async function ArticlePage({ params }: Props) {
           {/* ── Left / Center Column: Article Body (col-span-8) ── */}
           <article className="lg:col-span-8 max-w-3xl">
             {/* Section Breadcrumbs */}
-            <nav className="mb-2.5 flex items-center gap-2 font-sans text-xs uppercase tracking-wider text-neutral-400 font-medium">
-              <Link href="/" className="hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors">
-                Home
-              </Link>
-              <span>/</span>
-              <Link href={sectionMeta.href} className="font-bold text-red-600 dark:text-red-400 hover:underline">
-                {sectionMeta.name}
-              </Link>
+            <nav className="mb-2.5 flex items-center justify-between gap-2 font-sans text-xs uppercase tracking-wider text-neutral-400 font-medium">
+              <div className="flex items-center gap-2">
+                <Link href="/" className="hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors">
+                  Home
+                </Link>
+                <span>/</span>
+                <Link href={sectionMeta.href} className="font-bold text-red-600 dark:text-red-400 hover:underline">
+                  {sectionMeta.name}
+                </Link>
+              </div>
+              <div className="sm:hidden">
+                <ShareButton title={article.title} slug={article.slug} excerpt={article.excerpt} placement="bottom" />
+              </div>
             </nav>
 
             {/* Primary Headline */}
@@ -355,13 +360,13 @@ export default async function ArticlePage({ params }: Props) {
 
             {/* Standfirst / Excerpt in Literary Serif */}
             {article.excerpt && (
-              <p className="text-lg sm:text-xl text-neutral-600 dark:text-neutral-300 font-serif italic leading-relaxed mb-4 border-l-2 border-red-600 dark:border-red-400 pl-4">
+              <p className="text-lg sm:text-xl text-neutral-600 dark:text-neutral-300 font-serif italic leading-relaxed mb-2.5 border-l-2 border-red-600 dark:border-red-400 pl-4">
                 {article.excerpt}
               </p>
             )}
 
             {/* Byline Strip (Author link, published date, read time) */}
-            <div className="flex flex-wrap items-center justify-between gap-4 py-2 mb-5 border-y border-neutral-200 dark:border-neutral-800 text-xs font-sans text-neutral-500 dark:text-neutral-400 font-medium">
+            <div className="flex flex-wrap items-center justify-between gap-4 py-2 mb-3.5 border-y border-neutral-200 dark:border-neutral-800 text-xs font-sans text-neutral-500 dark:text-neutral-400 font-medium">
               <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                 <span className="inline-flex items-center gap-1.5">
                   <svg className="w-3.5 h-3.5 text-neutral-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -393,12 +398,14 @@ export default async function ArticlePage({ params }: Props) {
                 </span>
               </div>
 
-              <ShareButton title={article.title} slug={article.slug} excerpt={article.excerpt} />
+              <div className="hidden sm:inline-flex">
+                <ShareButton title={article.title} slug={article.slug} excerpt={article.excerpt} />
+              </div>
             </div>
 
             {/* Cover Image & Caption */}
             {article.coverImage && (
-              <figure className="mb-8 w-full">
+              <figure className="mb-4 w-full">
                 <div className="aspect-[16/9] w-full overflow-hidden rounded-sm border border-neutral-200 dark:border-neutral-800">
                   <CoverImage
                     src={article.coverImage}
@@ -518,12 +525,12 @@ export default async function ArticlePage({ params }: Props) {
                   </h3>
                 </div>
 
-                <div className="space-y-4">
+                <div className="space-y-2.5">
                   {alsoReadArticles.map((art) => (
                     <Link
                       key={art.id}
                       href={`/articles/${art.slug}`}
-                      className="group flex gap-3.5 items-center pb-3 border-b border-neutral-100 dark:border-neutral-800/80 last:border-0 last:pb-0"
+                      className="group flex gap-3.5 items-center pb-2.5 border-b border-neutral-100 dark:border-neutral-800/80 last:border-0 last:pb-0"
                     >
                       <div className="w-16 h-16 shrink-0 bg-neutral-100 dark:bg-neutral-900 rounded-xs overflow-hidden border border-neutral-200 dark:border-neutral-800">
                         <CoverImage src={art.coverImage} alt={art.title} monogramSize="sm" />

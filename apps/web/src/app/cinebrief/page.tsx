@@ -14,7 +14,7 @@ export default function CineBriefPage() {
       title="CinēBrief"
       href="/cinebrief"
       layout="featured-right"
-      emptyDescription="No film or television essays have been published yet. Check back soon."
+      emptyDescription="No film or television essays have been published yet."
     />
   )
 }

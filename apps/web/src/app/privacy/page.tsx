@@ -11,7 +11,7 @@ export default function PrivacyPage() {
     <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors">
       <SiteHeader section={null} />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         <div className="font-sans text-[10px] uppercase tracking-widest text-red-600 dark:text-red-400 mb-2 font-bold">
           Legal &amp; Trust
         </div>
@@ -22,7 +22,7 @@ export default function PrivacyPage() {
 
         <div className="text-base sm:text-lg text-neutral-600 dark:text-neutral-300 font-serif italic leading-relaxed mb-6 border-l-2 border-red-600 dark:border-red-400 pl-4 space-y-1.5">
           <p className="not-italic font-sans text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
-            <strong className="text-neutral-800 dark:text-neutral-200">Last updated:</strong> December 2, 2026 &bull;{' '}
+            <strong className="text-neutral-800 dark:text-neutral-200">Last updated:</strong> December 3, 2026 &bull;{' '}
             <strong className="text-neutral-800 dark:text-neutral-200">Website:</strong> https://theopenbrief.app (including subdomains such as admin.theopenbrief.app and editions.theopenbrief.app)
           </p>
           <p>
@@ -111,7 +111,7 @@ export default function PrivacyPage() {
               <li>To deliver, render, and maintain theopenbrief.app, our RSS feeds, and associated reader clients;</li>
               <li>To send our Weekly Digest newsletter and editorial updates to subscribers who have opted in;</li>
               <li>To manage authorized editorial accounts, drafts, and publishing workflows on admin.theopenbrief.app;</li>
-              <li>To respond to your emails, article pitches, inquiries, or support requests;</li>
+              <li>To respond to your direct emails, general inquiries, or support requests;</li>
               <li>To maintain infrastructure reliability and prevent spam or automated scraping abuse; and</li>
               <li>To comply with applicable legal obligations and resolve disputes.</li>
             </ul>
@@ -138,7 +138,7 @@ export default function PrivacyPage() {
                 <strong className="text-neutral-900 dark:text-neutral-100">Email Delivery Providers:</strong> For transmitting authentication emails and our Weekly Digest newsletter;
               </li>
               <li>
-                <strong className="text-neutral-900 dark:text-neutral-100">Authorized Editorial Team &amp; Contributors:</strong> Strictly on a need-to-know basis to manage editorial operations; and
+                <strong className="text-neutral-900 dark:text-neutral-100">Authorized Editorial Staff:</strong> Strictly on a need-to-know basis to manage internal editorial operations; and
               </li>
               <li>
                 <strong className="text-neutral-900 dark:text-neutral-100">Courts, Tribunals, Regulatory Authorities, and Law Enforcement:</strong> Only where strictly required by applicable Indian law or valid legal process.
@@ -176,7 +176,7 @@ export default function PrivacyPage() {
         </div>
 
         <div className="mt-8 pt-6 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between text-xs font-sans text-neutral-500 dark:text-neutral-400 font-medium">
-          <span>Last updated: December 2, 2026</span>
+          <span>Last updated: December 3, 2026</span>
           <Link
             href="/terms"
             className="font-semibold text-neutral-900 dark:text-neutral-100 hover:text-red-600 dark:hover:text-red-400 transition-colors"
