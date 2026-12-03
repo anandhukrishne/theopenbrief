@@ -9,6 +9,16 @@
   }
 }
 
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
 /* Circular Wave View Transition for Dark Mode Toggle */
 ::view-transition-old(root),
 ::view-transition-new(root) {

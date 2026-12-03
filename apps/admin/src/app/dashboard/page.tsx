@@ -1397,17 +1397,17 @@ export default function Dashboard() {
       {/* Main Column (to the right of Sidebar) */}
       <div className={`flex-1 flex flex-col min-w-0 transition-all duration-200 ${sidebarOpen ? 'sm:pl-56' : 'sm:pl-16'}`}>
         {/* Sticky Header (Toolbar + Publish on Editor, Brand Logo elsewhere) */}
-        <header className="sticky top-0 z-20 min-h-[56px] bg-white/95 dark:bg-[#181818]/95 backdrop-blur-xs border-b border-neutral-200 dark:border-neutral-800 px-3 sm:px-6 py-2 flex items-start sm:items-center justify-between gap-2 sm:gap-3">
+        <header className="sticky top-0 z-20 h-13 sm:h-14 bg-white/95 dark:bg-[#181818]/95 backdrop-blur-xs border-b border-neutral-200 dark:border-neutral-800 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3">
           {activeTab === 'editor' ? (
             <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
-              <div className="flex flex-wrap sm:flex-nowrap items-center justify-between sm:justify-start gap-x-1 gap-y-1.5 sm:gap-1 text-xs min-w-0 flex-1 py-0.5">
+              <div className="flex flex-nowrap items-center gap-0.5 sm:gap-1 text-xs min-w-0 flex-1 overflow-x-auto no-scrollbar py-0.5">
                 <button
                   type="button"
                   onClick={handleUndo}
-                  className="p-1.5 rounded-md hover:bg-[#E6EBF6]/70 dark:hover:bg-neutral-800 text-slate-600 dark:text-slate-300 shrink-0 transition-colors"
+                  className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 shrink-0 transition-colors"
                   title="Undo"
                 >
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="9 14 4 9 9 4" />
                     <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
                   </svg>
@@ -1415,71 +1415,40 @@ export default function Dashboard() {
                 <button
                   type="button"
                   onClick={handleRedo}
-                  className="p-1.5 rounded-md hover:bg-[#E6EBF6]/70 dark:hover:bg-neutral-800 text-slate-600 dark:text-slate-300 shrink-0 transition-colors"
+                  className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 shrink-0 transition-colors"
                   title="Redo"
                 >
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="15 14 20 9 15 4" />
                     <path d="M4 20v-7a4 4 0 0 1 4-4h12" />
                   </svg>
                 </button>
 
-                <span className="h-4 w-px bg-[#D3D5D7] dark:bg-slate-700 mx-1.5 shrink-0" />
+                <span className="h-4 w-px bg-neutral-200 dark:bg-neutral-700 mx-1 shrink-0" />
 
-                <div className="relative shrink-0" ref={styleMenuRef}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const rect = styleMenuRef.current?.getBoundingClientRect()
-                      if (rect) {
-                        setStyleMenuPos({ top: rect.bottom + 8, left: Math.max(12, rect.left) })
-                      }
-                      setStyleMenuOpen((v) => !v)
-                    }}
-                    className="px-2 py-1.5 rounded-md hover:bg-[#E6EBF6]/70 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 font-medium flex items-center gap-1 transition-colors"
-                    title="Text Style"
-                  >
-                    <span>Style</span>
-                    <svg className="w-3 h-3 opacity-70" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
-                  </button>
-                  {styleMenuOpen && (
-                    <div
-                      style={{ top: styleMenuPos.top, left: styleMenuPos.left }}
-                      className="fixed z-50 w-40 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-xl py-1.5 text-xs"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => { setStyleMenuOpen(false); insertMarkdown('') }}
-                        className="w-full text-left px-3.5 py-2 hover:bg-[#E6EBF6]/60 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200"
-                      >
-                        Normal text
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => { setStyleMenuOpen(false); insertMarkdown('## ') }}
-                        className="w-full text-left px-3.5 py-2 hover:bg-[#E6EBF6]/60 dark:hover:bg-neutral-800 font-bold text-neutral-900 dark:text-white"
-                      >
-                        Heading 2
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => { setStyleMenuOpen(false); insertMarkdown('### ') }}
-                        className="w-full text-left px-3.5 py-2 hover:bg-[#E6EBF6]/60 dark:hover:bg-neutral-800 font-semibold text-neutral-800 dark:text-neutral-100"
-                      >
-                        Heading 3
-                      </button>
-                    </div>
-                  )}
-                </div>
+                <button
+                  type="button"
+                  onClick={() => insertMarkdown('## ')}
+                  className="px-1.5 h-7 flex items-center justify-center font-bold text-[11px] rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 shrink-0 transition-colors"
+                  title="Heading 2"
+                >
+                  H2
+                </button>
+                <button
+                  type="button"
+                  onClick={() => insertMarkdown('### ')}
+                  className="px-1.5 h-7 flex items-center justify-center font-bold text-[11px] rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 shrink-0 transition-colors"
+                  title="Heading 3"
+                >
+                  H3
+                </button>
 
-                <span className="h-4 w-px bg-[#D3D5D7] dark:bg-slate-700 mx-1.5 shrink-0" />
+                <span className="h-4 w-px bg-neutral-200 dark:bg-neutral-700 mx-1 shrink-0" />
 
                 <button
                   type="button"
                   onClick={() => insertMarkdown('**', '**')}
-                  className="w-7 h-7 flex items-center justify-center font-extrabold rounded-md hover:bg-[#E6EBF6]/70 dark:hover:bg-neutral-800 text-slate-700 dark:text-slate-200 shrink-0 transition-colors"
+                  className="w-7 h-7 flex items-center justify-center font-extrabold rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 shrink-0 transition-colors"
                   title="Bold"
                 >
                   B
@@ -1487,7 +1456,7 @@ export default function Dashboard() {
                 <button
                   type="button"
                   onClick={() => insertMarkdown('*', '*')}
-                  className="w-7 h-7 flex items-center justify-center italic font-serif rounded-md hover:bg-[#E6EBF6]/70 dark:hover:bg-neutral-800 text-slate-700 dark:text-slate-200 shrink-0 transition-colors"
+                  className="w-7 h-7 flex items-center justify-center italic font-serif rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 shrink-0 transition-colors"
                   title="Italic"
                 >
                   I
@@ -1495,7 +1464,7 @@ export default function Dashboard() {
                 <button
                   type="button"
                   onClick={() => insertMarkdown('~~', '~~')}
-                  className="w-7 h-7 flex items-center justify-center line-through font-medium rounded-md hover:bg-[#E6EBF6]/70 dark:hover:bg-neutral-800 text-slate-700 dark:text-slate-200 shrink-0 transition-colors"
+                  className="w-7 h-7 flex items-center justify-center line-through font-medium rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 shrink-0 transition-colors"
                   title="Strikethrough"
                 >
                   S
@@ -1503,7 +1472,7 @@ export default function Dashboard() {
                 <button
                   type="button"
                   onClick={() => insertMarkdown('```\n', '\n```')}
-                  className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-[#E6EBF6]/70 dark:hover:bg-neutral-800 text-slate-700 dark:text-slate-200 shrink-0 transition-colors"
+                  className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 shrink-0 transition-colors"
                   title="Code Block"
                 >
                   <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1512,12 +1481,12 @@ export default function Dashboard() {
                   </svg>
                 </button>
 
-                <span className="h-4 w-px bg-[#D3D5D7] dark:bg-slate-700 mx-1.5 shrink-0" />
+                <span className="h-4 w-px bg-neutral-200 dark:bg-neutral-700 mx-1 shrink-0" />
 
                 <button
                   type="button"
                   onClick={insertLink}
-                  className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-[#E6EBF6]/70 dark:hover:bg-neutral-800 text-slate-700 dark:text-slate-200 shrink-0 transition-colors"
+                  className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 shrink-0 transition-colors"
                   title="Insert Link"
                 >
                   <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -1527,7 +1496,7 @@ export default function Dashboard() {
                 <button
                   type="button"
                   onClick={() => insertMarkdown('> ')}
-                  className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-[#E6EBF6]/70 dark:hover:bg-neutral-800 text-slate-700 dark:text-slate-200 shrink-0 transition-colors"
+                  className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 shrink-0 transition-colors"
                   title="Blockquote"
                 >
                   <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -1537,7 +1506,7 @@ export default function Dashboard() {
                 <button
                   type="button"
                   onClick={() => insertList('ul')}
-                  className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-[#E6EBF6]/70 dark:hover:bg-neutral-800 text-slate-700 dark:text-slate-200 shrink-0 transition-colors"
+                  className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 shrink-0 transition-colors"
                   title="Bullet List"
                 >
                   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1552,7 +1521,7 @@ export default function Dashboard() {
                 <button
                   type="button"
                   onClick={() => insertList('ol')}
-                  className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-[#E6EBF6]/70 dark:hover:bg-neutral-800 text-slate-700 dark:text-slate-200 shrink-0 transition-colors font-mono text-[11px] font-bold"
+                  className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 shrink-0 transition-colors font-mono text-[11px] font-bold"
                   title="Numbered List"
                 >
                   1.
@@ -1560,7 +1529,7 @@ export default function Dashboard() {
                 <button
                   type="button"
                   onClick={() => insertMarkdown('\n\n---\n\n')}
-                  className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-[#E6EBF6]/70 dark:hover:bg-neutral-800 text-slate-700 dark:text-slate-200 shrink-0 transition-colors"
+                  className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 shrink-0 transition-colors"
                   title="Divider"
                 >
                   —
@@ -1680,7 +1649,7 @@ export default function Dashboard() {
         </header>
 
         {/* ── Main Tab Views (Full Desktop Width) ── */}
-        <div className="flex-1 min-w-0 w-full p-3.5 sm:p-6 lg:p-8">
+        <div className="flex-1 min-w-0 w-full p-3 sm:p-5 lg:p-6">
           {message && (
             <div
               className={`mb-4 sm:mb-6 p-3.5 sm:p-4 rounded-xl text-xs sm:text-sm font-medium flex flex-col sm:flex-row sm:items-center justify-between gap-2 border ${message.type === 'success'
@@ -1717,9 +1686,9 @@ export default function Dashboard() {
 
           {/* ── TAB 1: Writing Desk ── */}
           {activeTab === 'editor' && (
-            <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
               {/* Primary Writing Area (9 cols) */}
-              <div className="lg:col-span-9 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
+              <div className="lg:col-span-9 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-xl sm:rounded-2xl p-3.5 sm:p-6 shadow-xs space-y-3.5 sm:space-y-4">
                 {/* Traffic-Light Article Status Box (Green Shield Check / Red Warning / Yellow Info) */}
                 <div className="flex items-center justify-between gap-3">
                   <div className="inline-flex items-center">
@@ -1760,7 +1729,7 @@ export default function Dashboard() {
                       Section
                     </label>
                   </div>
-                  <div className="flex sm:grid sm:grid-cols-5 gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x">
+                  <div className="flex sm:grid sm:grid-cols-5 gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 snap-x">
                     {[
                       {
                         id: 'journal',
@@ -2016,19 +1985,20 @@ export default function Dashboard() {
 
           {/* ── TAB 2: Articles Archive ── */}
           {activeTab === 'archive' && (
-            <div className="bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
-              <div className="pb-4 sm:pb-5 border-b border-neutral-200 dark:border-neutral-800">
-                <h2 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-white tracking-tight">Published Articles</h2>
+            <div className="bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-xl sm:rounded-2xl p-3.5 sm:p-6 shadow-xs space-y-3 sm:space-y-4">
+              <div className="pb-2.5 sm:pb-3 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-3">
+                <h2 className="text-base sm:text-lg font-bold text-neutral-900 dark:text-white tracking-tight">Published Articles</h2>
+                <span className="text-xs font-sans text-neutral-400">{filteredArticles.length} total</span>
               </div>
 
               {/* Filter Strip */}
-              <div className="flex items-center gap-1.5 text-xs font-sans overflow-x-auto pb-1">
+              <div className="flex items-center gap-1.5 text-xs font-sans overflow-x-auto no-scrollbar">
                 {(['all', 'journal', 'explainers', 'tech', 'cinebrief', 'standalone'] as const).map((sec) => (
                   <button
                     key={sec}
                     type="button"
                     onClick={() => setArchiveFilter(sec)}
-                    className={`px-3 py-1.5 rounded-lg border capitalize shrink-0 transition-colors ${archiveFilter === sec
+                    className={`px-2.5 py-1 rounded-lg border capitalize shrink-0 transition-colors ${archiveFilter === sec
                       ? 'bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] border-[#262522] dark:border-[#EDE9DF] font-semibold'
                       : 'bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 hover:border-neutral-400 dark:hover:border-neutral-500'
                       }`}
@@ -2039,11 +2009,11 @@ export default function Dashboard() {
               </div>
 
               {loadingArticles ? (
-                <div className="py-12 text-center text-sm font-sans text-neutral-400">
+                <div className="py-10 text-center text-sm font-sans text-neutral-400">
                   Loading published articles...
                 </div>
               ) : filteredArticles.length === 0 ? (
-                <div className="py-12 text-center text-sm text-neutral-500 dark:text-neutral-400 space-y-3">
+                <div className="py-10 text-center text-sm text-neutral-500 dark:text-neutral-400 space-y-3">
                   <p>No articles found in this section.</p>
                   <button
                     type="button"
@@ -2054,7 +2024,7 @@ export default function Dashboard() {
                   </button>
                 </div>
               ) : (
-                <div className="divide-y divide-neutral-100 dark:divide-neutral-800 space-y-2">
+                <div className="divide-y divide-neutral-100 dark:divide-neutral-800">
                   {filteredArticles.map((art) => {
                     const canManage =
                       profile?.role === 'admin' ||
@@ -2064,23 +2034,23 @@ export default function Dashboard() {
                     return (
                       <div
                         key={art.id}
-                        className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-neutral-50/70 dark:hover:bg-neutral-900/50 sm:px-3 rounded-xl transition-colors"
+                        className="py-3 sm:py-3.5 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 hover:bg-neutral-50/70 dark:hover:bg-neutral-900/50 sm:px-2.5 rounded-lg transition-colors"
                       >
-                        <div className="space-y-1.5 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
+                        <div className="space-y-1 min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="text-[10px] font-sans uppercase tracking-wider px-2 py-0.5 rounded bg-[#E6EBF6] dark:bg-neutral-800 text-[#003A9F] dark:text-neutral-200 font-semibold">
                               {art.section === 'standalone' ? 'general' : art.section}
                             </span>
                             {art.is_story_of_the_day && (
                               <span className="text-[10px] font-sans uppercase tracking-wider px-2 py-0.5 rounded bg-[#E6EBF6] dark:bg-blue-950/60 text-[#003A9F] dark:text-blue-300 border border-blue-200 dark:border-blue-800 font-bold">
-                                Story of the Day
+                                Lead
                               </span>
                             )}
                             <span className="text-xs font-sans text-neutral-400">
                               {new Date(art.published_at).toLocaleDateString()}
                             </span>
                           </div>
-                          <h3 className="font-bold text-neutral-900 dark:text-white text-base leading-snug">{art.title}</h3>
+                          <h3 className="font-bold text-neutral-900 dark:text-white text-sm sm:text-base leading-snug">{art.title}</h3>
                           <div className="hidden sm:flex flex-wrap items-center gap-4 text-xs text-neutral-500 dark:text-neutral-400 font-sans">
                             <span className="inline-flex items-center gap-1.5">
                               <svg className="w-3.5 h-3.5 text-neutral-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -2106,14 +2076,14 @@ export default function Dashboard() {
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 pt-1 sm:pt-0 shrink-0">
+                        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0">
                           {canManage ? (
                             <button
                               type="button"
                               onClick={() => handleToggleStoryOfTheDay(art.id, Boolean(art.is_story_of_the_day))}
-                              className={`px-3 py-2 sm:py-1.5 text-xs font-sans border rounded-lg transition-colors text-center ${art.is_story_of_the_day
+                              className={`px-3 py-1.5 text-xs font-sans border rounded-lg transition-colors text-center ${art.is_story_of_the_day
                                 ? 'bg-[#E6EBF6] dark:bg-blue-950/40 text-[#003A9F] dark:text-blue-300 border-blue-200 dark:border-blue-800 hover:bg-blue-100/70'
-                                : 'bg-white dark:bg-[#121212] text-neutral-700 dark:text-neutral-200 border-neutral-200 dark:border-neutral-700 hover:border-neutral-900 dark:hover:border-neutral-400'
+                                : 'bg-white dark:bg-[#121212] text-neutral-700 dark:text-neutral-200 border-neutral-300 dark:border-neutral-700 hover:border-neutral-900 dark:hover:border-neutral-400'
                                 }`}
                             >
                               {art.is_story_of_the_day ? 'Unpin Lead' : 'Set as Lead'}
@@ -2128,7 +2098,7 @@ export default function Dashboard() {
                                 <button
                                   type="button"
                                   onClick={() => editArticle(art.id)}
-                                  className="flex-1 sm:flex-none px-3.5 py-2 sm:py-1.5 text-xs font-sans font-semibold bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] hover:bg-[#383632] dark:hover:bg-[#E0DBD0] transition-colors text-center"
+                                  className="flex-1 sm:flex-none px-3.5 py-1.5 text-xs font-sans font-semibold bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] hover:bg-[#383632] dark:hover:bg-[#E0DBD0] transition-colors text-center"
                                 >
                                   Edit
                                 </button>
@@ -2138,7 +2108,7 @@ export default function Dashboard() {
                                   onClick={() => setOpenArticleMenuId((prev) => (prev === art.id ? null : art.id))}
                                   aria-label="More article actions"
                                   title="More actions"
-                                  className="px-2.5 py-2 sm:py-1.5 bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] hover:bg-[#383632] dark:hover:bg-[#E0DBD0] transition-colors flex items-center justify-center"
+                                  className="px-2 py-1.5 bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] hover:bg-[#383632] dark:hover:bg-[#E0DBD0] transition-colors flex items-center justify-center"
                                 >
                                   <svg className={`w-3.5 h-3.5 transition-transform ${openArticleMenuId === art.id ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="currentColor">
                                     <path d="M7 10l5 5 5-5z" />
@@ -2191,29 +2161,29 @@ export default function Dashboard() {
 
           {/* ── TAB 2.5: Saved Drafts ── */}
           {activeTab === 'drafts' && (
-            <div className="bg-white dark:bg-[#181818] border border-slate-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5">
-              <div className="flex items-center justify-between gap-4 border-b border-slate-100 dark:border-neutral-800 pb-4">
-                <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">Saved Drafts</h2>
+            <div className="bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-xl sm:rounded-2xl p-3.5 sm:p-6 shadow-xs space-y-3 sm:space-y-4">
+              <div className="flex items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 pb-2.5 sm:pb-3">
+                <h2 className="text-base sm:text-lg font-bold text-neutral-900 dark:text-white tracking-tight">Saved Drafts</h2>
                 <button
                   type="button"
                   onClick={() => {
                     resetForm()
                     setActiveTab('editor')
                   }}
-                  className="px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] hover:bg-[#383632] dark:hover:bg-[#E0DBD0] transition-colors"
+                  className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] hover:bg-[#383632] dark:hover:bg-[#E0DBD0] transition-colors"
                 >
                   + New Draft
                 </button>
               </div>
 
               {loadingDrafts ? (
-                <div className="py-12 text-center text-sm text-slate-400">Loading drafts...</div>
+                <div className="py-10 text-center text-sm text-neutral-400">Loading drafts...</div>
               ) : drafts.length === 0 ? (
-                <div className="py-12 text-center text-sm text-slate-400">
+                <div className="py-10 text-center text-sm text-neutral-400">
                   No saved drafts yet. Use &ldquo;Save Draft&rdquo; in the Writing Desk to save work in progress.
                 </div>
               ) : (
-                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                <div className="divide-y divide-neutral-100 dark:divide-neutral-800">
                   {drafts.map((draft) => {
                     const canManage =
                       profile?.role === 'admin' ||
@@ -2224,7 +2194,7 @@ export default function Dashboard() {
                     return (
                       <div
                         key={draft.id}
-                        className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        className="py-3 sm:py-3.5 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3"
                       >
                         <div className="space-y-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2 text-[11px] font-sans">
@@ -2277,11 +2247,11 @@ export default function Dashboard() {
 
           {/* ── TAB 2.75: This Day in History ── */}
           {activeTab === 'history' && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-              <div className="lg:col-span-7 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-5">
-                <div className="flex items-center justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-4">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+              <div className="lg:col-span-7 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-xl sm:rounded-2xl p-3.5 sm:p-6 shadow-xs space-y-3.5 sm:space-y-4">
+                <div className="flex items-center justify-between gap-3 border-b border-neutral-200 dark:border-neutral-800 pb-2.5 sm:pb-3">
                   <div>
-                    <h2 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-white tracking-tight">
+                    <h2 className="text-base sm:text-lg font-bold text-neutral-900 dark:text-white tracking-tight">
                       This Day in History
                     </h2>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
@@ -2546,16 +2516,16 @@ export default function Dashboard() {
 
           {/* ── TAB 3: My Profile ── */}
           {activeTab === 'profile' && (
-            <div className="w-full bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-8 shadow-xs space-y-6">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">My Profile</h2>
-                <div className="flex items-center gap-2">
+            <div className="w-full bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-xl sm:rounded-2xl p-3.5 sm:p-6 shadow-xs space-y-4">
+              <div className="flex items-center justify-between gap-3 pb-2.5 sm:pb-3 border-b border-neutral-200 dark:border-neutral-800">
+                <h2 className="text-base sm:text-lg font-bold text-neutral-900 dark:text-white tracking-tight">My Profile</h2>
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => setActiveTab('faq')}
                     title="FAQ"
                     aria-label="FAQ"
-                    className="w-9 h-9 rounded-full border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-[#121212] text-neutral-700 dark:text-neutral-200 hover:border-[#003A9F] hover:text-[#003A9F] dark:hover:text-blue-400 transition-colors flex items-center justify-center"
+                    className="w-8 h-8 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-[#121212] text-neutral-700 dark:text-neutral-200 hover:border-[#003A9F] hover:text-[#003A9F] dark:hover:text-blue-400 transition-colors flex items-center justify-center"
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <circle cx="12" cy="12" r="10" />
@@ -2568,7 +2538,7 @@ export default function Dashboard() {
                     onClick={handleLogout}
                     title="Sign Out"
                     aria-label="Sign Out"
-                    className="w-9 h-9 rounded-full border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-[#121212] text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors flex items-center justify-center"
+                    className="w-8 h-8 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-[#121212] text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors flex items-center justify-center"
                   >
                     <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                       <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
@@ -2577,19 +2547,19 @@ export default function Dashboard() {
                 </div>
               </div>
 
-              <form onSubmit={handleSaveProfile} className="space-y-6">
-                {/* Avatar Row: Small Circular Preview + Compact Change/Remove Buttons */}
-                <div className="flex flex-col sm:flex-row sm:items-center gap-4 pb-5 border-b border-slate-100 dark:border-neutral-800">
-                  <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-blue-200 dark:border-blue-900 bg-[#E6EBF6] dark:bg-blue-950/60 flex items-center justify-center shrink-0">
+              <form onSubmit={handleSaveProfile} className="space-y-3.5">
+                {/* Avatar Row: Compact Circular Preview + Change/Remove Buttons */}
+                <div className="flex items-center gap-3 pb-3.5 border-b border-neutral-100 dark:border-neutral-800">
+                  <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-blue-200 dark:border-blue-900 bg-[#E6EBF6] dark:bg-blue-950/60 flex items-center justify-center shrink-0">
                     {profileAvatarUrl ? (
                       <img src={profileAvatarUrl} alt={profileName} className="w-full h-full object-cover" />
                     ) : (
-                      <span className="font-bold text-[#003A9F] dark:text-blue-300 text-lg">
+                      <span className="font-bold text-[#003A9F] dark:text-blue-300 text-base">
                         {(profileName || 'A').slice(0, 2).toUpperCase()}
                       </span>
                     )}
                   </div>
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <WebPUploader
                       coverImageUrl={profileAvatarUrl}
                       onUploadComplete={(url) => setProfileAvatarUrl(url)}
@@ -2602,9 +2572,9 @@ export default function Dashboard() {
                 </div>
 
                 {/* Side-by-Side Name & Tag */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                    <label className="block text-[11px] font-sans uppercase tracking-wider text-neutral-500 dark:text-neutral-400 font-semibold mb-1">
                       Display Name
                     </label>
                     <input
@@ -2613,12 +2583,12 @@ export default function Dashboard() {
                       onChange={(e) => setProfileName(e.target.value)}
                       required
                       placeholder="e.g. AnandhuKrishne"
-                      className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] transition-all"
+                      className="w-full px-3 py-2 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:focus:ring-neutral-300 transition-all"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                    <label className="block text-[11px] font-sans uppercase tracking-wider text-neutral-500 dark:text-neutral-400 font-semibold mb-1">
                       Tag
                     </label>
                     <input
@@ -2626,14 +2596,14 @@ export default function Dashboard() {
                       value={profileBeat}
                       onChange={(e) => setProfileBeat(e.target.value)}
                       placeholder="e.g. Technology & Systems, Lead Columnist"
-                      className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] transition-all"
+                      className="w-full px-3 py-2 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:focus:ring-neutral-300 transition-all"
                     />
                   </div>
                 </div>
 
                 {/* Author Bio */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="block text-[11px] font-sans uppercase tracking-wider text-neutral-500 dark:text-neutral-400 font-semibold mb-1">
                     Author Bio
                   </label>
                   <textarea
@@ -2641,33 +2611,33 @@ export default function Dashboard() {
                     onChange={(e) => setProfileBio(e.target.value)}
                     rows={3}
                     placeholder="A short sentence or two about your editorial background or focus area..."
-                    className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] transition-all leading-relaxed"
+                    className="w-full px-3 py-2 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:focus:ring-neutral-300 transition-all leading-relaxed"
                   />
                 </div>
 
                 {/* Side-by-Side Account Email & Editorial Role */}
-                <div className="pt-4 border-t border-slate-100 dark:border-neutral-800 grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                <div className="pt-3 border-t border-neutral-100 dark:border-neutral-800 grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                    <label className="block text-[11px] font-sans uppercase tracking-wider text-neutral-500 dark:text-neutral-400 font-semibold mb-1">
                       Account Email
                     </label>
                     <input
                       type="text"
                       value={profile?.email || ''}
                       disabled
-                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 dark:bg-[#121212] text-slate-500 dark:text-slate-300 border border-slate-200 dark:border-neutral-700 rounded-xl cursor-not-allowed font-sans"
+                      className="w-full px-3 py-2 text-xs sm:text-sm bg-neutral-50 dark:bg-[#121212] text-neutral-500 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 rounded-lg cursor-not-allowed font-sans"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                    <label className="block text-[11px] font-sans uppercase tracking-wider text-neutral-500 dark:text-neutral-400 font-semibold mb-1">
                       Editorial Role
                     </label>
-                    <div className="flex flex-wrap items-center gap-2.5 px-3.5 py-2.5 bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-neutral-700 rounded-xl">
-                      <span className="px-2.5 py-0.5 text-[11px] font-sans uppercase font-bold rounded-md bg-[#003A9F] text-white">
+                    <div className="flex flex-wrap items-center gap-2.5 px-3 py-2 bg-neutral-50 dark:bg-[#121212] border border-neutral-200 dark:border-neutral-700 rounded-lg">
+                      <span className="px-2 py-0.5 text-[10px] font-sans uppercase font-bold rounded bg-[#003A9F] text-white">
                         {profile?.role}
                       </span>
-                      <span className="text-xs text-slate-500 dark:text-slate-300">
+                      <span className="text-xs text-neutral-500 dark:text-neutral-300">
                         {profile?.role === 'admin'
                           ? 'Full system access'
                           : profile?.role === 'editor'
@@ -2681,14 +2651,14 @@ export default function Dashboard() {
                 <button
                   type="submit"
                   disabled={savingProfile}
-                  className="w-full sm:w-auto py-3 sm:py-2.5 px-6 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-semibold text-sm rounded-xl hover:bg-black dark:hover:bg-neutral-200 transition-colors disabled:opacity-50 shadow-xs"
+                  className="w-full sm:w-auto py-2.5 px-5 bg-[#262522] hover:bg-[#383632] dark:bg-[#EDE9DF] dark:hover:bg-[#E0DBD0] text-[#FAF7F2] dark:text-[#1E1D1B] font-semibold text-xs sm:text-sm rounded-lg transition-colors disabled:opacity-50 shadow-xs"
                 >
                   {savingProfile ? 'Saving Profile...' : 'Save Profile Changes'}
                 </button>
               </form>
 
               {/* Studio Attribution & Links (Moved from main footer) */}
-              <div className="pt-6 border-t border-slate-100 dark:border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-sans text-slate-400">
+              <div className="pt-4 border-t border-neutral-100 dark:border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-sans text-neutral-400">
                 <p>© {new Date().getFullYear()} TheOpenBrief. All rights reserved.</p>
                 <div className="flex items-center gap-3">
                   <span>
@@ -2764,9 +2734,9 @@ export default function Dashboard() {
 
           {/* ── TAB 4: Staff & Password Access (Admin & Editor Only) ── */}
           {activeTab === 'staff' && isStaffManager && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-6 items-start">
               {/* Left Form: Add a Member (5 cols, collapsible under "Add Member +" on mobile) */}
-              <div className="lg:col-span-5 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-5">
+              <div className="lg:col-span-5 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-xl sm:rounded-2xl p-3.5 sm:p-6 shadow-xs space-y-3 sm:space-y-4">
                 <button
                   type="button"
                   onClick={() => setMobileAddMemberOpen((v) => !v)}
@@ -2775,17 +2745,17 @@ export default function Dashboard() {
                   <span className="text-base font-bold text-neutral-900 dark:text-white tracking-tight">
                     Add Member
                   </span>
-                  <span className="px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-xs font-semibold text-neutral-800 dark:text-neutral-200">
-                    {mobileAddMemberOpen ? 'Close' : '+ Add'}
+                  <span className="w-8 h-8 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-sm font-bold text-neutral-800 dark:text-neutral-200 flex items-center justify-center">
+                    {mobileAddMemberOpen ? '×' : '+'}
                   </span>
                 </button>
 
-                <div className="hidden lg:flex items-center justify-between gap-2">
+                <div className="hidden lg:flex items-center justify-between gap-2 pb-3 border-b border-neutral-200 dark:border-neutral-800">
                   <h3 className="text-lg font-bold text-neutral-900 dark:text-white tracking-tight">Add a Member</h3>
-                  <span className="text-[11px] text-neutral-400">* indicates required</span>
+                  <span className="text-[11px] text-neutral-400">* required</span>
                 </div>
 
-                <form onSubmit={handleCreateStaff} className={`${mobileAddMemberOpen ? 'block' : 'hidden'} lg:block space-y-4`}>
+                <form onSubmit={handleCreateStaff} className={`${mobileAddMemberOpen ? 'block pt-2 border-t border-neutral-100 dark:border-neutral-800' : 'hidden'} lg:block space-y-3`}>
                   <div>
                     <label className="block text-[11px] font-sans uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold mb-1.5">
                       Full Display Name *
@@ -2906,13 +2876,14 @@ export default function Dashboard() {
               </div>
 
               {/* Right Team: Mobile Cards + Desktop Table (7 cols) */}
-              <div className="lg:col-span-7 bg-white dark:bg-[#181818] border border-[#D3D5D7] dark:border-neutral-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
-                <div>
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Authorized Newsroom Team</h3>
+              <div className="lg:col-span-7 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-xl sm:rounded-2xl p-3.5 sm:p-6 shadow-xs space-y-2.5 sm:space-y-4">
+                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-neutral-200 dark:border-neutral-800">
+                  <h3 className="text-base sm:text-lg font-bold text-neutral-900 dark:text-white tracking-tight">Authorized Newsroom Team</h3>
+                  <span className="text-xs font-sans text-neutral-400">{staffList.length} members</span>
                 </div>
 
                 {loadingStaff ? (
-                  <div className="py-12 text-center text-xs font-sans text-slate-400">
+                  <div className="py-10 text-center text-xs font-sans text-neutral-400">
                     Loading newsroom roster...
                   </div>
                 ) : (
@@ -2922,7 +2893,7 @@ export default function Dashboard() {
                       {staffList.map((m) => {
                         const isSelf = m.id === profile?.id
                         return (
-                          <div key={m.id} className="py-4 space-y-3">
+                          <div key={m.id} className="py-2.5 first:pt-1 last:pb-1 space-y-2">
                             <div className="flex items-start justify-between gap-3">
                               <div className="min-w-0 space-y-0.5">
                                 <div className="font-bold text-sm text-neutral-900 dark:text-white truncate">{m.name}</div>
@@ -2941,7 +2912,7 @@ export default function Dashboard() {
                                 {m.role}
                               </span>
                             </div>
-                            <div className="flex items-center gap-2 pt-0.5">
+                            <div className="flex items-center gap-2">
                               <button
                                 type="button"
                                 onClick={() => {
@@ -2949,17 +2920,17 @@ export default function Dashboard() {
                                   setEditPasswordValue('')
                                   setEditRoleValue(m.role)
                                 }}
-                                className="flex-1 py-2 text-xs font-sans border border-neutral-200 dark:border-neutral-700 rounded-lg text-neutral-700 dark:text-neutral-200 hover:border-black dark:hover:border-neutral-400"
+                                className="flex-1 py-1.5 text-xs font-sans border border-neutral-300 dark:border-neutral-700 rounded-lg text-neutral-700 dark:text-neutral-200 hover:border-black dark:hover:border-neutral-400"
                               >
                                 Edit Role / Password
                               </button>
                               {isSelf ? (
-                                <span className="px-3 py-2 text-[11px] font-sans text-slate-400 italic">(You)</span>
+                                <span className="px-3 py-1.5 text-[11px] font-sans text-neutral-400 italic">(You)</span>
                               ) : (
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteStaff(m.id, m.name)}
-                                  className="px-3 py-2 text-xs font-sans text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                                  className="px-3 py-1.5 text-xs font-sans text-neutral-600 dark:text-neutral-300 border border-neutral-300 dark:border-neutral-700 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800"
                                 >
                                   Revoke
                                 </button>
@@ -3171,12 +3142,12 @@ export default function Dashboard() {
 
       {/* ── Sticky Mobile Publish Action Bar (Visible on < lg when in Writing Desk) ── */}
       {activeTab === 'editor' && (
-        <div className="lg:hidden fixed bottom-[56px] inset-x-0 z-20 bg-white/95 dark:bg-[#181818]/95 backdrop-blur-xs border-t border-neutral-200 dark:border-neutral-800 px-3.5 py-2 flex items-center justify-between gap-2">
+        <div className="lg:hidden fixed bottom-[56px] inset-x-0 z-20 bg-white/95 dark:bg-[#181818]/95 backdrop-blur-xs border-t border-neutral-200 dark:border-neutral-800 px-3 py-2 grid grid-cols-3 gap-2">
           <button
             type="button"
             onClick={() => publishArticle('draft')}
             disabled={savingDraft || publishing || !canEditCurrent}
-            className="px-3.5 py-2 bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-100 font-semibold text-xs rounded-lg border border-neutral-200 dark:border-neutral-700 disabled:opacity-50 shrink-0"
+            className="px-3 py-2 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-100 font-semibold text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 disabled:opacity-50 text-center"
           >
             {savingDraft ? 'Saving...' : 'Save Draft'}
           </button>
@@ -3184,9 +3155,9 @@ export default function Dashboard() {
           <button
             type="button"
             onClick={() => setEditorMode((m) => (m === 'preview' ? 'edit' : 'preview'))}
-            className={`px-3.5 py-2 font-semibold text-xs rounded-lg border transition-colors shrink-0 ${editorMode === 'preview'
+            className={`px-3 py-2 font-semibold text-xs rounded-lg border transition-colors text-center ${editorMode === 'preview'
               ? 'bg-[#003A9F] text-white border-[#003A9F]'
-              : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-100 border-neutral-200 dark:border-neutral-700'
+              : 'bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-100 border-neutral-300 dark:border-neutral-700'
               }`}
           >
             {editorMode === 'preview' ? 'Write' : 'Preview'}
@@ -3196,7 +3167,7 @@ export default function Dashboard() {
             type="button"
             onClick={() => publishArticle('published')}
             disabled={publishing || savingDraft || !canEditCurrent}
-            className="px-4 py-2 bg-[#262522] hover:bg-[#383632] dark:bg-[#EDE9DF] dark:hover:bg-[#E0DBD0] text-[#FAF7F2] dark:text-[#1E1D1B] font-semibold text-xs rounded-lg transition-colors disabled:opacity-50 shrink-0"
+            className="px-3 py-2 bg-[#262522] hover:bg-[#383632] dark:bg-[#EDE9DF] dark:hover:bg-[#E0DBD0] text-[#FAF7F2] dark:text-[#1E1D1B] font-semibold text-xs rounded-lg transition-colors disabled:opacity-50 text-center"
           >
             {publishing ? 'Publishing...' : editingId ? 'Update' : 'Publish'}
           </button>
