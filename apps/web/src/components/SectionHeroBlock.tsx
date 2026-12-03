@@ -117,27 +117,6 @@ export default function SectionHeroBlock({
           {leadArticle.excerpt}
         </p>
       )}
-
-      <div className="pt-0 flex items-center justify-between gap-3 text-xs font-sans text-neutral-500 dark:text-neutral-400 font-medium">
-        <Link
-          href={`/authors/${getAuthorSlug(leadArticle.authorName)}`}
-          prefetch={false}
-          className="inline-flex items-center gap-1.5 hover:underline hover:text-red-600 dark:hover:text-red-400 transition-colors font-medium"
-        >
-          <svg className="w-3.5 h-3.5 text-neutral-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-          </svg>
-          <span>{leadArticle.authorName}</span>
-        </Link>
-        <span className="inline-flex items-center gap-1.5 shrink-0">
-          <svg className="w-3.5 h-3.5 text-neutral-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="10" />
-            <polyline points="12 6 12 12 16 14" />
-          </svg>
-          <span>{leadArticle.readTime} min read</span>
-        </span>
-      </div>
     </article>
   )
 
@@ -199,17 +178,11 @@ export default function SectionHeroBlock({
                   </h4>
                 </Link>
 
-                <div className="flex items-center gap-2 text-[11px] font-sans text-neutral-500 dark:text-neutral-400 font-medium">
-                  <Link
-                    href={`/authors/${getAuthorSlug(art.authorName)}`}
-                    prefetch={false}
-                    className="hover:underline hover:text-red-600 dark:hover:text-red-400 transition-colors"
-                  >
-                    {art.authorName}
-                  </Link>
-                  <span>•</span>
-                  <span>{art.readTime} min read</span>
-                </div>
+                {art.excerpt && (
+                  <p className="text-xs text-neutral-600 dark:text-neutral-400 line-clamp-2 leading-snug">
+                    {art.excerpt}
+                  </p>
+                )}
               </div>
             </article>
           ))

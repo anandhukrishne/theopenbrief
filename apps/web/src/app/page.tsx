@@ -200,9 +200,6 @@ export default async function HomePage() {
                       </Link>
 
                       <div className="flex-1 min-w-0 space-y-0.5">
-                        <span className="text-[10px] font-sans font-bold uppercase text-red-600 dark:text-red-400 block leading-none">
-                          {getSectionLabel(pick.section)}
-                        </span>
                         <Link href={`/articles/${pick.slug}`} prefetch={false}>
                           <h3 className="text-base sm:text-lg font-bold leading-snug line-clamp-2 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">
                             {pick.title}
