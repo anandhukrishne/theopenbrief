@@ -13,8 +13,8 @@ export const db =
   new Pool({
     connectionString: connectionString || undefined,
     ssl: connectionString ? { rejectUnauthorized: false } : undefined,
-    max: 2,
-    idleTimeoutMillis: 5000,
+    max: 1,
+    idleTimeoutMillis: 2000,
     connectionTimeoutMillis: 5000,
     allowExitOnIdle: true,
   })
