@@ -134,7 +134,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                       </svg>
                     </Link>
                     <a
-                      href="mailto:support1@theopenbrief.app"
+                      href="mailto:support@theopenbrief.app"
                       aria-label="Email Editorial Desk"
                       title="Email Editorial Desk"
                       className="w-8 h-8 rounded-full border border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:text-red-600 dark:hover:text-red-400 hover:border-red-600 dark:hover:border-red-400 transition-colors"
@@ -195,10 +195,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <div>
                       <span className="text-neutral-400 dark:text-neutral-500 block mb-0.5">Editorial Desk:</span>
                       <a
-                        href="mailto:support1@theopenbrief.app"
+                        href="mailto:support@theopenbrief.app"
                         className="font-medium text-neutral-900 dark:text-neutral-100 hover:underline block break-all"
                       >
-                        support1@theopenbrief.app
+                        support@theopenbrief.app
                       </a>
                     </div>
                     <div className="pt-1 flex flex-col gap-1.5 text-neutral-600 dark:text-neutral-400 font-medium">
@@ -221,8 +221,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {/* Desktop Bottom Bar: Credits on Left, Copyright Center, Legal on Right */}
               <div className="pt-4 flex items-center justify-between gap-4 text-xs font-sans text-neutral-500 dark:text-neutral-400 font-medium">
                 <div className="flex items-center gap-3 text-neutral-400">
-                  <span>Global</span>
-                  <span>•</span>
                   <span>
                     Developed by{' '}
                     <a
@@ -292,7 +290,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     </svg>
                   </Link>
                   <a
-                    href="mailto:support1@theopenbrief.app"
+                    href="mailto:support@theopenbrief.app"
                     aria-label="Email Editorial Desk"
                     title="Email Editorial Desk"
                     className="w-8 h-8 rounded-full border border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:text-red-600 dark:hover:text-red-400 hover:border-red-600 dark:hover:border-red-400 transition-colors"
@@ -355,10 +353,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <div>
                       <span className="text-neutral-400 dark:text-neutral-500 block">Editorial Desk:</span>
                       <a
-                        href="mailto:support1@theopenbrief.app"
+                        href="mailto:support@theopenbrief.app"
                         className="font-medium text-neutral-900 dark:text-neutral-100 hover:underline block text-[11px] sm:text-xs whitespace-nowrap"
                       >
-                        support1@theopenbrief.app
+                        support@theopenbrief.app
                       </a>
                     </div>
                     <div className="flex flex-col gap-1 pt-0.5 text-neutral-600 dark:text-neutral-400 font-medium">

@@ -165,10 +165,10 @@ export default function PrivacyPage() {
             <p>
               For privacy inquiries, data deletion requests, or questions, contact our editorial desk at{' '}
               <a
-                href="mailto:support1@theopenbrief.app"
+                href="mailto:support@theopenbrief.app"
                 className="font-semibold text-neutral-900 dark:text-neutral-100 underline decoration-red-600/60 dark:decoration-red-400/60 underline-offset-4 hover:text-red-600 dark:hover:text-red-400 transition-colors"
               >
-                support1@theopenbrief.app
+                support@theopenbrief.app
               </a>
               .
             </p>

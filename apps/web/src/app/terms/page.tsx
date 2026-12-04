@@ -25,11 +25,6 @@ export default function TermsPage() {
             <strong className="text-neutral-800 dark:text-neutral-200">Last updated:</strong> December 3, 2026 &bull;{' '}
             <strong className="text-neutral-800 dark:text-neutral-200">Website:</strong> https://theopenbrief.app (including subdomains such as admin.theopenbrief.app and editions.theopenbrief.app)
           </p>
-          <p>
-            Please read these Terms of Use carefully before using{' '}
-            <strong className="not-italic font-semibold text-neutral-900 dark:text-neutral-100">TheOpenBrief</strong>.
-            By accessing or reading our publication, you agree to be bound by these terms.
-          </p>
         </div>
 
         <div className="divide-y divide-neutral-200 dark:divide-neutral-800 text-neutral-700 dark:text-neutral-300 leading-relaxed text-sm sm:text-base">
@@ -66,10 +61,10 @@ export default function TermsPage() {
               <li>
                 <strong className="text-neutral-900 dark:text-neutral-100">Republishing &amp; Commercial Use:</strong> Full-text republication, automated scraping, AI training dataset harvesting, or commercial redistribution without prior written permission is prohibited. For syndication inquiries, contact{' '}
                 <a
-                  href="mailto:support1@theopenbrief.app"
+                  href="mailto:support@theopenbrief.app"
                   className="font-semibold text-neutral-900 dark:text-neutral-100 underline decoration-red-600/60 dark:decoration-red-400/60 underline-offset-4 hover:text-red-600 dark:hover:text-red-400 transition-colors"
                 >
-                  support1@theopenbrief.app
+                  support@theopenbrief.app
                 </a>
                 .
               </li>
