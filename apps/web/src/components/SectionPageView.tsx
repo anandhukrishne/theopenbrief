@@ -1,7 +1,7 @@
 import { fetchArticles } from '@/lib/api'
 import SiteHeader from '@/components/SiteHeader'
 import SectionHeroBlock from '@/components/SectionHeroBlock'
-import SectionTrioRow, { TrioPattern } from '@/components/SectionTrioRow'
+import SectionArticleFeed from '@/components/SectionArticleFeed'
 
 const SECTION_LOGOS: Record<string, { light: string; dark: string; alt: string }> = {
   journal: {
@@ -34,8 +34,6 @@ interface SectionPageViewProps {
   emptyDescription: string
 }
 
-const TRIO_PATTERNS: TrioPattern[] = ['big-center', 'big-left', 'big-right']
-
 export default async function SectionPageView({
   section,
   title,
@@ -53,31 +51,31 @@ export default async function SectionPageView({
   }
 
   return (
-    <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors">
+    <main className={`${articles.length > 0 ? 'min-h-screen ' : ''}bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors`}>
       <SiteHeader section={section} />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-5">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
         {articles.length === 0 ? (
-          <div className="py-16 sm:py-20 text-center border border-dashed border-neutral-300 dark:border-neutral-800 rounded-xs p-8 max-w-xl mx-auto my-8">
+          <div className="max-w-sm mx-auto my-4 sm:my-6 px-5 py-6 text-center border border-neutral-200 dark:border-neutral-800 rounded-sm bg-white dark:bg-[#161616]">
             {SECTION_LOGOS[section] ? (
-              <div className="flex justify-center mb-4">
+              <div className="flex justify-center mb-3">
                 <img
                   src={SECTION_LOGOS[section].light}
                   alt={SECTION_LOGOS[section].alt}
-                  className="h-8 sm:h-10 w-auto object-contain dark:hidden"
+                  className="h-7 sm:h-8 w-auto object-contain dark:hidden"
                 />
                 <img
                   src={SECTION_LOGOS[section].dark}
                   alt={SECTION_LOGOS[section].alt}
-                  className="h-8 sm:h-10 w-auto object-contain hidden dark:block"
+                  className="h-7 sm:h-8 w-auto object-contain hidden dark:block"
                 />
               </div>
             ) : (
-              <span className="font-sans text-xs uppercase tracking-widest text-neutral-500 dark:text-neutral-400 block mb-3 font-bold">
+              <span className="font-sans text-xs uppercase tracking-widest text-neutral-600 dark:text-neutral-300 block mb-2 font-bold">
                 {title}
               </span>
             )}
-            <p className="text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed">
+            <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed">
               {emptyDescription}
             </p>
           </div>
@@ -92,13 +90,7 @@ export default async function SectionPageView({
               isSectionPage={true}
             />
 
-            {chunks.map((chunk, idx) => (
-              <SectionTrioRow
-                key={idx}
-                articles={chunk}
-                pattern={TRIO_PATTERNS[idx % TRIO_PATTERNS.length]}
-              />
-            ))}
+            <SectionArticleFeed chunks={chunks} />
           </div>
         )}
       </div>

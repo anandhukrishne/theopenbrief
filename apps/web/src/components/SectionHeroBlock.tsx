@@ -179,7 +179,7 @@ export default function SectionHeroBlock({
                 </Link>
 
                 {art.excerpt && (
-                  <p className="text-xs text-neutral-600 dark:text-neutral-400 line-clamp-2 leading-snug">
+                  <p className="text-xs text-neutral-600 dark:text-neutral-400 line-clamp-3 leading-snug">
                     {art.excerpt}
                   </p>
                 )}

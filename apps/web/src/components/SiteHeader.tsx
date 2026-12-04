@@ -50,6 +50,7 @@ export default function SiteHeader({ section }: { section?: string | null }) {
         if (typeof prev.left === 'number' && typeof prev.width === 'number' && prev.left !== nextRect.left) {
           setPill({ left: prev.left, width: prev.width, visible: true })
           sessionStorage.removeItem('tob-nav-pill')
+          void navEl.offsetWidth
           const frame = requestAnimationFrame(() => {
             requestAnimationFrame(() => {
               setPill(nextRect)
@@ -105,16 +106,16 @@ export default function SiteHeader({ section }: { section?: string | null }) {
           ref={navRef}
           className="relative hidden md:flex items-center gap-0.5 lg:gap-1 text-xs font-bold tracking-wider uppercase"
         >
-          {pill.visible && (
-            <span
-              aria-hidden="true"
-              style={{
-                transform: `translate3d(${pill.left}px, 0, 0)`,
-                width: `${pill.width}px`,
-              }}
-              className="pointer-events-none absolute top-0 bottom-0 left-0 z-0 rounded-full bg-red-600 shadow-xs transition-all duration-300 ease-out"
-            />
-          )}
+          <span
+            aria-hidden="true"
+            style={{
+              transform: `translate3d(${pill.left}px, 0, 0)`,
+              width: `${pill.width}px`,
+            }}
+            className={`pointer-events-none absolute top-0 bottom-0 left-0 z-0 rounded-full bg-red-600 shadow-xs transition-[transform,width,opacity] duration-300 ease-out ${
+              pill.visible ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
           {NAV_LINKS.map((l) => {
             const isActive = pendingSection === l.section
             return (

@@ -185,7 +185,7 @@ export default async function HomePage() {
 
                 <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
                   {topPicks.map((pick, i) => (
-                    <div key={pick.id || i} className="py-2 first:pt-1 last:pb-0 flex gap-3.5 items-center">
+                    <div key={pick.id || i} className="py-2.5 first:pt-1.5 last:pb-1 flex gap-3.5 items-center">
                       <Link
                         href={`/articles/${pick.slug}`}
                         prefetch={false}
@@ -201,12 +201,12 @@ export default async function HomePage() {
 
                       <div className="flex-1 min-w-0 space-y-0.5">
                         <Link href={`/articles/${pick.slug}`} prefetch={false}>
-                          <h3 className="text-base sm:text-lg font-bold leading-snug line-clamp-2 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">
+                          <h3 className="text-sm sm:text-base font-bold leading-tight line-clamp-2 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">
                             {pick.title}
                           </h3>
                         </Link>
                         {pick.excerpt && (
-                          <p className="text-xs text-neutral-600 dark:text-neutral-400 line-clamp-2 leading-snug">
+                          <p className="text-xs text-neutral-600 dark:text-neutral-400 line-clamp-2 leading-tight">
                             {pick.excerpt}
                           </p>
                         )}
