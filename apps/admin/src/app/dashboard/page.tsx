@@ -1338,26 +1338,8 @@ export default function Dashboard() {
           </nav>
         </div>
 
-        {/* Bottom of Sidebar: FAQ + Profile Photo (Settings) + Sign Out */}
+        {/* Bottom of Sidebar: Profile Photo (Settings) + Sign Out */}
         <div className="space-y-2 pt-3 border-t border-neutral-200 dark:border-neutral-800 relative z-10">
-          <button
-            type="button"
-            data-tab="faq"
-            onClick={() => setActiveTab('faq')}
-            title="FAQ"
-            className={`${sidebarOpen ? 'w-full px-3.5 justify-start gap-3' : 'w-10 h-10 mx-auto justify-center'} py-2 rounded-full text-xs font-medium transition-colors flex items-center ${activeTab === 'faq'
-              ? 'text-[#003A9F] dark:text-blue-400 font-semibold'
-              : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
-              }`}
-          >
-            <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10" />
-              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-              <line x1="12" y1="17" x2="12.01" y2="17" />
-            </svg>
-            {sidebarOpen && <span>FAQ</span>}
-          </button>
-
           <button
             type="button"
             data-tab="profile"
