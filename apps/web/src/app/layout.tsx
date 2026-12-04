@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, Merriweather, JetBrains_Mono } from 'next/font/googl
 import './globals.css'
 import Link from 'next/link'
 import BackToTop from '@/components/BackToTop'
+import { Analytics } from '@vercel/analytics/next'
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -410,6 +411,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </footer>
         <BackToTop />
+        <Analytics />
       </body>
     </html>
   )
