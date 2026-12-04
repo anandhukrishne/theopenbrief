@@ -62,7 +62,7 @@ export default async function AuthorProfilePage({ params }: Props) {
       ? 'Managing Editor at TheOpenBrief'
       : rawRole === 'editor'
         ? 'Senior Editor at TheOpenBrief'
-        : 'Staff Author & Contributor at TheOpenBrief'
+        : 'Staff Writer & Contributor at TheOpenBrief'
   const authorBeat = rawBeat || roleFallback
   const authorBio = articles[0]?.authorBio?.trim() || ''
   const authorAvatar = articles[0]?.authorAvatar?.trim() || ''

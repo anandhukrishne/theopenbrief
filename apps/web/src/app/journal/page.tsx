@@ -4,7 +4,7 @@ export const revalidate = 3600
 
 export const metadata = {
   title: 'OpenBrief Plus',
-  description: 'Long-form essays, dispatches, and thoughtful cultural commentary.',
+  description: 'Essays that break down complex topics in economics, science, and engineering.',
 }
 
 export default function JournalPage() {

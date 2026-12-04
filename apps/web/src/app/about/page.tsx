@@ -56,10 +56,10 @@ export default function AboutPage() {
 
           <ul className="space-y-4 my-6 pl-4 border-l border-neutral-200 dark:border-neutral-800 text-sm sm:text-base">
             <li>
-              <strong className="font-semibold text-neutral-900 dark:text-neutral-100">OpenBrief Plus:</strong> Essays on philosophy, culture, and investigative journalism.
+              <strong className="font-semibold text-neutral-900 dark:text-neutral-100">OpenBrief Plus:</strong> Essays that break down complex topics in economics, science, and engineering.
             </li>
             <li>
-              <strong className="font-semibold text-neutral-900 dark:text-neutral-100">TOB Explainers:</strong> Deep dives that break down complex topics in economics, science, and engineering.
+              <strong className="font-semibold text-neutral-900 dark:text-neutral-100">TOB Explainers:</strong> Deep dives on philosophy, culture, and investigative journalism.
             </li>
             <li>
               <strong className="font-semibold text-neutral-900 dark:text-neutral-100">TechnoBrief:</strong> Articles and updates on technology and its impacts on human life.
@@ -88,7 +88,7 @@ export default function AboutPage() {
           <p className="mt-8 text-sm leading-relaxed">
             Yours,<br />
             <strong className="font-semibold text-neutral-900 dark:text-neutral-100">AnandhuKrishne Kurup</strong><br />
-            <span className="text-neutral-500 dark:text-neutral-400">Staff Author &amp; Tech Lead at TheOpenBrief</span>
+            <span className="text-neutral-500 dark:text-neutral-400">Staff Writer &amp; Tech Lead at TheOpenBrief</span>
           </p>
         </div>
 

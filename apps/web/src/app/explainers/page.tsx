@@ -4,7 +4,7 @@ export const revalidate = 3600
 
 export const metadata = {
   title: 'TOB Explainers',
-  description: 'Deep dives and visual storytelling articles free from noise.',
+  description: 'Deep dives on philosophy, culture, and investigative journalism.',
 }
 
 export default function ExplainersPage() {
