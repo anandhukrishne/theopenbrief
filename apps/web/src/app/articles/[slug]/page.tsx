@@ -294,7 +294,7 @@ export default async function ArticlePage({ params }: Props) {
   return (
     <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors">
       {/* ── Top Reading Bar: Back Link Left, Logo Center, Section + Theme Right ── */}
-      <header className="border-b border-neutral-200 dark:border-neutral-800 py-3.5 px-4 sm:px-6 sticky top-0 bg-white/95 dark:bg-[#141414]/95 backdrop-blur z-30">
+      <header className="border-b border-neutral-200 dark:border-neutral-800 py-3 px-4 sm:px-6 sticky top-0 bg-white/95 dark:bg-[#141414]/95 backdrop-blur z-30">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           {/* Left: Back link */}
           <Link
@@ -485,12 +485,12 @@ export default async function ArticlePage({ params }: Props) {
                 <h3 className="font-sans text-xs uppercase tracking-widest text-red-600 dark:text-red-400 font-bold mb-4">
                   Also Read
                 </h3>
-                <div className="space-y-4">
+                <div className="space-y-2.5">
                   {alsoReadArticles.map((art) => (
                     <Link
                       key={art.id}
                       href={`/articles/${art.slug}`}
-                      className="flex gap-3.5 items-center group pb-3 border-b border-neutral-200 dark:border-neutral-800 last:border-0"
+                      className="flex gap-3.5 items-center group pb-2.5 border-b border-neutral-200 dark:border-neutral-800 last:border-0 last:pb-0"
                     >
                       <div className="w-16 h-16 shrink-0 bg-neutral-100 dark:bg-neutral-900 rounded-xs overflow-hidden border border-neutral-200 dark:border-neutral-800">
                         <CoverImage src={art.coverImage} alt={art.title} monogramSize="sm" />

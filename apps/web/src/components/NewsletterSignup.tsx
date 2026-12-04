@@ -26,7 +26,7 @@ const VARIANT_COPY: Record<
     eyebrow: 'Weekly Digest',
     title: 'Get TheOpenBrief in your inbox',
     description:
-      'Every week, our editorial desk sends a curated digest of our latest explainers, technology, and cinema aerticles.',
+      'Every week, our editorial desk sends a curated digest of our latest explainers, technology, and cinema articles.',
     source: 'home_banner',
   },
 }
@@ -99,7 +99,7 @@ export default function NewsletterSignup({ variant = 'about', className = '' }: 
 
   return (
     <section
-      className={`relative overflow-hidden border border-neutral-300 dark:border-neutral-800 bg-[#F9FAFB] dark:bg-[#181818] rounded-xs ${isHome ? 'my-8 p-5 sm:p-6' : 'mt-5 p-4 sm:p-5'
+      className={`relative overflow-hidden border border-neutral-300 dark:border-neutral-800 bg-[#F9FAFB] dark:bg-[#181818] rounded-sm ${isHome ? 'my-8 p-5 sm:p-6' : 'mt-5 p-4 sm:p-5'
         } ${className}`}
     >
       {/* Subtle Envelope & Dispatch Sheet Watermark */}

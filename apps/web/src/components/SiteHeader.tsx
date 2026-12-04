@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import ThemeToggle from '@/components/ThemeToggle'
 
 const NAV_LINKS = [
@@ -13,6 +14,7 @@ const NAV_LINKS = [
 ]
 
 export default function SiteHeader({ section }: { section?: string | null }) {
+  const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const [pendingSection, setPendingSection] = useState<string | null | undefined>(section)
   const navRef = useRef<HTMLElement>(null)
@@ -180,12 +182,12 @@ export default function SiteHeader({ section }: { section?: string | null }) {
 
       {/* Mobile Drawer */}
       {open && (
-        <div className="md:hidden border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141414] px-3 py-3 flex flex-col gap-1.5">
+        <div className="md:hidden border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141414] px-3 py-2 flex flex-col gap-0.5">
           <Link
             href="/"
             onClick={() => setOpen(false)}
-            className={`text-sm font-bold tracking-wider uppercase px-5 py-3 rounded-full transition-colors ${
-              !section
+            className={`text-sm font-bold tracking-wider uppercase px-4 py-2 rounded-full transition-colors ${
+              pathname === '/'
                 ? 'bg-red-600 text-white font-bold shadow-xs'
                 : 'text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/70'
             }`}
@@ -199,7 +201,7 @@ export default function SiteHeader({ section }: { section?: string | null }) {
                 key={l.href}
                 href={l.href}
                 onClick={() => setOpen(false)}
-                className={`text-sm font-bold tracking-wider uppercase px-5 py-3 rounded-full transition-colors ${
+                className={`text-sm font-bold tracking-wider uppercase px-4 py-2 rounded-full transition-colors ${
                   isActive
                     ? 'bg-red-600 text-white font-bold shadow-xs'
                     : 'text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/70'

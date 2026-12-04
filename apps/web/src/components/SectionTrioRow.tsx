@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { Article } from '@/lib/api'
-import { getAuthorSlug, getSectionLabel } from '@/lib/utils'
+import { getSectionLabel } from '@/lib/utils'
 import CoverImage from '@/components/CoverImage'
 
 export type TrioPattern = 'big-left' | 'big-center' | 'big-right'
@@ -21,9 +21,9 @@ export default function SectionTrioRow({ articles, pattern, className = '' }: Se
 
   // ── Big Article Card Component (Displays large 16:9 cover image) ──
   const BigCard = ({ article }: { article: Article }) => (
-    <article className="group space-y-3">
-      <Link href={`/articles/${article.slug}`} className="block space-y-2.5">
-        <div className="w-full aspect-[16/9] overflow-hidden rounded-xs bg-neutral-200 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700">
+    <article className="group space-y-2">
+      <Link href={`/articles/${article.slug}`} className="block space-y-2">
+        <div className="w-full aspect-[16/9] overflow-hidden bg-neutral-200 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-800">
           <CoverImage
             src={article.coverImage}
             alt={article.title}
@@ -37,28 +37,17 @@ export default function SectionTrioRow({ articles, pattern, className = '' }: Se
       </Link>
 
       {article.excerpt && (
-        <p className="text-xs text-neutral-600 dark:text-neutral-400 italic leading-relaxed line-clamp-2">
+        <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-snug line-clamp-3">
           {article.excerpt}
         </p>
       )}
-
-      <div className="pt-1 flex items-center gap-2 text-xs font-sans text-neutral-500 dark:text-neutral-400 font-medium">
-        <Link
-          href={`/authors/${getAuthorSlug(article.authorName)}`}
-          className="hover:underline hover:text-red-600 dark:hover:text-red-400 transition-colors"
-        >
-          {article.authorName}
-        </Link>
-        <span>•</span>
-        <span>{article.readTime} min read</span>
-      </div>
     </article>
   )
 
   // ── Small Article Card Component (Clean text-only:NO thumbnail displayed per user instruction) ──
   const SmallCard = ({ article }: { article: Article }) => (
-    <article className="group flex flex-col justify-between p-4 sm:p-5 rounded-xs bg-white dark:bg-neutral-900/40 border border-neutral-200 dark:border-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-700 transition-colors h-full">
-      <div className="space-y-2">
+    <article className="group flex flex-col justify-between p-4 sm:p-5 bg-white dark:bg-neutral-900/40 border border-neutral-200 dark:border-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-700 transition-colors h-full">
+      <div className="space-y-1.5">
         <span className="text-[10px] font-sans uppercase tracking-wider font-bold text-red-600 dark:text-red-400 block">
           {getSectionLabel(article.section)}
         </span>
@@ -68,20 +57,10 @@ export default function SectionTrioRow({ articles, pattern, className = '' }: Se
           </h4>
         </Link>
         {article.excerpt && (
-          <p className="text-xs text-neutral-600 dark:text-neutral-400 italic line-clamp-2 leading-relaxed">
+          <p className="text-xs text-neutral-600 dark:text-neutral-400 line-clamp-3 leading-snug">
             {article.excerpt}
           </p>
         )}
-      </div>
-
-      <div className="pt-3 mt-3 border-t border-neutral-100 dark:border-neutral-800 flex items-center justify-between text-[11px] font-sans text-neutral-500 dark:text-neutral-400 font-medium">
-        <Link
-          href={`/authors/${getAuthorSlug(article.authorName)}`}
-          className="hover:underline hover:text-red-600 dark:hover:text-red-400 transition-colors truncate max-w-[120px]"
-        >
-          {article.authorName}
-        </Link>
-        <span>{article.readTime}m read</span>
       </div>
     </article>
   )

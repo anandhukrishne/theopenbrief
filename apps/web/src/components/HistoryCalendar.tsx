@@ -1,11 +1,9 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
-import Link from 'next/link'
+import { useMemo, useState } from 'react'
 import { HistoryEntry } from '@/lib/api'
-import ShareButton from '@/components/ShareButton'
 import CoverImage from '@/components/CoverImage'
-import { renderCaption, renderHistoryBody } from '@/lib/historyMarkup'
+import HistoryModal from '@/components/HistoryModal'
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 
@@ -24,20 +22,6 @@ export default function HistoryCalendar({ entries }: { entries: HistoryEntry[] }
   const [sortMenuOpen, setSortMenuOpen] = useState(false)
   const [visibleCount, setVisibleCount] = useState(6)
   const [selectedEntry, setSelectedEntry] = useState<HistoryEntry | null>(null)
-
-  useEffect(() => {
-    if (!selectedEntry) return
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedEntry(null)
-    }
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.body.style.overflow = prevOverflow
-      window.removeEventListener('keydown', onKeyDown)
-    }
-  }, [selectedEntry])
 
   const entryByDate = useMemo(() => {
     const map = new Map<string, HistoryEntry>()
@@ -252,13 +236,13 @@ export default function HistoryCalendar({ entries }: { entries: HistoryEntry[] }
             </div>
 
             {sortedEntries.length > visibleCount && (
-              <div className="flex justify-end">
+              <div className="pt-2 flex justify-center">
                 <button
                   type="button"
                   onClick={() => setVisibleCount((c) => c + 6)}
-                  className="px-4 py-1.5 text-xs font-sans font-semibold rounded-full border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-red-600 hover:text-red-600 dark:hover:border-red-400 dark:hover:text-red-400 transition-colors cursor-pointer"
+                  className="px-6 py-2.5 text-xs font-sans font-bold uppercase tracking-wider rounded-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#181818] text-neutral-800 dark:text-neutral-200 hover:border-red-600 dark:hover:border-red-400 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer"
                 >
-                  Show more +
+                  Load More +
                 </button>
               </div>
             )}
@@ -266,115 +250,7 @@ export default function HistoryCalendar({ entries }: { entries: HistoryEntry[] }
         </div>
       </div>
 
-      {/* ── Editorial Popup Modal for Selected Calendar Entry ── */}
-      {selectedEntry && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={selectedEntry.title}
-          onClick={() => setSelectedEntry(null)}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs px-0 sm:px-6 flex items-stretch justify-center"
-        >
-          <article
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-7xl h-full max-h-screen flex flex-col bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border-x border-neutral-200 dark:border-neutral-800 shadow-2xl"
-          >
-            <div className="shrink-0 flex items-center justify-between gap-4 px-5 sm:px-8 py-3.5 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141414] z-30">
-              <div className="flex items-center gap-2 font-sans text-xs uppercase tracking-wider font-bold text-red-600 dark:text-red-400">
-                <span>This Day in History</span>
-                {selectedEntry.yearLabel && (
-                  <>
-                    <span className="text-neutral-400">/</span>
-                    <span className="text-neutral-600 dark:text-neutral-300">{selectedEntry.yearLabel}</span>
-                  </>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2.5 shrink-0">
-                <ShareButton
-                  title={selectedEntry.title}
-                  slug={selectedEntry.slug}
-                  excerpt={selectedEntry.summary}
-                  placement="bottom"
-                  url={
-                    typeof window !== 'undefined'
-                      ? `${window.location.origin}/history/${selectedEntry.slug}`
-                      : `https://theopenbrief.app/history/${selectedEntry.slug}`
-                  }
-                />
-                <button
-                  type="button"
-                  onClick={() => setSelectedEntry(null)}
-                  aria-label="Close"
-                  className="w-8 h-8 rounded-full border border-neutral-200 dark:border-neutral-700 flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:border-neutral-400 transition-colors cursor-pointer"
-                >
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <div className="flex-1 overflow-y-auto px-5 sm:px-8 py-6 sm:py-8">
-              <h1 className="text-3xl sm:text-5xl font-extrabold leading-[1.1] text-neutral-900 dark:text-neutral-50 tracking-tight mb-3">
-                {selectedEntry.title}
-              </h1>
-
-              {selectedEntry.summary && (
-                <p className="text-lg sm:text-xl text-neutral-600 dark:text-neutral-300 font-serif italic leading-relaxed mb-5 border-l-2 border-red-600 dark:border-red-400 pl-4">
-                  {selectedEntry.summary}
-                </p>
-              )}
-
-              {selectedEntry.imageUrl && (
-                <figure className="mb-6 w-full">
-                  <div className="aspect-[16/9] w-full overflow-hidden rounded-sm border border-neutral-200 dark:border-neutral-800">
-                    <img src={selectedEntry.imageUrl} alt={selectedEntry.title} className="w-full h-full object-cover" />
-                  </div>
-                  {selectedEntry.imageCaption && (
-                    <figcaption className="mt-2 text-xs font-sans text-neutral-500 dark:text-neutral-400 text-center font-medium">
-                      {renderCaption(selectedEntry.imageCaption)}
-                    </figcaption>
-                  )}
-                </figure>
-              )}
-
-              {selectedEntry.content && (
-                <div className="text-neutral-800 dark:text-neutral-200 leading-[1.8] sm:leading-[1.9] text-base sm:text-lg space-y-5">
-                  {renderHistoryBody(selectedEntry.content)}
-                </div>
-              )}
-
-              {selectedEntry.linkUrl && (
-                <div className="mt-6 pt-4 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-4">
-                  <span className="text-xs font-sans uppercase tracking-wider text-neutral-400 font-semibold">
-                    Reference
-                  </span>
-                  {selectedEntry.linkUrl.startsWith('/') ? (
-                    <Link
-                      href={selectedEntry.linkUrl}
-                      onClick={() => setSelectedEntry(null)}
-                      className="text-xs font-sans font-bold text-red-600 dark:text-red-400 hover:underline"
-                    >
-                      Read Full Dispatch →
-                    </Link>
-                  ) : (
-                    <a
-                      href={selectedEntry.linkUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs font-sans font-bold text-red-600 dark:text-red-400 hover:underline"
-                    >
-                      Open Reference ↗
-                    </a>
-                  )}
-                </div>
-              )}
-            </div>
-          </article>
-        </div>
-      )}
+      <HistoryModal entry={selectedEntry} onClose={() => setSelectedEntry(null)} />
     </section>
   )
 }

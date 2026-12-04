@@ -218,11 +218,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </div>
               </div>
 
-              {/* Desktop Bottom Bar: Copyright on Left, Legal & Credits on Right */}
+              {/* Desktop Bottom Bar: Credits on Left, Copyright Center, Legal on Right */}
               <div className="pt-4 flex items-center justify-between gap-4 text-xs font-sans text-neutral-500 dark:text-neutral-400 font-medium">
-                <p>© {currentYear} TheOpenBrief. All rights reserved.</p>
-
-                <div className="flex items-center gap-4 text-neutral-400">
+                <div className="flex items-center gap-3 text-neutral-400">
                   <span>Global</span>
                   <span>•</span>
                   <span>
@@ -237,6 +235,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     </a>
                   </span>
                 </div>
+
+                <p className="text-center">© {currentYear} TheOpenBrief. All rights reserved.</p>
 
                 <div className="flex items-center gap-6">
                   <Link href="/privacy" className="hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors">

@@ -80,7 +80,7 @@ export default async function AuthorProfilePage({ params }: Props) {
       {/* ── Standardized Responsive Site Header ── */}
       <SiteHeader section={null} />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
         {/* Author Header Banner (Editorial Unboxed Style) */}
         <div className="mb-14 pb-8 border-b border-neutral-300 dark:border-neutral-800">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
