@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import ThemeToggle from '@/components/ThemeToggle'
 
@@ -14,6 +14,12 @@ const NAV_LINKS = [
 
 export default function HomeNav() {
   const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    try {
+      sessionStorage.removeItem('tob-nav-pill')
+    } catch { }
+  }, [])
 
   return (
     <nav className="border-b border-neutral-300 dark:border-neutral-800 bg-white dark:bg-[#141414]">

@@ -16,10 +16,11 @@ export default function SiteHeader({ section }: { section?: string | null }) {
   const [open, setOpen] = useState(false)
   const [pendingSection, setPendingSection] = useState<string | null | undefined>(section)
   const navRef = useRef<HTMLElement>(null)
-  const [pill, setPill] = useState<{ left: number; width: number; visible: boolean }>({
+  const [pill, setPill] = useState<{ left: number; width: number; visible: boolean; animate: boolean }>({
     left: 0,
     width: 0,
     visible: false,
+    animate: false,
   })
 
   useEffect(() => {
@@ -36,42 +37,50 @@ export default function SiteHeader({ section }: { section?: string | null }) {
       : null
 
     if (!targetLink) {
-      setPill((prev) => ({ ...prev, visible: false }))
+      setPill((prev) => ({ ...prev, visible: false, animate: false }))
       return
     }
 
-    const nextRect = { left: targetLink.offsetLeft, width: targetLink.offsetWidth, visible: true }
+    const nextRect = { left: targetLink.offsetLeft, width: targetLink.offsetWidth }
 
-    // On route transition, start from the previously clicked pill position if available and glide to the new one
+    // On route transition, snap instantly to the previous pill position (no transition from 0), then glide to nextRect
     try {
       const prevRaw = sessionStorage.getItem('tob-nav-pill')
       if (prevRaw) {
         const prev = JSON.parse(prevRaw)
         if (typeof prev.left === 'number' && typeof prev.width === 'number' && prev.left !== nextRect.left) {
-          setPill({ left: prev.left, width: prev.width, visible: true })
-          sessionStorage.removeItem('tob-nav-pill')
-          void navEl.offsetWidth
-          const frame = requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              setPill(nextRect)
+          setPill({ left: prev.left, width: prev.width, visible: true, animate: false })
+          let innerFrame = 0
+          const outerFrame = requestAnimationFrame(() => {
+            innerFrame = requestAnimationFrame(() => {
+              setPill({ ...nextRect, visible: true, animate: true })
+              try {
+                sessionStorage.setItem('tob-nav-pill', JSON.stringify(nextRect))
+              } catch { }
             })
           })
-          return () => cancelAnimationFrame(frame)
+          return () => {
+            cancelAnimationFrame(outerFrame)
+            if (innerFrame) cancelAnimationFrame(innerFrame)
+          }
         }
       }
     } catch { }
 
-    setPill(nextRect)
+    setPill({ ...nextRect, visible: true, animate: false })
+    try {
+      sessionStorage.setItem('tob-nav-pill', JSON.stringify(nextRect))
+    } catch { }
   }, [pendingSection])
 
   const handleDesktopNavClick = (sec: string, e: React.MouseEvent<HTMLAnchorElement>) => {
     const el = e.currentTarget
-    const current = pill.visible ? pill : { left: el.offsetLeft, width: el.offsetWidth }
+    const current = pill.visible ? { left: pill.left, width: pill.width } : { left: el.offsetLeft, width: el.offsetWidth }
     try {
-      sessionStorage.setItem('tob-nav-pill', JSON.stringify({ left: current.left, width: current.width }))
+      sessionStorage.setItem('tob-nav-pill', JSON.stringify(current))
     } catch { }
     setPendingSection(sec)
-    setPill({ left: el.offsetLeft, width: el.offsetWidth, visible: true })
+    setPill({ left: el.offsetLeft, width: el.offsetWidth, visible: true, animate: true })
   }
 
   return (
@@ -112,7 +121,9 @@ export default function SiteHeader({ section }: { section?: string | null }) {
               transform: `translate3d(${pill.left}px, 0, 0)`,
               width: `${pill.width}px`,
             }}
-            className={`pointer-events-none absolute top-0 bottom-0 left-0 z-0 rounded-full bg-red-600 shadow-xs transition-[transform,width,opacity] duration-300 ease-out ${
+            className={`pointer-events-none absolute top-0 bottom-0 left-0 z-0 rounded-full bg-red-600 shadow-xs ${
+              pill.animate ? 'transition-[transform,width,opacity] duration-300 ease-out' : 'transition-none'
+            } ${
               pill.visible ? 'opacity-100' : 'opacity-0'
             }`}
           />

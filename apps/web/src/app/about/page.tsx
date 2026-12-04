@@ -4,7 +4,7 @@ import NewsletterSignup from '@/components/NewsletterSignup'
 
 export const metadata = {
   title: 'About TheOpenBrief',
-  description: 'Origins and manifesto of TheOpenBrief.',
+  description: 'Origins of TheOpenBrief.',
   openGraph: {
     title: 'About TheOpenBrief',
     description: 'A deliberate attempt at removing the harm that social media is doing to society.',
@@ -25,10 +25,6 @@ export default function AboutPage() {
       <SiteHeader section="about" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-        <div className="font-sans text-[10px] uppercase tracking-widest text-red-600 dark:text-red-400 mb-2 font-bold">
-          Origins and Manifesto
-        </div>
-
         <h1 className="text-3xl sm:text-5xl font-extrabold mb-4 tracking-tight text-neutral-900 dark:text-neutral-50 leading-tight">
           A deliberate attempt at removing the harm that social media is doing to society.
         </h1>

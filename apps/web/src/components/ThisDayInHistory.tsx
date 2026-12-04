@@ -87,23 +87,24 @@ export default function ThisDayInHistory({ entry }: { entry: HistoryEntry | null
             className="w-full max-w-7xl h-full max-h-screen flex flex-col bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border-x border-neutral-200 dark:border-neutral-800 shadow-2xl"
           >
             {/* Fixed Modal Header */}
-            <div className="shrink-0 flex items-center justify-between gap-4 px-5 sm:px-8 py-3.5 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141414] z-30">
-              <div className="flex items-center gap-2 font-sans text-xs uppercase tracking-wider font-bold text-red-600 dark:text-red-400">
-                <span>This Day in History</span>
+            <div className="shrink-0 flex items-center justify-between gap-2 sm:gap-4 px-3.5 sm:px-8 py-2.5 sm:py-3.5 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141414] z-30">
+              <div className="flex items-center gap-1.5 sm:gap-2 font-sans text-[10px] sm:text-xs uppercase tracking-wider font-bold text-red-600 dark:text-red-400 min-w-0 whitespace-nowrap truncate">
+                <span className="truncate">This Day in History</span>
                 {entry.yearLabel && (
                   <>
-                    <span className="text-neutral-400">/</span>
-                    <span className="text-neutral-600 dark:text-neutral-300">{entry.yearLabel}</span>
+                    <span className="text-neutral-400 shrink-0">/</span>
+                    <span className="text-neutral-600 dark:text-neutral-300 shrink-0">{entry.yearLabel}</span>
                   </>
                 )}
               </div>
 
-              <div className="flex items-center gap-2.5 shrink-0">
+              <div className="flex items-center gap-2 shrink-0">
                 <ShareButton
                   title={entry.title}
                   slug={entry.slug}
                   excerpt={entry.summary}
                   placement="bottom"
+                  compactMobile
                   url={
                     typeof window !== 'undefined'
                       ? `${window.location.origin}/history/${entry.slug}`

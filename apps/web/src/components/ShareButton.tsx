@@ -8,9 +8,10 @@ interface ShareButtonProps {
   excerpt?: string
   url?: string
   placement?: 'top' | 'bottom'
+  compactMobile?: boolean
 }
 
-export default function ShareButton({ title, slug, excerpt, url, placement = 'top' }: ShareButtonProps) {
+export default function ShareButton({ title, slug, excerpt, url, placement = 'top', compactMobile = false }: ShareButtonProps) {
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const [canNativeShare, setCanNativeShare] = useState(false)
@@ -212,14 +213,14 @@ export default function ShareButton({ title, slug, excerpt, url, placement = 'to
         onClick={handleMainClick}
         aria-expanded={open}
         aria-label="Share article (copies title and link)"
-        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#181818] text-neutral-700 dark:text-neutral-200 hover:border-neutral-900 dark:hover:border-neutral-400 hover:text-black dark:hover:text-white active:scale-95 transition-all text-xs font-sans font-semibold"
+        className={`inline-flex items-center gap-1.5 ${compactMobile ? 'px-2 sm:px-3' : 'px-3'} py-1 rounded-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#181818] text-neutral-700 dark:text-neutral-200 hover:border-neutral-900 dark:hover:border-neutral-400 hover:text-black dark:hover:text-white active:scale-95 transition-all text-xs font-sans font-semibold`}
       >
         {copied ? (
           <>
             <svg className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="20 6 9 17 4 12" />
             </svg>
-            <span className="text-emerald-700 dark:text-emerald-400">Copied</span>
+            <span className={`text-emerald-700 dark:text-emerald-400 ${compactMobile ? 'hidden sm:inline' : ''}`}>Copied</span>
           </>
         ) : (
           <>
@@ -230,7 +231,7 @@ export default function ShareButton({ title, slug, excerpt, url, placement = 'to
               <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
               <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
             </svg>
-            <span>Share</span>
+            <span className={compactMobile ? 'hidden sm:inline' : ''}>Share</span>
           </>
         )}
       </button>
