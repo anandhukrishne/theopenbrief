@@ -21,10 +21,6 @@ export default function PrivacyPage() {
         </h1>
 
         <div className="text-base sm:text-lg text-neutral-600 dark:text-neutral-300 font-serif italic leading-relaxed mb-6 border-l-2 border-red-600 dark:border-red-400 pl-4 space-y-1.5">
-          <p className="not-italic font-sans text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
-            <strong className="text-neutral-800 dark:text-neutral-200">Last updated:</strong> December 3, 2026 &bull;{' '}
-            <strong className="text-neutral-800 dark:text-neutral-200">Website:</strong> https://theopenbrief.app (including subdomains such as admin.theopenbrief.app and editions.theopenbrief.app)
-          </p>
           <p>
             Your privacy is important to us. This Privacy Policy explains how{' '}
             <strong className="not-italic font-semibold text-neutral-900 dark:text-neutral-100">TheOpenBrief</strong>{' '}
