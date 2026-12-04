@@ -7,14 +7,14 @@ export const metadata = {
   description: 'Origins of TheOpenBrief.',
   openGraph: {
     title: 'About TheOpenBrief',
-    description: 'A deliberate attempt at removing the harm that social media is doing to society.',
+    description: 'The Beginning of a New Chapter',
     type: 'website',
     images: [{ url: '/logo.png', width: 1200, height: 630, alt: 'TheOpenBrief' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'About TheOpenBrief',
-    description: 'A deliberate attempt at removing the harm that social media is doing to society.',
+    description: 'The Beginning of a New Chapter',
     images: ['/logo.png'],
   },
 }
@@ -26,7 +26,7 @@ export default function AboutPage() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
         <h1 className="text-3xl sm:text-5xl font-extrabold mb-4 tracking-tight text-neutral-900 dark:text-neutral-50 leading-tight">
-          A deliberate attempt at removing the harm that social media is doing to society.
+          The Beginning of a New Chapter
         </h1>
 
         <blockquote className="text-lg sm:text-2xl text-neutral-600 dark:text-neutral-300 leading-relaxed mb-6 font-serif italic border-l-2 border-red-600 dark:border-red-400 pl-5">

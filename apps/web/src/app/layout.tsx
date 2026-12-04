@@ -26,7 +26,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: 'TheOpenBrief: Independent Journal & Dispatches',
+    default: 'TheOpenBrief: Independent Journal',
     template: '%s:TheOpenBrief',
   },
   description: 'An independent digital publication featuring long-form essays in OpenBrief Plus, architectural explainers in TOB Explainers, systems analysis in TechnoBrief, cinematic essays in CinēBrief, and general articles.',
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'TheOpenBrief:Independent Journal & Dispatches',
+    title: 'TheOpenBrief:Independent Journal',
     description: 'An independent digital publication featuring long-form essays, explainers, technology, and cinema.',
     images: ['/logo.png'],
   },
@@ -379,36 +379,32 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </div>
 
               {/* Mobile Legal Links & Copyright */}
-              <div className="pt-3 border-t border-neutral-200 dark:border-neutral-800 space-y-2 text-xs font-sans text-neutral-500 dark:text-neutral-400 px-4 text-center font-medium">
-                <div className="flex items-center justify-center gap-6">
-                  <Link href="/privacy" className="hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors">
-                    Privacy
-                  </Link>
-                  <Link href="/terms" className="hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors">
-                    Terms
-                  </Link>
-                  <Link href="/rss" className="hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors">
-                    RSS
-                  </Link>
-                </div>
-                <div className="flex flex-col items-center gap-0.5">
-                  <p>© {currentYear} TheOpenBrief. All rights reserved.</p>
-                  <div className="flex items-center justify-center gap-2 text-neutral-400 text-[11px]">
-                    <span>Global</span>
-                    <span>•</span>
-                    <span>
-                      Developed by{' '}
-                      <a
-                        href="https://anandhukrishne.github.io"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white underline transition-colors"
-                      >
-                        AnandhuKrishne
-                      </a>
-                    </span>
+              <div className="pt-3 border-t border-neutral-200 dark:border-neutral-800 space-y-2 text-xs font-sans text-neutral-500 dark:text-neutral-400 px-2 font-medium">
+                <div className="flex items-center justify-between gap-3 text-[11px]">
+                  <span className="text-neutral-400">
+                    Developed by{' '}
+                    <a
+                      href="https://anandhukrishne.github.io"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white underline transition-colors"
+                    >
+                      AnandhuKrishne
+                    </a>
+                  </span>
+                  <div className="flex items-center gap-4">
+                    <Link href="/privacy" className="hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors">
+                      Privacy
+                    </Link>
+                    <Link href="/terms" className="hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors">
+                      Terms
+                    </Link>
+                    <Link href="/rss" className="hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors">
+                      RSS
+                    </Link>
                   </div>
                 </div>
+                <p className="text-center">© {currentYear} TheOpenBrief. All rights reserved.</p>
               </div>
 
             </div>

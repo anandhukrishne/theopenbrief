@@ -6,7 +6,7 @@ export const revalidate = 3600
 
 export const metadata = {
   title: 'General',
-  description: 'Independent journalism, culture, and standalone dispatches.',
+  description: 'Independent journals, culture, and standalone articles.',
 }
 
 export default async function GeneralPage() {

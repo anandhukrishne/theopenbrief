@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import ThemeToggle from '@/components/ThemeToggle'
 
@@ -14,6 +14,7 @@ const NAV_LINKS = [
 
 export default function HomeNav() {
   const [open, setOpen] = useState(false)
+  const menuContainerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     try {
@@ -21,12 +22,29 @@ export default function HomeNav() {
     } catch { }
   }, [])
 
+  useEffect(() => {
+    if (!open) return
+    const onMouseDown = (e: MouseEvent) => {
+      if (menuContainerRef.current && !menuContainerRef.current.contains(e.target as Node)) {
+        setOpen(false)
+      }
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', onMouseDown)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onMouseDown)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+
   return (
-    <nav className="border-b border-neutral-300 dark:border-neutral-800 bg-white dark:bg-[#141414]">
-      {/* Desktop nav */}
+    <nav className="relative border-b border-neutral-300 dark:border-neutral-800 bg-white dark:bg-[#141414]">
+      {/* Desktop nav (>= 1100px) */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-center gap-4 text-xs sm:text-sm font-bold tracking-wider uppercase text-neutral-800 dark:text-neutral-200">
-        {/* Desktop links:hidden on mobile */}
-        <div className="hidden md:flex items-center gap-2 sm:gap-3">
+        <div className="hidden min-[1100px]:flex items-center gap-2 sm:gap-3">
           {NAV_LINKS.map((l) => (
             <Link
               key={l.href}
@@ -38,8 +56,8 @@ export default function HomeNav() {
           ))}
         </div>
 
-        {/* Mobile: Hamburger menu button on left, ThemeToggle on right */}
-        <div className="md:hidden w-full flex items-center justify-between">
+        {/* Mobile / Tablet (< 1100px): Hamburger menu button on left, ThemeToggle on right */}
+        <div ref={menuContainerRef} className="min-[1100px]:hidden relative w-full flex items-center justify-between">
           <button
             type="button"
             className="p-2 rounded-full text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors active:scale-95"
@@ -49,46 +67,49 @@ export default function HomeNav() {
           >
             <span className="w-5 h-3.5 relative flex flex-col justify-between">
               <span
-                className={`block h-[2px] w-full bg-current rounded-full origin-center transition-all duration-300 ease-in-out ${open ? 'translate-y-[6px] rotate-45' : ''
-                  }`}
+                className={`block h-[2px] w-full bg-current rounded-full origin-center transition-all duration-300 ease-in-out ${
+                  open ? 'translate-y-[6px] rotate-45' : ''
+                }`}
               />
               <span
-                className={`block h-[2px] w-full bg-current rounded-full transition-all duration-200 ease-in-out ${open ? 'opacity-0 scale-x-0' : 'opacity-100 scale-x-100'
-                  }`}
+                className={`block h-[2px] w-full bg-current rounded-full transition-all duration-200 ease-in-out ${
+                  open ? 'opacity-0 scale-x-0' : 'opacity-100 scale-x-100'
+                }`}
               />
               <span
-                className={`block h-[2px] w-full bg-current rounded-full origin-center transition-all duration-300 ease-in-out ${open ? '-translate-y-[6px] -rotate-45' : ''
-                  }`}
+                className={`block h-[2px] w-full bg-current rounded-full origin-center transition-all duration-300 ease-in-out ${
+                  open ? '-translate-y-[6px] -rotate-45' : ''
+                }`}
               />
             </span>
           </button>
 
           <ThemeToggle />
+
+          {/* Compact Rounded Popover Menu */}
+          {open && (
+            <div className="absolute left-0 top-full mt-2 w-56 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#161616] shadow-xl p-1.5 z-40 flex flex-col gap-0.5 text-left">
+              <Link
+                href="/"
+                onClick={() => setOpen(false)}
+                className="text-xs font-bold tracking-wider uppercase px-3.5 py-2 rounded-xl bg-red-600 text-white shadow-xs transition-colors"
+              >
+                HOME
+              </Link>
+              {NAV_LINKS.map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  onClick={() => setOpen(false)}
+                  className="text-xs font-bold tracking-wider uppercase px-3.5 py-2 rounded-xl text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/70 transition-colors"
+                >
+                  {l.label}
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </div>
-
-      {/* Mobile drawer */}
-      {open && (
-        <div className="md:hidden border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141414] px-3 py-2 flex flex-col gap-0.5">
-          <Link
-            href="/"
-            onClick={() => setOpen(false)}
-            className="text-sm font-bold tracking-wider uppercase px-4 py-2 rounded-full bg-red-600 text-white shadow-xs transition-colors"
-          >
-            HOME
-          </Link>
-          {NAV_LINKS.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              onClick={() => setOpen(false)}
-              className="text-sm font-bold tracking-wider uppercase px-4 py-2 rounded-full text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/70 transition-colors"
-            >
-              {l.label}
-            </Link>
-          ))}
-        </div>
-      )}
     </nav>
   )
 }

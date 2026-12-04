@@ -85,7 +85,7 @@ export default async function EditionsPage() {
         groupsMap.set(key, {
           slug: key,
           title: label,
-          subtitle: 'Curated dispatches, essays, and visual explainers from the editorial desk.',
+          subtitle: 'Curated articles, essays, and visual explainers from the editorial desk.',
           count: 0,
           date: art.publishedDate,
         })

@@ -98,11 +98,11 @@ export default async function HomePage() {
     <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors">
       {/* ── Top Masthead Header ── */}
       <div className="border-b border-neutral-300 dark:border-neutral-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-col md:flex-row items-center justify-between gap-2 text-xs font-sans text-neutral-600 dark:text-neutral-400 font-medium">
-          <div className="w-full md:w-1/4 text-center md:text-left">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-col min-[1100px]:flex-row items-center justify-between gap-2 text-xs font-sans text-neutral-600 dark:text-neutral-400 font-medium">
+          <div className="w-full min-[1100px]:w-1/4 text-center min-[1100px]:text-left">
             <LocalDate format="masthead" />
           </div>
-          <div className="w-full md:w-2/4 flex items-center justify-center px-6 py-1">
+          <div className="w-full min-[1100px]:w-2/4 flex items-center justify-center px-6 py-1">
             <Link href="/" className="inline-block py-1">
               <img
                 src="/logo.png"
@@ -116,7 +116,7 @@ export default async function HomePage() {
               />
             </Link>
           </div>
-          <div className="hidden md:flex w-full md:w-1/4 items-center justify-end gap-4 text-right font-medium">
+          <div className="hidden min-[1100px]:flex w-full min-[1100px]:w-1/4 items-center justify-end gap-4 text-right font-medium">
             <ThemeToggle />
           </div>
         </div>

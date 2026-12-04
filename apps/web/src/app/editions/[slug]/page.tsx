@@ -60,7 +60,7 @@ function getThemeConfig(preset: string, customAccent?: string): ThemeConfig {
         heroBorder: 'border-blue-200 dark:border-blue-900/60',
         ornamentSymbol: '§ ✦ §',
         cardBg: 'bg-gradient-to-b from-blue-50/40 to-white dark:from-blue-950/20 dark:to-[#0D131F]',
-        heraldSubtitle: 'National Commemoration & Constitutional Dispatches',
+        heraldSubtitle: 'National Commemoration & Constitutional articles',
       }
     case 'heritage':
       return {
@@ -84,7 +84,7 @@ function getThemeConfig(preset: string, customAccent?: string): ThemeConfig {
         heroBorder: 'border-teal-200 dark:border-teal-900/60',
         ornamentSymbol: '≋ ✦ ≋',
         cardBg: 'bg-gradient-to-b from-teal-50/40 to-white dark:from-teal-950/20 dark:to-[#0D131F]',
-        heraldSubtitle: 'Literary Season & Contemplative Dispatches',
+        heraldSubtitle: 'Literary Season & Contemplative articles',
       }
     case 'midnight':
       return {
@@ -96,7 +96,7 @@ function getThemeConfig(preset: string, customAccent?: string): ThemeConfig {
         heroBorder: 'border-cyan-200 dark:border-cyan-900/60',
         ornamentSymbol: '⚡ ✦ ⚡',
         cardBg: 'bg-gradient-to-b from-cyan-950/15 to-white dark:from-cyan-950/30 dark:to-[#0D131F]',
-        heraldSubtitle: 'Frontier Dispatches & Technological Special',
+        heraldSubtitle: 'Frontier articles & Technological Special',
       }
     case 'classic':
     default:
@@ -182,7 +182,7 @@ export default async function EditionDetailPage({ params }: Props) {
                 )}
               </div>
               <div className="lg:col-span-4 text-xs font-mono text-neutral-600 dark:text-neutral-400 lg:text-right space-y-1">
-                <div>Curated Collection • {articles.length} {articles.length === 1 ? 'Dispatch' : 'Dispatches'}</div>
+                <div>Curated Collection • {articles.length} {articles.length === 1 ? 'Dispatch' : 'articles'}</div>
                 {edition.description && (
                   <p className="text-[11px] leading-relaxed line-clamp-3">
                     {edition.description}
@@ -231,7 +231,7 @@ export default async function EditionDetailPage({ params }: Props) {
             <span className="text-xs font-mono uppercase tracking-widest text-neutral-400 block font-bold">
               Issue In Assembly
             </span>
-            <h2 className="text-2xl font-bold">No Dispatches Attached to This Issue Yet</h2>
+            <h2 className="text-2xl font-bold">No articles Attached to This Issue Yet</h2>
             <p className="text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed">
               Curate or assign published articles to this special edition in the Editorial Studio to showcase them here.
             </p>
@@ -373,7 +373,7 @@ export default async function EditionDetailPage({ params }: Props) {
               <section className="space-y-4">
                 <div className="pb-2 border-b border-neutral-200 dark:border-neutral-800">
                   <span className="text-[11px] font-mono uppercase tracking-widest font-bold text-neutral-700 dark:text-neutral-300">
-                    Additional Issue Dispatches
+                    Additional Issue articles
                   </span>
                 </div>
 

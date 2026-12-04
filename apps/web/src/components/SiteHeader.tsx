@@ -18,6 +18,7 @@ export default function SiteHeader({ section }: { section?: string | null }) {
   const [open, setOpen] = useState(false)
   const [pendingSection, setPendingSection] = useState<string | null | undefined>(section)
   const navRef = useRef<HTMLElement>(null)
+  const mobileMenuRef = useRef<HTMLDivElement>(null)
   const [pill, setPill] = useState<{ left: number; width: number; visible: boolean; animate: boolean }>({
     left: 0,
     width: 0,
@@ -28,6 +29,24 @@ export default function SiteHeader({ section }: { section?: string | null }) {
   useEffect(() => {
     setPendingSection(section)
   }, [section])
+
+  useEffect(() => {
+    if (!open) return
+    const onMouseDown = (e: MouseEvent) => {
+      if (mobileMenuRef.current && !mobileMenuRef.current.contains(e.target as Node)) {
+        setOpen(false)
+      }
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', onMouseDown)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onMouseDown)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
 
   useEffect(() => {
     const activeSec = pendingSection
@@ -112,10 +131,10 @@ export default function SiteHeader({ section }: { section?: string | null }) {
           />
         </Link>
 
-        {/* Desktop Nav with Sliding Red Pill */}
+        {/* Desktop Nav with Sliding Red Pill (>= 1100px) */}
         <nav
           ref={navRef}
-          className="relative hidden md:flex items-center gap-0.5 lg:gap-1 text-xs font-bold tracking-wider uppercase"
+          className="relative hidden min-[1100px]:flex items-center gap-0.5 lg:gap-1 text-xs font-bold tracking-wider uppercase"
         >
           <span
             aria-hidden="true"
@@ -149,12 +168,12 @@ export default function SiteHeader({ section }: { section?: string | null }) {
           })}
         </nav>
 
-        {/* Right Controls: ThemeToggle + Mobile Hamburger */}
-        <div className="flex items-center gap-3">
+        {/* Right Controls: ThemeToggle + Compact Hamburger Popover (< 1100px) */}
+        <div ref={mobileMenuRef} className="relative flex items-center gap-3">
           <ThemeToggle />
           <button
             type="button"
-            className="md:hidden p-2 rounded-full text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors active:scale-95"
+            className="min-[1100px]:hidden p-2 rounded-full text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors active:scale-95"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-label={open ? 'Close menu' : 'Open menu'}
@@ -177,42 +196,42 @@ export default function SiteHeader({ section }: { section?: string | null }) {
               />
             </span>
           </button>
-        </div>
-      </div>
 
-      {/* Mobile Drawer */}
-      {open && (
-        <div className="md:hidden border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141414] px-3 py-2 flex flex-col gap-0.5">
-          <Link
-            href="/"
-            onClick={() => setOpen(false)}
-            className={`text-sm font-bold tracking-wider uppercase px-4 py-2 rounded-full transition-colors ${
-              pathname === '/'
-                ? 'bg-red-600 text-white font-bold shadow-xs'
-                : 'text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/70'
-            }`}
-          >
-            HOME
-          </Link>
-          {NAV_LINKS.map((l) => {
-            const isActive = section === l.section
-            return (
+          {/* Compact Rounded Popover Menu */}
+          {open && (
+            <div className="min-[1100px]:hidden absolute right-0 top-full mt-2 w-56 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#161616] shadow-xl p-1.5 z-40 flex flex-col gap-0.5">
               <Link
-                key={l.href}
-                href={l.href}
+                href="/"
                 onClick={() => setOpen(false)}
-                className={`text-sm font-bold tracking-wider uppercase px-4 py-2 rounded-full transition-colors ${
-                  isActive
+                className={`text-xs font-bold tracking-wider uppercase px-3.5 py-2 rounded-xl transition-colors ${
+                  pathname === '/'
                     ? 'bg-red-600 text-white font-bold shadow-xs'
                     : 'text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/70'
                 }`}
               >
-                {l.label}
+                HOME
               </Link>
-            )
-          })}
+              {NAV_LINKS.map((l) => {
+                const isActive = section === l.section
+                return (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    onClick={() => setOpen(false)}
+                    className={`text-xs font-bold tracking-wider uppercase px-3.5 py-2 rounded-xl transition-colors ${
+                      isActive
+                        ? 'bg-red-600 text-white font-bold shadow-xs'
+                        : 'text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/70'
+                    }`}
+                  >
+                    {l.label}
+                  </Link>
+                )
+              })}
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </header>
   )
 }

@@ -272,7 +272,7 @@ export default async function HistorySlugPage({ params }: Props) {
                 </div>
               ) : (
                 <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                  Explore past historical dispatches on the{' '}
+                  Explore past historical articles on the{' '}
                   <Link href="/general" className="text-red-600 dark:text-red-400 hover:underline font-semibold">
                     This Day in History Calendar
                   </Link>.
