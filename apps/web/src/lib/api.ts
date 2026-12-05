@@ -250,9 +250,14 @@ function normalizeHistoryEntry(item: any): HistoryEntry {
   }
 }
 
+export function getTodayISTDate(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())
+}
+
 export async function fetchHistoryEntry(): Promise<HistoryEntry | null> {
   try {
-    const res = await fetch(`${CMS_URL}/api/history`, {
+    const today = getTodayISTDate()
+    const res = await fetch(`${CMS_URL}/api/history?date=${encodeURIComponent(today)}`, {
       next: { revalidate: 60, tags: ['history'] },
       headers: {
         Accept: 'application/json',
@@ -271,6 +276,29 @@ export async function fetchHistoryEntry(): Promise<HistoryEntry | null> {
   }
 
   return null
+}
+
+export async function fetchHistoryByMonth(month: string, until: string): Promise<HistoryEntry[]> {
+  try {
+    const params = new URLSearchParams({ month, until })
+    const res = await fetch(`${CMS_URL}/api/history?${params.toString()}`, {
+      next: { revalidate: 60, tags: ['history'] },
+      headers: {
+        Accept: 'application/json',
+      },
+    })
+
+    if (res.ok) {
+      const data = await res.json()
+      if (Array.isArray(data?.entries)) {
+        return data.entries.filter((i: any) => i && i.title && i.summary).map(normalizeHistoryEntry)
+      }
+    }
+  } catch (err) {
+    console.warn(`[CMS API] Failed to fetch history month '${month}' (${CMS_URL}):`, (err as any)?.message)
+  }
+
+  return []
 }
 
 export async function fetchHistoryBySlug(slug: string): Promise<HistoryEntry | null> {

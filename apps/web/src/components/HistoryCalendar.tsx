@@ -1,47 +1,118 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { HistoryEntry } from '@/lib/api'
 import CoverImage from '@/components/CoverImage'
 import HistoryModal from '@/components/HistoryModal'
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 
-export default function HistoryCalendar({ entries }: { entries: HistoryEntry[] }) {
-  const initialDate = useMemo(() => {
-    if (entries.length > 0 && entries[0].entryDate) {
-      const [y, m] = entries[0].entryDate.split('-').map(Number)
-      if (y && m) return new Date(y, m - 1, 1)
-    }
-    const now = new Date()
-    return new Date(now.getFullYear(), now.getMonth(), 1)
-  }, [entries])
+function formatMonthKey(date: Date): string {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  return `${y}-${m}`
+}
 
-  const [viewMonth, setViewMonth] = useState<Date>(initialDate)
+function parseMonthKey(monthKey: string): Date {
+  const [y, m] = monthKey.split('-').map(Number)
+  if (y && m) return new Date(y, m - 1, 1)
+  const now = new Date()
+  return new Date(now.getFullYear(), now.getMonth(), 1)
+}
+
+function mapApiEntry(item: any): HistoryEntry {
+  const fallbackDate = item.published_at
+    ? new Date(item.published_at).toISOString().slice(0, 10)
+    : new Date().toISOString().slice(0, 10)
+  const entryDate = item.entry_date ? String(item.entry_date).slice(0, 10) : fallbackDate
+  return {
+    id: item.id,
+    title: item.title,
+    slug: item.slug || entryDate,
+    entryDate,
+    yearLabel: item.year_label || undefined,
+    summary: item.summary,
+    content: item.content || undefined,
+    imageUrl: item.image_url || undefined,
+    imageCaption: item.image_caption || undefined,
+    linkUrl: item.link_url || undefined,
+    publishedDate: item.published_at || new Date().toISOString(),
+  }
+}
+
+interface HistoryCalendarProps {
+  initialEntries: HistoryEntry[]
+  initialMonth: string
+  todayDate: string
+}
+
+export default function HistoryCalendar({
+  initialEntries,
+  initialMonth,
+  todayDate,
+}: HistoryCalendarProps) {
+  const [viewMonth, setViewMonth] = useState<Date>(() => parseMonthKey(initialMonth))
+  const [entriesByMonth, setEntriesByMonth] = useState<Record<string, HistoryEntry[]>>(() => ({
+    [initialMonth]: initialEntries,
+  }))
+  const [loadingMonth, setLoadingMonth] = useState(false)
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc')
   const [sortMenuOpen, setSortMenuOpen] = useState(false)
   const [visibleCount, setVisibleCount] = useState(6)
   const [selectedEntry, setSelectedEntry] = useState<HistoryEntry | null>(null)
 
+  const monthKey = formatMonthKey(viewMonth)
+  const isCurrentOrFutureMonth = monthKey >= initialMonth
+
+  useEffect(() => {
+    setVisibleCount(6)
+    if (monthKey > initialMonth) return
+    if (entriesByMonth[monthKey] !== undefined) return
+
+    let cancelled = false
+    setLoadingMonth(true)
+    fetch(`/api/history?month=${encodeURIComponent(monthKey)}&until=${encodeURIComponent(todayDate)}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (cancelled) return
+        const mapped: HistoryEntry[] = Array.isArray(data?.entries)
+          ? data.entries.filter((i: any) => i && i.title && i.summary).map(mapApiEntry)
+          : []
+        setEntriesByMonth((prev) => ({ ...prev, [monthKey]: mapped }))
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setEntriesByMonth((prev) => ({ ...prev, [monthKey]: [] }))
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingMonth(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [monthKey, initialMonth, todayDate, entriesByMonth])
+
+  const monthEntries = useMemo(() => entriesByMonth[monthKey] || [], [entriesByMonth, monthKey])
+
   const entryByDate = useMemo(() => {
     const map = new Map<string, HistoryEntry>()
-    for (const e of entries) {
+    for (const e of monthEntries) {
       if (e.entryDate && !map.has(e.entryDate)) {
         map.set(e.entryDate, e)
       }
     }
     return map
-  }, [entries])
+  }, [monthEntries])
 
   const sortedEntries = useMemo(() => {
-    return [...entries].sort((a, b) =>
+    return [...monthEntries].sort((a, b) =>
       sortOrder === 'desc'
         ? b.entryDate.localeCompare(a.entryDate)
         : a.entryDate.localeCompare(b.entryDate)
     )
-  }, [entries, sortOrder])
-
-  if (!entries || entries.length === 0) return null
+  }, [monthEntries, sortOrder])
 
   const year = viewMonth.getFullYear()
   const month = viewMonth.getMonth()
@@ -139,8 +210,9 @@ export default function HistoryCalendar({ entries }: { entries: HistoryEntry[] }
                 <button
                   type="button"
                   onClick={() => setViewMonth(new Date(year, month + 1, 1))}
+                  disabled={isCurrentOrFutureMonth}
                   aria-label="Next month"
-                  className="w-7 h-7 rounded-full border border-neutral-300 dark:border-neutral-600 flex items-center justify-center text-neutral-800 dark:text-neutral-100 hover:border-red-600 hover:text-red-600 dark:hover:border-red-400 dark:hover:text-red-400 transition-colors cursor-pointer"
+                  className="w-7 h-7 rounded-full border border-neutral-300 dark:border-neutral-600 flex items-center justify-center text-neutral-800 dark:text-neutral-100 hover:border-red-600 hover:text-red-600 dark:hover:border-red-400 dark:hover:text-red-400 transition-colors cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
                 >
                   <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="9 18 15 12 9 6" />
@@ -201,39 +273,49 @@ export default function HistoryCalendar({ entries }: { entries: HistoryEntry[] }
 
           {/* Date-Sorted Square Cards (7 cols, max 6 visible at a time) */}
           <div className="lg:col-span-7 space-y-3">
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {sortedEntries.slice(0, visibleCount).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setSelectedEntry(item)}
-                  className="group relative aspect-square border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#161616] rounded-sm overflow-hidden text-left flex flex-col justify-end p-3 hover:border-red-600 dark:hover:border-red-400 transition-colors cursor-pointer"
-                >
-                  {item.imageUrl ? (
-                    <>
-                      <CoverImage
-                        src={item.imageUrl}
-                        alt={item.title}
-                        monogramSize="md"
-                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
-                    </>
-                  ) : (
-                    <div className="absolute inset-0 bg-neutral-900 dark:bg-neutral-800" />
-                  )}
+            {loadingMonth ? (
+              <div className="py-12 text-center text-xs font-sans text-neutral-400">
+                Loading {monthLabel} entries...
+              </div>
+            ) : sortedEntries.length === 0 ? (
+              <div className="py-12 text-center text-xs font-sans text-neutral-400 border border-dashed border-neutral-200 dark:border-neutral-800 rounded-sm">
+                No history entries recorded up to today for {monthLabel}.
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {sortedEntries.slice(0, visibleCount).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setSelectedEntry(item)}
+                    className="group relative aspect-square border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#161616] rounded-sm overflow-hidden text-left flex flex-col justify-end p-3 hover:border-red-600 dark:hover:border-red-400 transition-colors cursor-pointer"
+                  >
+                    {item.imageUrl ? (
+                      <>
+                        <CoverImage
+                          src={item.imageUrl}
+                          alt={item.title}
+                          monogramSize="md"
+                          className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
+                      </>
+                    ) : (
+                      <div className="absolute inset-0 bg-neutral-900 dark:bg-neutral-800" />
+                    )}
 
-                  <div className="relative z-10 space-y-0.5">
-                    <div className="text-[10px] font-sans font-bold uppercase tracking-wider text-red-400 truncate">
-                      {item.yearLabel || item.entryDate}
+                    <div className="relative z-10 space-y-0.5">
+                      <div className="text-[10px] font-sans font-bold uppercase tracking-wider text-red-400 truncate">
+                        {item.yearLabel || item.entryDate}
+                      </div>
+                      <h4 className="text-xs sm:text-sm font-bold text-white leading-snug line-clamp-2 group-hover:underline">
+                        {item.title}
+                      </h4>
                     </div>
-                    <h4 className="text-xs sm:text-sm font-bold text-white leading-snug line-clamp-2 group-hover:underline">
-                      {item.title}
-                    </h4>
-                  </div>
-                </button>
-              ))}
-            </div>
+                  </button>
+                ))}
+              </div>
+            )}
 
             {sortedEntries.length > visibleCount && (
               <div className="pt-2 flex justify-center">

@@ -1,8 +1,8 @@
 import SectionPageView from '@/components/SectionPageView'
 import HistoryCalendar from '@/components/HistoryCalendar'
-import { fetchHistoryList } from '@/lib/api'
+import { fetchHistoryByMonth, getTodayISTDate } from '@/lib/api'
 
-export const revalidate = 3600
+export const revalidate = 60
 
 export const metadata = {
   title: 'General',
@@ -10,7 +10,9 @@ export const metadata = {
 }
 
 export default async function GeneralPage() {
-  const historyEntries = await fetchHistoryList()
+  const todayDate = getTodayISTDate()
+  const currentMonth = todayDate.slice(0, 7)
+  const historyEntries = await fetchHistoryByMonth(currentMonth, todayDate)
 
   return (
     <>
@@ -21,7 +23,11 @@ export default async function GeneralPage() {
         layout="featured-left"
         emptyDescription="No general articles published yet."
       />
-      <HistoryCalendar entries={historyEntries} />
+      <HistoryCalendar
+        initialEntries={historyEntries}
+        initialMonth={currentMonth}
+        todayDate={todayDate}
+      />
     </>
   )
 }

@@ -2429,10 +2429,13 @@ export default function Dashboard() {
                 </form>
               </div>
 
-              <div className="lg:col-span-5 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
-                <h3 className="text-base font-bold text-neutral-900 dark:text-white tracking-tight border-b border-neutral-100 dark:border-neutral-800 pb-3">
-                  Published Entries
-                </h3>
+              <div className="lg:col-span-5 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-800 rounded-xl sm:rounded-2xl p-3.5 sm:p-6 shadow-xs space-y-4">
+                <div className="flex items-center justify-between gap-2 border-b border-neutral-100 dark:border-neutral-800 pb-3">
+                  <h3 className="text-base font-bold text-neutral-900 dark:text-white tracking-tight">
+                    Published Entries
+                  </h3>
+                  <span className="text-xs font-sans text-neutral-400">{historyEntries.length} total</span>
+                </div>
                 {loadingHistory ? (
                   <p className="py-8 text-center text-xs text-neutral-400">Loading history entries...</p>
                 ) : historyEntries.length === 0 ? (
@@ -2440,19 +2443,33 @@ export default function Dashboard() {
                     No entries yet. Publish one to display it on the homepage.
                   </p>
                 ) : (
-                  <div className="divide-y divide-neutral-100 dark:divide-neutral-800">
-                    {historyEntries.map((item, idx) => (
+                  <div className="divide-y divide-neutral-100 dark:divide-neutral-800 max-h-[600px] overflow-y-auto pr-1">
+                    {historyEntries.map((item) => {
+                      const todayIst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())
+                      const isLiveToday = item.entry_date === todayIst
+                      const isScheduled = Boolean(item.entry_date && item.entry_date > todayIst)
+                      return (
                       <div key={item.id} className="py-3.5 first:pt-0 last:pb-0 space-y-2">
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 min-w-0">
-                            {idx === 0 && (
+                          <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                            {isLiveToday && (
                               <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#E6EBF6] dark:bg-blue-950/60 text-[#003A9F] dark:text-blue-300">
-                                Live
+                                Live Today
+                              </span>
+                            )}
+                            {isScheduled && (
+                              <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">
+                                Scheduled
+                              </span>
+                            )}
+                            {item.entry_date && (
+                              <span className="text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
+                                {item.entry_date}
                               </span>
                             )}
                             {item.year_label && (
                               <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
-                                {item.year_label}
+                                • {item.year_label}
                               </span>
                             )}
                           </div>
@@ -2489,7 +2506,8 @@ export default function Dashboard() {
                         <h4 className="text-sm font-bold text-neutral-900 dark:text-white line-clamp-1">{item.title}</h4>
                         <p className="text-xs text-neutral-500 dark:text-neutral-400 line-clamp-2">{item.summary}</p>
                       </div>
-                    ))}
+                      )
+                    })}
                   </div>
                 )}
               </div>

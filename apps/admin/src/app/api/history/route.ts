@@ -25,7 +25,7 @@ async function triggerWebRevalidation(paths: string[] = ['/', '/general']) {
 }
 
 function getTodayDateString() {
-  return new Date().toISOString().slice(0, 10)
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())
 }
 
 function normalizeSlug(raw: string, fallbackDate: string) {
@@ -43,7 +43,11 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url)
     const all = searchParams.get('all') === '1'
     const list = searchParams.get('list') === '1'
+    const month = searchParams.get('month')?.trim() || ''
+    const untilParam = searchParams.get('until')?.trim() || ''
+    const dateParam = searchParams.get('date')?.trim() || ''
     const slug = searchParams.get('slug')
+    const todayDate = getTodayDateString()
 
     if (slug) {
       const cleanSlug = slug.trim().toLowerCase()
@@ -74,8 +78,24 @@ export async function GET(req: NextRequest) {
                 TO_CHAR(COALESCE(entry_date, published_at::date), 'YYYY-MM-DD') AS entry_date,
                 year_label, summary, content, image_url, image_caption, link_url, status, author_id, published_at, created_at, updated_at
          FROM public.history_entries
-         ORDER BY COALESCE(entry_date, published_at::date) DESC, published_at DESC, created_at DESC
-         LIMIT 100`
+         ORDER BY COALESCE(entry_date, published_at::date) DESC, published_at DESC, created_at DESC`
+      )
+      return NextResponse.json({ entries: res.rows })
+    }
+
+    if (/^\d{4}-\d{2}$/.test(month)) {
+      const requestedUntil = /^\d{4}-\d{2}-\d{2}$/.test(untilParam) ? untilParam : todayDate
+      const effectiveUntil = requestedUntil <= todayDate ? requestedUntil : todayDate
+      const res = await db.query(
+        `SELECT id, title, COALESCE(NULLIF(slug, ''), TO_CHAR(COALESCE(entry_date, published_at::date), 'YYYY-MM-DD')) AS slug,
+                TO_CHAR(COALESCE(entry_date, published_at::date), 'YYYY-MM-DD') AS entry_date,
+                year_label, summary, content, image_url, image_caption, link_url, status, published_at
+         FROM public.history_entries
+         WHERE status = 'published'
+           AND TO_CHAR(COALESCE(entry_date, published_at::date), 'YYYY-MM') = $1
+           AND COALESCE(entry_date, published_at::date) <= $2::date
+         ORDER BY COALESCE(entry_date, published_at::date) DESC, published_at DESC`,
+        [month, effectiveUntil]
       )
       return NextResponse.json({ entries: res.rows })
     }
@@ -87,20 +107,25 @@ export async function GET(req: NextRequest) {
                 year_label, summary, content, image_url, image_caption, link_url, status, published_at
          FROM public.history_entries
          WHERE status = 'published'
-         ORDER BY COALESCE(entry_date, published_at::date) DESC, published_at DESC
-         LIMIT 120`
+           AND COALESCE(entry_date, published_at::date) <= $1::date
+         ORDER BY COALESCE(entry_date, published_at::date) DESC, published_at DESC`,
+        [todayDate]
       )
       return NextResponse.json({ entries: res.rows })
     }
 
+    // Homepage: only return an entry scheduled for today's date
+    const targetDate = /^\d{4}-\d{2}-\d{2}$/.test(dateParam) && dateParam <= todayDate ? dateParam : todayDate
     const res = await db.query(
       `SELECT id, title, COALESCE(NULLIF(slug, ''), TO_CHAR(COALESCE(entry_date, published_at::date), 'YYYY-MM-DD')) AS slug,
               TO_CHAR(COALESCE(entry_date, published_at::date), 'YYYY-MM-DD') AS entry_date,
               year_label, summary, content, image_url, image_caption, link_url, status, published_at
        FROM public.history_entries
        WHERE status = 'published'
-       ORDER BY COALESCE(entry_date, published_at::date) DESC, published_at DESC, created_at DESC
-       LIMIT 1`
+         AND COALESCE(entry_date, published_at::date) = $1::date
+       ORDER BY published_at DESC, created_at DESC
+       LIMIT 1`,
+      [targetDate]
     )
 
     return NextResponse.json({ entry: res.rows[0] || null })
