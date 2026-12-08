@@ -1,5 +1,4 @@
 import { fetchArticles } from '@/lib/api'
-import SiteHeader from '@/components/SiteHeader'
 import SectionHeroBlock from '@/components/SectionHeroBlock'
 import SectionArticleFeed from '@/components/SectionArticleFeed'
 
@@ -52,8 +51,6 @@ export default async function SectionPageView({
 
   return (
     <main className={`${articles.length > 0 ? 'min-h-screen ' : ''}bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors`}>
-      <SiteHeader section={section} />
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
         {articles.length === 0 ? (
           <div className="max-w-sm mx-auto my-4 sm:my-6 px-5 py-6 text-center border border-neutral-200 dark:border-neutral-800 rounded-sm bg-white dark:bg-[#161616]">

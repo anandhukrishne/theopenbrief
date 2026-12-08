@@ -13,12 +13,33 @@ const NAV_LINKS = [
   { label: 'ABOUT', href: '/about', section: 'about' },
 ]
 
-export default function SiteHeader({ section }: { section?: string | null }) {
-  const pathname = usePathname()
+function getSectionFromPathname(pathname: string): string | null {
+  if (pathname.startsWith('/journal')) return 'journal'
+  if (pathname.startsWith('/explainers')) return 'explainers'
+  if (pathname.startsWith('/tech')) return 'tech'
+  if (pathname.startsWith('/cinebrief')) return 'cinebrief'
+  if (pathname.startsWith('/general')) return 'general'
+  if (pathname.startsWith('/about')) return 'about'
+  return null
+}
+
+function shouldHideSiteHeader(pathname: string): boolean {
+  if (pathname === '/') return true
+  if (pathname.startsWith('/articles/')) return true
+  if (pathname.startsWith('/history/')) return true
+  return false
+}
+
+export default function SiteHeader() {
+  const pathname = usePathname() || '/'
+  const hidden = shouldHideSiteHeader(pathname)
+  const routeSection = getSectionFromPathname(pathname)
+
   const [open, setOpen] = useState(false)
-  const [pendingSection, setPendingSection] = useState<string | null | undefined>(section)
+  const [activeSection, setActiveSection] = useState<string | null>(routeSection)
   const navRef = useRef<HTMLElement>(null)
   const mobileMenuRef = useRef<HTMLDivElement>(null)
+  const hasPositionedRef = useRef(false)
   const [pill, setPill] = useState<{ left: number; width: number; visible: boolean; animate: boolean }>({
     left: 0,
     width: 0,
@@ -27,8 +48,9 @@ export default function SiteHeader({ section }: { section?: string | null }) {
   })
 
   useEffect(() => {
-    setPendingSection(section)
-  }, [section])
+    setActiveSection(routeSection)
+    setOpen(false)
+  }, [routeSection, pathname])
 
   useEffect(() => {
     if (!open) return
@@ -49,65 +71,49 @@ export default function SiteHeader({ section }: { section?: string | null }) {
   }, [open])
 
   useEffect(() => {
-    const activeSec = pendingSection
-    const navEl = navRef.current
-    if (!navEl) return
-
-    const targetLink = activeSec
-      ? (navEl.querySelector(`[data-section="${activeSec}"]`) as HTMLElement | null)
-      : null
-
-    if (!targetLink) {
+    if (hidden) {
+      hasPositionedRef.current = false
       setPill((prev) => ({ ...prev, visible: false, animate: false }))
       return
     }
 
-    const nextRect = { left: targetLink.offsetLeft, width: targetLink.offsetWidth }
+    const updateIndicator = () => {
+      const navEl = navRef.current
+      if (!navEl) return
+      const targetLink = activeSection
+        ? (navEl.querySelector(`[data-section="${activeSection}"]`) as HTMLElement | null)
+        : null
 
-    // On route transition, snap instantly to the previous pill position (no transition from 0), then glide to nextRect
-    try {
-      const prevRaw = sessionStorage.getItem('tob-nav-pill')
-      if (prevRaw) {
-        const prev = JSON.parse(prevRaw)
-        if (typeof prev.left === 'number' && typeof prev.width === 'number' && prev.left !== nextRect.left) {
-          setPill({ left: prev.left, width: prev.width, visible: true, animate: false })
-          let innerFrame = 0
-          const outerFrame = requestAnimationFrame(() => {
-            innerFrame = requestAnimationFrame(() => {
-              setPill({ ...nextRect, visible: true, animate: true })
-              try {
-                sessionStorage.setItem('tob-nav-pill', JSON.stringify(nextRect))
-              } catch { }
-            })
-          })
-          return () => {
-            cancelAnimationFrame(outerFrame)
-            if (innerFrame) cancelAnimationFrame(innerFrame)
-          }
-        }
+      if (!targetLink) {
+        hasPositionedRef.current = false
+        setPill((prev) => ({ ...prev, visible: false, animate: false }))
+        return
       }
-    } catch { }
 
-    setPill({ ...nextRect, visible: true, animate: false })
-    try {
-      sessionStorage.setItem('tob-nav-pill', JSON.stringify(nextRect))
-    } catch { }
-  }, [pendingSection])
+      const shouldAnimate = hasPositionedRef.current
+      hasPositionedRef.current = true
+      setPill({
+        left: targetLink.offsetLeft,
+        width: targetLink.offsetWidth,
+        visible: true,
+        animate: shouldAnimate,
+      })
+    }
 
-  const handleDesktopNavClick = (sec: string, e: React.MouseEvent<HTMLAnchorElement>) => {
-    const el = e.currentTarget
-    const current = pill.visible ? { left: pill.left, width: pill.width } : { left: el.offsetLeft, width: el.offsetWidth }
-    try {
-      sessionStorage.setItem('tob-nav-pill', JSON.stringify(current))
-    } catch { }
-    setPendingSection(sec)
-    setPill({ left: el.offsetLeft, width: el.offsetWidth, visible: true, animate: true })
-  }
+    const frame = requestAnimationFrame(updateIndicator)
+    window.addEventListener('resize', updateIndicator)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('resize', updateIndicator)
+    }
+  }, [activeSection, hidden])
+
+  if (hidden) return null
 
   return (
-    <header className="sticky top-0 z-30 border-b border-neutral-300 dark:border-neutral-800 bg-white/95 dark:bg-[#141414]/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-neutral-300 dark:border-neutral-800 bg-white/95 dark:bg-[#141414]/95 backdrop-blur select-none">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
-        {/* Brand Logo:always the main logo, never section-specific */}
+        {/* Brand Logo: always the main logo, never section-specific */}
         <Link href="/" className="shrink-0 flex items-center">
           <img
             src="/logo.png"
@@ -131,7 +137,7 @@ export default function SiteHeader({ section }: { section?: string | null }) {
           />
         </Link>
 
-        {/* Desktop Nav with Sliding Red Pill (>= 1100px) */}
+        {/* Desktop Nav with Persistent Sliding Red Pill (>= 1100px) */}
         <nav
           ref={navRef}
           className="relative hidden min-[1100px]:flex items-center gap-0.5 lg:gap-1 text-xs font-bold tracking-wider uppercase"
@@ -149,13 +155,13 @@ export default function SiteHeader({ section }: { section?: string | null }) {
             }`}
           />
           {NAV_LINKS.map((l) => {
-            const isActive = pendingSection === l.section
+            const isActive = activeSection === l.section
             return (
               <Link
                 key={l.href}
                 href={l.href}
                 data-section={l.section}
-                onClick={(e) => handleDesktopNavClick(l.section, e)}
+                onClick={() => setActiveSection(l.section)}
                 className={`relative z-10 px-3.5 py-1.5 rounded-full transition-colors whitespace-nowrap ${
                   isActive
                     ? 'text-white font-bold'
@@ -203,16 +209,12 @@ export default function SiteHeader({ section }: { section?: string | null }) {
               <Link
                 href="/"
                 onClick={() => setOpen(false)}
-                className={`text-xs font-bold tracking-wider uppercase px-3.5 py-2 rounded-xl transition-colors ${
-                  pathname === '/'
-                    ? 'bg-red-600 text-white font-bold shadow-xs'
-                    : 'text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/70'
-                }`}
+                className="text-xs font-bold tracking-wider uppercase px-3.5 py-2 rounded-xl text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/70 transition-colors"
               >
                 HOME
               </Link>
               {NAV_LINKS.map((l) => {
-                const isActive = section === l.section
+                const isActive = activeSection === l.section
                 return (
                   <Link
                     key={l.href}

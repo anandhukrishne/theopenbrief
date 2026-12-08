@@ -2,7 +2,6 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { fetchEditionBySlug, Article } from '@/lib/api'
 import { getAuthorSlug } from '@/lib/utils'
-import SiteHeader from '@/components/SiteHeader'
 import CoverImage from '@/components/CoverImage'
 
 export const revalidate = 3600
@@ -137,8 +136,6 @@ export default async function EditionDetailPage({ params }: Props) {
 
   return (
     <main className={`min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors`}>
-      <SiteHeader section="editions" />
-
       {/* Thematic Top Background Glow */}
       <div className={`w-full bg-gradient-to-b ${theme.bgGradient} pt-6 pb-12 sm:pb-16 px-4 sm:px-6 border-b border-neutral-200 dark:border-neutral-800`}>
         <div className="max-w-7xl mx-auto space-y-8">

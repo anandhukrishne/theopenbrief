@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import SiteHeader from '@/components/SiteHeader'
 import NewsletterSignup from '@/components/NewsletterSignup'
 
 export const metadata = {
@@ -22,8 +21,6 @@ export const metadata = {
 export default function AboutPage() {
   return (
     <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors">
-      <SiteHeader section="about" />
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
         <h1 className="text-3xl sm:text-5xl font-extrabold mb-4 tracking-tight text-neutral-900 dark:text-neutral-50 leading-tight">
           The Beginning of a New Chapter

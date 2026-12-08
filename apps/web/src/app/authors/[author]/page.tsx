@@ -2,7 +2,6 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { fetchArticlesByAuthor } from '@/lib/api'
 import { getSectionLabel } from '@/lib/utils'
-import SiteHeader from '@/components/SiteHeader'
 import CoverImage from '@/components/CoverImage'
 import LocalDate from '@/components/LocalDate'
 
@@ -77,9 +76,6 @@ export default async function AuthorProfilePage({ params }: Props) {
 
   return (
     <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors">
-      {/* ── Standardized Responsive Site Header ── */}
-      <SiteHeader section={null} />
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
         {/* Author Header Banner (Editorial Unboxed Style) */}
         <div className="mb-14 pb-8 border-b border-neutral-300 dark:border-neutral-800">

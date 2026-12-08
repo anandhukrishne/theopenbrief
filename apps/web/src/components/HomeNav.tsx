@@ -17,12 +17,6 @@ export default function HomeNav() {
   const menuContainerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    try {
-      sessionStorage.removeItem('tob-nav-pill')
-    } catch { }
-  }, [])
-
-  useEffect(() => {
     if (!open) return
     const onMouseDown = (e: MouseEvent) => {
       if (menuContainerRef.current && !menuContainerRef.current.contains(e.target as Node)) {
@@ -41,7 +35,7 @@ export default function HomeNav() {
   }, [open])
 
   return (
-    <nav className="relative border-b border-neutral-300 dark:border-neutral-800 bg-white dark:bg-[#141414]">
+    <nav className="relative border-b border-neutral-300 dark:border-neutral-800 bg-white dark:bg-[#141414] select-none">
       {/* Desktop nav (>= 1100px) */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-center gap-4 text-xs sm:text-sm font-bold tracking-wider uppercase text-neutral-800 dark:text-neutral-200">
         <div className="hidden min-[1100px]:flex items-center gap-2 sm:gap-3">

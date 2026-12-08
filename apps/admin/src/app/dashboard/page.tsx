@@ -1176,14 +1176,22 @@ export default function Dashboard() {
     }
 
     const frame = requestAnimationFrame(updateIndicators)
-    const timer = setTimeout(updateIndicators, 210)
+    const timer = setTimeout(updateIndicators, 230)
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' && sidebarRef.current
+        ? new ResizeObserver(() => updateIndicators())
+        : null
+    if (resizeObserver && sidebarRef.current) {
+      resizeObserver.observe(sidebarRef.current)
+    }
     window.addEventListener('resize', updateIndicators)
     return () => {
       cancelAnimationFrame(frame)
       clearTimeout(timer)
+      resizeObserver?.disconnect()
       window.removeEventListener('resize', updateIndicators)
     }
-  }, [activeTab, sidebarOpen, isStaffManager])
+  }, [activeTab, sidebarOpen, isStaffManager, articles.length, drafts.length])
 
   return (
     <div className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 flex flex-col font-sans pb-20 sm:pb-0 transition-colors">
@@ -1191,7 +1199,23 @@ export default function Dashboard() {
       {/* Desktop Full-Height Collapsible Vertical Left Sidebar */}
       <aside
         ref={sidebarRef}
-        className={`hidden sm:flex fixed left-0 top-0 bottom-0 z-30 flex-col justify-between bg-[#F4F6FA] dark:bg-[#141414] border-r border-neutral-200 dark:border-neutral-800 transition-all duration-200 ${sidebarOpen ? 'w-56 p-3' : 'w-16 p-2'
+        onTransitionEnd={(e) => {
+          if (e.target === sidebarRef.current && e.propertyName === 'width') {
+            const activeBtn = sidebarRef.current?.querySelector(`[data-tab="${activeTab}"]`) as HTMLElement | null
+            if (activeBtn && sidebarRef.current) {
+              const parentRect = sidebarRef.current.getBoundingClientRect()
+              const btnRect = activeBtn.getBoundingClientRect()
+              setSidebarIndicator({
+                top: btnRect.top - parentRect.top,
+                left: btnRect.left - parentRect.left,
+                width: btnRect.width,
+                height: btnRect.height,
+                visible: true,
+              })
+            }
+          }
+        }}
+        className={`hidden sm:flex select-none fixed left-0 top-0 bottom-0 z-30 flex-col justify-between bg-[#F4F6FA] dark:bg-[#141414] border-r border-neutral-200 dark:border-neutral-800 transition-[width,padding] duration-200 ${sidebarOpen ? 'w-56 p-3' : 'w-16 p-2'
           }`}
       >
         {/* Sliding Floating Pill Indicator */}
@@ -1203,7 +1227,7 @@ export default function Dashboard() {
               width: `${sidebarIndicator.width}px`,
               height: `${sidebarIndicator.height}px`,
             }}
-            className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-[#E6EBF6] dark:bg-blue-500/20 ring-1 ring-[#003A9F]/20 dark:ring-blue-400/30 transition-all duration-300 ease-out"
+            className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-[#E6EBF6] dark:bg-blue-500/20 ring-1 ring-[#003A9F]/20 dark:ring-blue-400/30 transition-[transform,width,height] duration-200 ease-out"
           />
         )}
 
@@ -1702,6 +1726,15 @@ export default function Dashboard() {
                       </span>
                     )}
                   </div>
+                  {(() => {
+                    const words = content.trim() ? content.trim().split(/\s+/).length : 0
+                    const mins = Math.max(1, Math.ceil(words / 200))
+                    return (
+                      <span className="text-[11px] font-sans text-neutral-400 dark:text-neutral-500 tabular-nums">
+                        {words} {words === 1 ? 'word' : 'words'} • {mins} min read
+                      </span>
+                    )
+                  })()}
                 </div>
 
                 {/* Publication Pillar Selector (Horizontal scroll on mobile, 5-col grid on sm+) */}
@@ -3177,7 +3210,7 @@ export default function Dashboard() {
       {/* ── Fixed Mobile Bottom Tab Bar (< sm) ── */}
       <nav
         ref={mobileNavRef}
-        className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white dark:bg-[#181818] border-t border-neutral-200 dark:border-neutral-800 h-[56px] px-1.5 flex items-center gap-1 overflow-hidden"
+        className="sm:hidden select-none fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#181818]/95 backdrop-blur-md border-t border-neutral-200 dark:border-neutral-800 h-[56px] px-1.5 flex items-center gap-1 overflow-hidden"
       >
         {mobileIndicator.visible && (
           <div

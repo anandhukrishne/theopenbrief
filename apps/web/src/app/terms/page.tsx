@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import SiteHeader from '@/components/SiteHeader'
 
 export const metadata = {
   title: 'Terms of Use — TheOpenBrief',
@@ -9,8 +8,6 @@ export const metadata = {
 export default function TermsPage() {
   return (
     <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors">
-      <SiteHeader section={null} />
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
         <div className="font-sans text-[10px] uppercase tracking-widest text-red-600 dark:text-red-400 mb-2 font-bold">
           Legal &amp; Trust

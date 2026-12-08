@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { fetchEditions, fetchArticles, Edition, Article } from '@/lib/api'
-import SiteHeader from '@/components/SiteHeader'
 
 export const revalidate = 3600
 
@@ -113,9 +112,7 @@ export default async function EditionsPage() {
 
   return (
     <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors">
-      <SiteHeader section="editions" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-10">
         {/* Masthead Banner */}
         <div className="pb-6 border-b-2 border-neutral-900 dark:border-neutral-100 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
