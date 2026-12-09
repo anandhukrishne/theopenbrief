@@ -55,7 +55,7 @@ export async function GET(req: NextRequest) {
       const edition = editionRes.rows[0]
       const auth = await getAuthUser(req)
 
-      if (edition.status !== 'published' && (!auth || (auth.profile.role !== 'admin' && auth.profile.role !== 'editor'))) {
+      if (edition.status !== 'published' && (!auth || auth.profile.role !== 'editor')) {
         return NextResponse.json({ error: 'Edition is in draft mode' }, { status: 403 })
       }
 
@@ -118,7 +118,7 @@ export async function GET(req: NextRequest) {
 
     // List all editions
     const auth = await getAuthUser(req)
-    const isStaff = auth && (auth.profile.role === 'admin' || auth.profile.role === 'editor')
+    const isStaff = auth && auth.profile.role === 'editor'
 
     let query = isStaff
       ? `SELECT e.*,
@@ -151,7 +151,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const auth = await getAuthUser(req)
-    if (!auth || (auth.profile.role !== 'admin' && auth.profile.role !== 'editor')) {
+    if (!auth || auth.profile.role !== 'editor') {
       return NextResponse.json({ error: 'Forbidden: Admin or Editor privilege required' }, { status: 403 })
     }
 
@@ -217,7 +217,7 @@ export async function POST(req: NextRequest) {
 export async function PUT(req: NextRequest) {
   try {
     const auth = await getAuthUser(req)
-    if (!auth || (auth.profile.role !== 'admin' && auth.profile.role !== 'editor')) {
+    if (!auth || auth.profile.role !== 'editor') {
       return NextResponse.json({ error: 'Forbidden: Admin or Editor privilege required' }, { status: 403 })
     }
 
@@ -301,7 +301,7 @@ export async function PUT(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   try {
     const auth = await getAuthUser(req)
-    if (!auth || (auth.profile.role !== 'admin' && auth.profile.role !== 'editor')) {
+    if (!auth || auth.profile.role !== 'editor') {
       return NextResponse.json({ error: 'Forbidden: Admin or Editor privilege required' }, { status: 403 })
     }
 

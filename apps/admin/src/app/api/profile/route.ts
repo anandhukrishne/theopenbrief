@@ -27,8 +27,9 @@ export async function PUT(req: NextRequest) {
     }
 
     await initDb()
+    const currentProfile = await getOrCreateProfile(user.uid, user.email || '', user.name || '')
     const body = await req.json()
-    const { name, bio, avatar_url, beat } = body
+    const { name, bio, avatar_url, beat, badge_label } = body
 
     if (!name || typeof name !== 'string') {
       return NextResponse.json({ error: 'Name is required' }, { status: 400 })
@@ -38,22 +39,28 @@ export async function PUT(req: NextRequest) {
     const cleanBio = (bio || '').trim()
     const cleanAvatar = (avatar_url || '').trim()
     const cleanBeat = typeof beat === 'string' ? beat.trim() : undefined
+    const canEditBadge = Boolean(currentProfile.can_edit_badge || currentProfile.role === 'editor')
+    const cleanBadgeLabel =
+      canEditBadge && typeof badge_label === 'string' ? badge_label.trim() : undefined
 
-    const res = cleanBeat !== undefined
-      ? await db.query(
-          `UPDATE profiles
-           SET name = $1, bio = $2, avatar_url = $3, beat = $4, updated_at = NOW()
-           WHERE id = $5
-           RETURNING *`,
-          [cleanName, cleanBio, cleanAvatar, cleanBeat, user.uid]
-        )
-      : await db.query(
-          `UPDATE profiles
-           SET name = $1, bio = $2, avatar_url = $3, updated_at = NOW()
-           WHERE id = $4
-           RETURNING *`,
-          [cleanName, cleanBio, cleanAvatar, user.uid]
-        )
+    const updates: string[] = ['name = $1', 'bio = $2', 'avatar_url = $3', 'updated_at = NOW()']
+    const values: any[] = [cleanName, cleanBio, cleanAvatar]
+    let idx = 4
+
+    if (cleanBeat !== undefined) {
+      updates.push(`beat = $${idx++}`)
+      values.push(cleanBeat)
+    }
+    if (cleanBadgeLabel !== undefined) {
+      updates.push(`badge_label = $${idx++}`)
+      values.push(cleanBadgeLabel)
+    }
+
+    values.push(user.uid)
+    const res = await db.query(
+      `UPDATE profiles SET ${updates.join(', ')} WHERE id = $${idx} RETURNING *`,
+      values
+    )
 
     if (res.rows.length === 0) {
       return NextResponse.json({ error: 'Profile not found' }, { status: 404 })

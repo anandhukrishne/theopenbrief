@@ -25,6 +25,8 @@ function mapApiEntry(item: any): HistoryEntry {
     ? new Date(item.published_at).toISOString().slice(0, 10)
     : new Date().toISOString().slice(0, 10)
   const entryDate = item.entry_date ? String(item.entry_date).slice(0, 10) : fallbackDate
+  const contentStr = String(item.content || '')
+  const words = contentStr.trim() ? contentStr.trim().split(/\s+/).length : 0
   return {
     id: item.id,
     title: item.title,
@@ -36,6 +38,13 @@ function mapApiEntry(item: any): HistoryEntry {
     imageUrl: item.image_url || undefined,
     imageCaption: item.image_caption || undefined,
     linkUrl: item.link_url || undefined,
+    authorName: item.author_name || 'TheOpenBrief Desk',
+    authorBio: item.author_bio || undefined,
+    authorAvatar: item.author_avatar_url || undefined,
+    authorBeat: item.author_beat || undefined,
+    authorRole: item.author_role || undefined,
+    authorBadgeLabel: item.author_badge_label || undefined,
+    readTime: Math.max(1, Math.ceil(words / 200)),
     publishedDate: item.published_at || new Date().toISOString(),
   }
 }

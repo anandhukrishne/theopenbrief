@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db, initDb, getOrCreateProfile, UserProfile } from '@/lib/db'
 import { getAuthUser as verifyToken } from '@/lib/auth'
+import { canDirectPublish, canReviewAuthor } from '@/lib/permissions'
 
 const WEB_APP_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://theopenbrief.app'
 
@@ -68,8 +69,48 @@ export async function GET(req: NextRequest) {
     if (!slug && !section && !authorParam && !idParam && !fullParam) {
       const auth = await getAuthUser(req)
       if (auth) {
-        const targetStatus = statusParam === 'draft' ? 'draft' : 'published'
-        const orderCol = targetStatus === 'draft' ? 'COALESCE(updated_at, created_at) DESC' : 'published_at DESC'
+        if (statusParam === 'drafts_and_review') {
+          if (auth.profile.role === 'editor') {
+            const result = await db.query(
+              `SELECT a.id, a.title, a.slug, a.section, a.status, a.author_id, a.author_name, a.read_time_minutes, a.published_at, a.updated_at, a.excerpt, a.is_story_of_the_day,
+                      COALESCE(p.desk_track, 'general') AS author_desk_track, COALESCE(p.role, 'writer') AS author_role
+               FROM articles a
+               LEFT JOIN public.profiles p ON a.author_id = p.id
+               WHERE a.status IN ('draft', 'pending_review')
+               ORDER BY CASE WHEN a.status = 'pending_review' THEN 0 ELSE 1 END, COALESCE(a.updated_at, a.created_at) DESC
+               LIMIT 100`
+            )
+            return NextResponse.json({ docs: result.rows })
+          }
+          if (auth.profile.role === 'sub-editor') {
+            const result = await db.query(
+              `SELECT a.id, a.title, a.slug, a.section, a.status, a.author_id, a.author_name, a.read_time_minutes, a.published_at, a.updated_at, a.excerpt, a.is_story_of_the_day,
+                      COALESCE(p.desk_track, 'general') AS author_desk_track, COALESCE(p.role, 'writer') AS author_role
+               FROM articles a
+               LEFT JOIN public.profiles p ON a.author_id = p.id
+               WHERE (a.author_id = $1 AND a.status IN ('draft', 'pending_review'))
+                  OR (a.status = 'pending_review' AND p.role = 'writer' AND COALESCE(p.desk_track, 'general') = $2)
+               ORDER BY CASE WHEN a.status = 'pending_review' THEN 0 ELSE 1 END, COALESCE(a.updated_at, a.created_at) DESC
+               LIMIT 100`,
+              [auth.uid, auth.profile.desk_track || 'general']
+            )
+            return NextResponse.json({ docs: result.rows })
+          }
+          const result = await db.query(
+            `SELECT a.id, a.title, a.slug, a.section, a.status, a.author_id, a.author_name, a.read_time_minutes, a.published_at, a.updated_at, a.excerpt, a.is_story_of_the_day,
+                    COALESCE(p.desk_track, 'general') AS author_desk_track, COALESCE(p.role, 'writer') AS author_role
+             FROM articles a
+             LEFT JOIN public.profiles p ON a.author_id = p.id
+             WHERE a.author_id = $1 AND a.status IN ('draft', 'pending_review')
+             ORDER BY COALESCE(a.updated_at, a.created_at) DESC
+             LIMIT 100`,
+            [auth.uid]
+          )
+          return NextResponse.json({ docs: result.rows })
+        }
+        const targetStatus =
+          statusParam === 'draft' ? 'draft' : statusParam === 'pending_review' ? 'pending_review' : 'published'
+        const orderCol = targetStatus === 'published' ? 'published_at DESC' : 'COALESCE(updated_at, created_at) DESC'
         const result = await db.query(
           `SELECT id, title, slug, section, status, author_id, author_name, read_time_minutes, published_at, updated_at, excerpt, is_story_of_the_day
            FROM articles
@@ -83,11 +124,11 @@ export async function GET(req: NextRequest) {
     }
 
     let query = slug
-      ? `SELECT a.*, COALESCE(NULLIF(p.name, ''), a.author_name) AS author_name, COALESCE(NULLIF(p.bio, ''), a.author_bio) AS author_bio, COALESCE(NULLIF(p.avatar_url, ''), a.author_avatar_url) AS author_avatar_url, COALESCE(p.beat, '') AS author_beat, COALESCE(p.role, 'writer') AS author_role
+      ? `SELECT a.*, COALESCE(NULLIF(p.name, ''), a.author_name) AS author_name, COALESCE(NULLIF(p.bio, ''), a.author_bio) AS author_bio, COALESCE(NULLIF(p.avatar_url, ''), a.author_avatar_url) AS author_avatar_url, COALESCE(p.beat, '') AS author_beat, COALESCE(p.role, 'writer') AS author_role, COALESCE(p.badge_label, '') AS author_badge_label
          FROM articles a
          LEFT JOIN public.profiles p ON a.author_id = p.id
          WHERE a.status = $1`
-      : `SELECT a.id, a.title, a.slug, a.section, a.excerpt, a.cover_image_url, a.cover_image_caption, a.author_id, COALESCE(NULLIF(p.name, ''), a.author_name) AS author_name, COALESCE(NULLIF(p.bio, ''), a.author_bio) AS author_bio, COALESCE(NULLIF(p.avatar_url, ''), a.author_avatar_url) AS author_avatar_url, COALESCE(p.beat, '') AS author_beat, COALESCE(p.role, 'writer') AS author_role, a.read_time_minutes, a.published_at, a.is_story_of_the_day
+      : `SELECT a.id, a.title, a.slug, a.section, a.excerpt, a.cover_image_url, a.cover_image_caption, a.author_id, COALESCE(NULLIF(p.name, ''), a.author_name) AS author_name, COALESCE(NULLIF(p.bio, ''), a.author_bio) AS author_bio, COALESCE(NULLIF(p.avatar_url, ''), a.author_avatar_url) AS author_avatar_url, COALESCE(p.beat, '') AS author_beat, COALESCE(p.role, 'writer') AS author_role, COALESCE(p.badge_label, '') AS author_badge_label, a.read_time_minutes, a.published_at, a.is_story_of_the_day
          FROM articles a
          LEFT JOIN public.profiles p ON a.author_id = p.id
          WHERE a.status = $1`
@@ -168,8 +209,17 @@ export async function POST(req: NextRequest) {
 
     const validSections = ['journal', 'explainers', 'tech', 'cinebrief', 'standalone', 'general', 'editions']
     const safeSection = validSections.includes(section) ? section : 'standalone'
-    const safeStatus = status === 'draft' ? 'draft' : 'published'
-    const pinStoryOfTheDay = safeStatus === 'published' && Boolean(is_story_of_the_day)
+    const allowedDirect = canDirectPublish(auth.profile, safeSection)
+    const safeStatus = allowedDirect
+      ? status === 'draft'
+        ? 'draft'
+        : status === 'pending_review'
+          ? 'pending_review'
+          : 'published'
+      : status === 'draft'
+        ? 'draft'
+        : 'pending_review'
+    const pinStoryOfTheDay = allowedDirect && safeStatus === 'published' && Boolean(is_story_of_the_day)
 
     if (pinStoryOfTheDay) {
       await db.query('UPDATE articles SET is_story_of_the_day = false WHERE is_story_of_the_day = true')
@@ -185,10 +235,19 @@ export async function POST(req: NextRequest) {
     }
 
     if (targetArticle) {
+      let targetAuthorDesk = 'general'
+      let targetAuthorRole = 'writer'
+      if (targetArticle.author_id) {
+        const authorRes = await db.query('SELECT desk_track, role FROM public.profiles WHERE id = $1', [targetArticle.author_id])
+        if (authorRes.rows.length > 0) {
+          targetAuthorDesk = authorRes.rows[0].desk_track || 'general'
+          targetAuthorRole = authorRes.rows[0].role || 'writer'
+        }
+      }
       const canEdit =
-        auth.profile.role === 'admin' ||
         auth.profile.role === 'editor' ||
-        targetArticle.author_id === auth.uid
+        targetArticle.author_id === auth.uid ||
+        canReviewAuthor(auth.profile, targetAuthorDesk, targetAuthorRole)
 
       if (!canEdit) {
         return NextResponse.json(
@@ -292,7 +351,7 @@ export async function PATCH(req: NextRequest) {
     }
 
     await initDb()
-    const { id, is_story_of_the_day } = await req.json()
+    const { id, is_story_of_the_day, status: nextStatus } = await req.json()
     if (!id) {
       return NextResponse.json({ error: 'Article ID is required' }, { status: 400 })
     }
@@ -303,14 +362,38 @@ export async function PATCH(req: NextRequest) {
     }
 
     const article = findRes.rows[0]
-    const canManage =
-      auth.profile.role === 'admin' ||
-      auth.profile.role === 'editor' ||
-      article.author_id === auth.uid
+    let targetAuthorDesk = 'general'
+    let targetAuthorRole = 'writer'
+    if (article.author_id) {
+      const authorRes = await db.query('SELECT desk_track, role FROM public.profiles WHERE id = $1', [article.author_id])
+      if (authorRes.rows.length > 0) {
+        targetAuthorDesk = authorRes.rows[0].desk_track || 'general'
+        targetAuthorRole = authorRes.rows[0].role || 'writer'
+      }
+    }
 
-    if (!canManage) {
+    const isFullEditor = auth.profile.role === 'editor'
+    const isDeskReviewer = canReviewAuthor(auth.profile, targetAuthorDesk, targetAuthorRole)
+
+    if (nextStatus === 'published') {
+      const canApproveSection = canDirectPublish(auth.profile, article.section)
+      if (!isFullEditor && !(isDeskReviewer && canApproveSection)) {
+        return NextResponse.json(
+          { error: 'Forbidden: You do not have permission to approve articles in this section or desk.' },
+          { status: 403 }
+        )
+      }
+      const approved = await db.query(
+        `UPDATE articles SET status = 'published', published_at = COALESCE(published_at, NOW()), updated_at = NOW() WHERE id = $1 RETURNING *`,
+        [id]
+      )
+      await triggerWebRevalidation(article.slug, article.section)
+      return NextResponse.json({ success: true, article: approved.rows[0] })
+    }
+
+    if (!isFullEditor && article.author_id !== auth.uid) {
       return NextResponse.json(
-        { error: 'Forbidden: Only editors, admins, or the article author can update Story of the Day.' },
+        { error: 'Forbidden: Only editors or the article author can update Story of the Day.' },
         { status: 403 }
       )
     }
@@ -362,7 +445,6 @@ export async function DELETE(req: NextRequest) {
     const article = findRes.rows[0]
 
     const canDelete =
-      auth.profile.role === 'admin' ||
       auth.profile.role === 'editor' ||
       article.author_id === auth.uid
 

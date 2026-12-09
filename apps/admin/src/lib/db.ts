@@ -30,7 +30,11 @@ export interface UserProfile {
   bio?: string
   avatar_url?: string
   beat?: string
-  role: 'admin' | 'editor' | 'writer'
+  role: 'editor' | 'sub-editor' | 'writer'
+  desk_track: string
+  badge_label: string
+  can_edit_badge: boolean
+  direct_publish_sections: string[]
   created_at: string
   updated_at: string
 }
@@ -110,6 +114,26 @@ export async function initDb() {
       ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS avatar_url TEXT DEFAULT '';
       ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS beat TEXT DEFAULT '';
       ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS role TEXT DEFAULT 'writer';
+      ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS desk_track TEXT NOT NULL DEFAULT 'general';
+      ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS badge_label TEXT NOT NULL DEFAULT '';
+      ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS can_edit_badge BOOLEAN NOT NULL DEFAULT false;
+      ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS direct_publish_sections TEXT[] NOT NULL DEFAULT '{}';
+
+      -- Retire 'admin' -> 'editor'
+      UPDATE public.profiles
+      SET role = 'editor',
+          can_edit_badge = true,
+          direct_publish_sections = ARRAY['journal', 'explainers', 'tech', 'cinebrief', 'general', 'standalone']
+      WHERE role = 'admin';
+
+      UPDATE public.profiles
+      SET can_edit_badge = true,
+          direct_publish_sections = CASE
+            WHEN cardinality(direct_publish_sections) = 0
+              THEN ARRAY['journal', 'explainers', 'tech', 'cinebrief', 'general', 'standalone']
+            ELSE direct_publish_sections
+          END
+      WHERE role = 'editor';
 
       -- Special Editions table (curated commemorative issues like Christmas, Republic, etc.)
       CREATE TABLE IF NOT EXISTS public.editions (
@@ -243,7 +267,7 @@ export async function initDb() {
 
 /**
  * Retrieves or creates a profile for an authenticated user in Supabase.
- * The first registered profile is automatically granted the 'admin' role.
+ * The first registered profile is automatically granted the 'editor' role.
  */
 export async function getOrCreateProfile(uid: string, email: string, defaultName?: string): Promise<UserProfile> {
   await initDb()
@@ -256,15 +280,17 @@ export async function getOrCreateProfile(uid: string, email: string, defaultName
   // Check if this is the first user
   const countRes = await db.query('SELECT COUNT(*) FROM public.profiles')
   const isFirstUser = parseInt(countRes.rows[0].count, 10) === 0
-  const assignedRole = isFirstUser ? 'admin' : 'writer'
+  const assignedRole = isFirstUser ? 'editor' : 'writer'
+  const canEditBadge = isFirstUser
+  const directSections = isFirstUser ? ['journal', 'explainers', 'tech', 'cinebrief', 'general', 'standalone'] : []
   const name = defaultName || email.split('@')[0] || 'Contributor'
 
   const insertRes = await db.query(
-    `INSERT INTO public.profiles (id, email, name, role)
-     VALUES ($1, $2, $3, $4)
+    `INSERT INTO public.profiles (id, email, name, role, can_edit_badge, direct_publish_sections)
+     VALUES ($1, $2, $3, $4, $5, $6)
      ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email
      RETURNING *`,
-    [uid, email, name, assignedRole]
+    [uid, email, name, assignedRole, canEditBadge, directSections]
   )
 
   return insertRes.rows[0] as UserProfile

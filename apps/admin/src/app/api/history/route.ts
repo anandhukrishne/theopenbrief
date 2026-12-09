@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { db, initDb } from '@/lib/db'
+import { db, initDb, getOrCreateProfile } from '@/lib/db'
 import { getAuthUser } from '@/lib/auth'
+import { canDirectPublish, canReviewAuthor } from '@/lib/permissions'
 
 const WEB_APP_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://theopenbrief.app').replace(/\/$/, '')
 
@@ -52,16 +53,24 @@ export async function GET(req: NextRequest) {
     if (slug) {
       const cleanSlug = slug.trim().toLowerCase()
       const res = await db.query(
-        `SELECT id, title, COALESCE(NULLIF(slug, ''), TO_CHAR(COALESCE(entry_date, published_at::date), 'YYYY-MM-DD')) AS slug,
-                TO_CHAR(COALESCE(entry_date, published_at::date), 'YYYY-MM-DD') AS entry_date,
-                year_label, summary, content, image_url, image_caption, link_url, status, published_at
-         FROM public.history_entries
-         WHERE status = 'published'
+        `SELECT h.id, h.title, COALESCE(NULLIF(h.slug, ''), TO_CHAR(COALESCE(h.entry_date, h.published_at::date), 'YYYY-MM-DD')) AS slug,
+                TO_CHAR(COALESCE(h.entry_date, h.published_at::date), 'YYYY-MM-DD') AS entry_date,
+                h.year_label, h.summary, h.content, h.image_url, h.image_caption, h.link_url, h.status, h.published_at,
+                h.author_id,
+                COALESCE(NULLIF(p.name, ''), 'TheOpenBrief Desk') AS author_name,
+                COALESCE(p.bio, '') AS author_bio,
+                COALESCE(p.avatar_url, '') AS author_avatar_url,
+                COALESCE(p.beat, '') AS author_beat,
+                COALESCE(p.role, 'writer') AS author_role,
+                COALESCE(p.badge_label, '') AS author_badge_label
+         FROM public.history_entries h
+         LEFT JOIN public.profiles p ON h.author_id = p.id
+         WHERE h.status = 'published'
            AND (
-             LOWER(slug) = $1
-             OR TO_CHAR(COALESCE(entry_date, published_at::date), 'YYYY-MM-DD') = $1
+             LOWER(h.slug) = $1
+             OR TO_CHAR(COALESCE(h.entry_date, h.published_at::date), 'YYYY-MM-DD') = $1
            )
-         ORDER BY published_at DESC
+         ORDER BY h.published_at DESC
          LIMIT 1`,
         [cleanSlug]
       )
@@ -74,11 +83,15 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
       }
       const res = await db.query(
-        `SELECT id, title, COALESCE(NULLIF(slug, ''), TO_CHAR(COALESCE(entry_date, published_at::date), 'YYYY-MM-DD')) AS slug,
-                TO_CHAR(COALESCE(entry_date, published_at::date), 'YYYY-MM-DD') AS entry_date,
-                year_label, summary, content, image_url, image_caption, link_url, status, author_id, published_at, created_at, updated_at
-         FROM public.history_entries
-         ORDER BY COALESCE(entry_date, published_at::date) DESC, published_at DESC, created_at DESC`
+        `SELECT h.id, h.title, COALESCE(NULLIF(h.slug, ''), TO_CHAR(COALESCE(h.entry_date, h.published_at::date), 'YYYY-MM-DD')) AS slug,
+                TO_CHAR(COALESCE(h.entry_date, h.published_at::date), 'YYYY-MM-DD') AS entry_date,
+                h.year_label, h.summary, h.content, h.image_url, h.image_caption, h.link_url, h.status, h.author_id, h.published_at, h.created_at, h.updated_at,
+                COALESCE(NULLIF(p.name, ''), 'TheOpenBrief Desk') AS author_name,
+                COALESCE(p.desk_track, 'general') AS author_desk_track,
+                COALESCE(p.role, 'writer') AS author_role
+         FROM public.history_entries h
+         LEFT JOIN public.profiles p ON h.author_id = p.id
+         ORDER BY COALESCE(h.entry_date, h.published_at::date) DESC, h.published_at DESC, h.created_at DESC`
       )
       return NextResponse.json({ entries: res.rows })
     }
@@ -87,14 +100,22 @@ export async function GET(req: NextRequest) {
       const requestedUntil = /^\d{4}-\d{2}-\d{2}$/.test(untilParam) ? untilParam : todayDate
       const effectiveUntil = requestedUntil <= todayDate ? requestedUntil : todayDate
       const res = await db.query(
-        `SELECT id, title, COALESCE(NULLIF(slug, ''), TO_CHAR(COALESCE(entry_date, published_at::date), 'YYYY-MM-DD')) AS slug,
-                TO_CHAR(COALESCE(entry_date, published_at::date), 'YYYY-MM-DD') AS entry_date,
-                year_label, summary, content, image_url, image_caption, link_url, status, published_at
-         FROM public.history_entries
-         WHERE status = 'published'
-           AND TO_CHAR(COALESCE(entry_date, published_at::date), 'YYYY-MM') = $1
-           AND COALESCE(entry_date, published_at::date) <= $2::date
-         ORDER BY COALESCE(entry_date, published_at::date) DESC, published_at DESC`,
+        `SELECT h.id, h.title, COALESCE(NULLIF(h.slug, ''), TO_CHAR(COALESCE(h.entry_date, h.published_at::date), 'YYYY-MM-DD')) AS slug,
+                TO_CHAR(COALESCE(h.entry_date, h.published_at::date), 'YYYY-MM-DD') AS entry_date,
+                h.year_label, h.summary, h.content, h.image_url, h.image_caption, h.link_url, h.status, h.published_at,
+                h.author_id,
+                COALESCE(NULLIF(p.name, ''), 'TheOpenBrief Desk') AS author_name,
+                COALESCE(p.bio, '') AS author_bio,
+                COALESCE(p.avatar_url, '') AS author_avatar_url,
+                COALESCE(p.beat, '') AS author_beat,
+                COALESCE(p.role, 'writer') AS author_role,
+                COALESCE(p.badge_label, '') AS author_badge_label
+         FROM public.history_entries h
+         LEFT JOIN public.profiles p ON h.author_id = p.id
+         WHERE h.status = 'published'
+           AND TO_CHAR(COALESCE(h.entry_date, h.published_at::date), 'YYYY-MM') = $1
+           AND COALESCE(h.entry_date, h.published_at::date) <= $2::date
+         ORDER BY COALESCE(h.entry_date, h.published_at::date) DESC, h.published_at DESC`,
         [month, effectiveUntil]
       )
       return NextResponse.json({ entries: res.rows })
@@ -102,13 +123,21 @@ export async function GET(req: NextRequest) {
 
     if (list) {
       const res = await db.query(
-        `SELECT id, title, COALESCE(NULLIF(slug, ''), TO_CHAR(COALESCE(entry_date, published_at::date), 'YYYY-MM-DD')) AS slug,
-                TO_CHAR(COALESCE(entry_date, published_at::date), 'YYYY-MM-DD') AS entry_date,
-                year_label, summary, content, image_url, image_caption, link_url, status, published_at
-         FROM public.history_entries
-         WHERE status = 'published'
-           AND COALESCE(entry_date, published_at::date) <= $1::date
-         ORDER BY COALESCE(entry_date, published_at::date) DESC, published_at DESC`,
+        `SELECT h.id, h.title, COALESCE(NULLIF(h.slug, ''), TO_CHAR(COALESCE(h.entry_date, h.published_at::date), 'YYYY-MM-DD')) AS slug,
+                TO_CHAR(COALESCE(h.entry_date, h.published_at::date), 'YYYY-MM-DD') AS entry_date,
+                h.year_label, h.summary, h.content, h.image_url, h.image_caption, h.link_url, h.status, h.published_at,
+                h.author_id,
+                COALESCE(NULLIF(p.name, ''), 'TheOpenBrief Desk') AS author_name,
+                COALESCE(p.bio, '') AS author_bio,
+                COALESCE(p.avatar_url, '') AS author_avatar_url,
+                COALESCE(p.beat, '') AS author_beat,
+                COALESCE(p.role, 'writer') AS author_role,
+                COALESCE(p.badge_label, '') AS author_badge_label
+         FROM public.history_entries h
+         LEFT JOIN public.profiles p ON h.author_id = p.id
+         WHERE h.status = 'published'
+           AND COALESCE(h.entry_date, h.published_at::date) <= $1::date
+         ORDER BY COALESCE(h.entry_date, h.published_at::date) DESC, h.published_at DESC`,
         [todayDate]
       )
       return NextResponse.json({ entries: res.rows })
@@ -117,13 +146,20 @@ export async function GET(req: NextRequest) {
     // Homepage: only return an entry scheduled for today's date
     const targetDate = /^\d{4}-\d{2}-\d{2}$/.test(dateParam) && dateParam <= todayDate ? dateParam : todayDate
     const res = await db.query(
-      `SELECT id, title, COALESCE(NULLIF(slug, ''), TO_CHAR(COALESCE(entry_date, published_at::date), 'YYYY-MM-DD')) AS slug,
-              TO_CHAR(COALESCE(entry_date, published_at::date), 'YYYY-MM-DD') AS entry_date,
-              year_label, summary, content, image_url, image_caption, link_url, status, published_at
-       FROM public.history_entries
-       WHERE status = 'published'
-         AND COALESCE(entry_date, published_at::date) = $1::date
-       ORDER BY published_at DESC, created_at DESC
+      `SELECT h.id, h.title, COALESCE(NULLIF(h.slug, ''), TO_CHAR(COALESCE(h.entry_date, h.published_at::date), 'YYYY-MM-DD')) AS slug,
+              TO_CHAR(COALESCE(h.entry_date, h.published_at::date), 'YYYY-MM-DD') AS entry_date,
+              h.year_label, h.summary, h.content, h.image_url, h.image_caption, h.link_url, h.status, h.published_at,
+              h.author_id,
+              COALESCE(NULLIF(p.name, ''), 'TheOpenBrief Desk') AS author_name,
+              COALESCE(p.bio, '') AS author_bio,
+              COALESCE(p.avatar_url, '') AS author_avatar_url,
+              COALESCE(p.beat, '') AS author_beat,
+              COALESCE(p.role, 'writer') AS author_role
+       FROM public.history_entries h
+       LEFT JOIN public.profiles p ON h.author_id = p.id
+       WHERE h.status = 'published'
+         AND COALESCE(h.entry_date, h.published_at::date) = $1::date
+       ORDER BY h.published_at DESC, h.created_at DESC
        LIMIT 1`,
       [targetDate]
     )
@@ -143,6 +179,8 @@ export async function POST(req: NextRequest) {
     }
 
     await initDb()
+    const profile = await getOrCreateProfile(user.uid, user.email, user.name || '')
+    const canPublishHistory = canDirectPublish(profile, 'journal')
     const body = await req.json()
     const {
       id,
@@ -169,7 +207,15 @@ export async function POST(req: NextRequest) {
     const cleanImage = String(image_url || '').trim()
     const cleanCaption = String(image_caption || '').trim()
     const cleanLink = String(link_url || '').trim()
-    const cleanStatus = status === 'draft' ? 'draft' : 'published'
+    const cleanStatus = canPublishHistory
+      ? status === 'draft'
+        ? 'draft'
+        : status === 'pending_review'
+          ? 'pending_review'
+          : 'published'
+      : status === 'draft'
+        ? 'draft'
+        : 'pending_review'
 
     if (!cleanTitle || !cleanSummary) {
       return NextResponse.json({ error: 'Title and summary are required.' }, { status: 400 })
@@ -186,6 +232,24 @@ export async function POST(req: NextRequest) {
 
     let savedRow
     if (id) {
+      const existingRes = await db.query(
+        `SELECT h.author_id, h.status, COALESCE(p.desk_track, 'general') AS author_desk_track, COALESCE(p.role, 'writer') AS author_role
+         FROM public.history_entries h
+         LEFT JOIN public.profiles p ON h.author_id = p.id
+         WHERE h.id = $1`,
+        [id]
+      )
+      if (existingRes.rows.length === 0) {
+        return NextResponse.json({ error: 'History entry not found' }, { status: 404 })
+      }
+      const existing = existingRes.rows[0]
+      const canEdit =
+        profile.role === 'editor' ||
+        existing.author_id === user.uid ||
+        canReviewAuthor(profile, existing.author_desk_track, existing.author_role)
+      if (!canEdit) {
+        return NextResponse.json({ error: 'Forbidden: You do not have permission to edit this history entry.' }, { status: 403 })
+      }
       const updateRes = await db.query(
         `UPDATE public.history_entries
          SET title = $1, slug = $2, entry_date = $3::date, year_label = $4, summary = $5, content = $6, image_url = $7, image_caption = $8, link_url = $9, status = $10, updated_at = NOW()
@@ -207,7 +271,9 @@ export async function POST(req: NextRequest) {
       savedRow = insertRes.rows[0]
     }
 
-    await triggerWebRevalidation(['/', '/general', `/history/${savedRow.slug}`])
+    if (cleanStatus === 'published') {
+      await triggerWebRevalidation(['/', '/general', `/history/${savedRow.slug}`])
+    }
 
     return NextResponse.json({ success: true, entry: savedRow })
   } catch (err: any) {

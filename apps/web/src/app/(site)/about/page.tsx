@@ -49,7 +49,7 @@ export default function AboutPage() {
 
           <ul className="space-y-4 my-6 pl-4 border-l border-neutral-200 dark:border-neutral-800 text-sm sm:text-base">
             <li>
-              <strong className="font-semibold text-neutral-900 dark:text-neutral-100">OpenBrief Plus:</strong> Essays that break down complex topics in economics, science, and engineering.
+              <strong className="font-semibold text-neutral-900 dark:text-neutral-100">OpenBrief Plus:</strong> The hub for essays and dispatches on economics, history, science, and engineering.
             </li>
             <li>
               <strong className="font-semibold text-neutral-900 dark:text-neutral-100">TOB Explainers:</strong> Deep dives on philosophy, culture, and investigative journalism.

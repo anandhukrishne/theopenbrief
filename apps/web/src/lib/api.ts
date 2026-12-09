@@ -15,6 +15,7 @@ export interface Article {
   authorAvatar?: string
   authorBeat?: string
   authorRole?: string
+  authorBadgeLabel?: string
   editionId?: string
   editionSlug?: string
   isStoryOfTheDay?: boolean
@@ -82,6 +83,7 @@ function normalizeArticle(item: any): Article {
     authorAvatar: item.author_avatar_url || undefined,
     authorBeat: item.author_beat || undefined,
     authorRole: item.author_role || undefined,
+    authorBadgeLabel: item.author_badge_label || undefined,
     editionId: item.edition_id || undefined,
     editionSlug: item.edition_slug || undefined,
     isStoryOfTheDay: Boolean(item.is_story_of_the_day),
@@ -228,6 +230,13 @@ export interface HistoryEntry {
   imageUrl?: string
   imageCaption?: string
   linkUrl?: string
+  authorName: string
+  authorBio?: string
+  authorAvatar?: string
+  authorBeat?: string
+  authorRole?: string
+  authorBadgeLabel?: string
+  readTime: number
   publishedDate: string
 }
 
@@ -235,6 +244,8 @@ function normalizeHistoryEntry(item: any): HistoryEntry {
   const entryDate =
     item.entry_date ||
     (item.published_at ? String(item.published_at).slice(0, 10) : new Date().toISOString().slice(0, 10))
+  const contentStr = String(item.content || '')
+  const words = contentStr.trim() ? contentStr.trim().split(/\s+/).length : 0
   return {
     id: String(item.id),
     title: item.title,
@@ -246,6 +257,13 @@ function normalizeHistoryEntry(item: any): HistoryEntry {
     imageUrl: item.image_url || undefined,
     imageCaption: item.image_caption || undefined,
     linkUrl: item.link_url || undefined,
+    authorName: item.author_name || 'TheOpenBrief Desk',
+    authorBio: item.author_bio || undefined,
+    authorAvatar: item.author_avatar_url || undefined,
+    authorBeat: item.author_beat || undefined,
+    authorRole: item.author_role || undefined,
+    authorBadgeLabel: item.author_badge_label || undefined,
+    readTime: Math.max(1, Math.ceil(words / 200)),
     publishedDate: item.published_at || new Date().toISOString(),
   }
 }

@@ -4,7 +4,7 @@ export const revalidate = 3600
 
 export const metadata = {
   title: 'OpenBrief Plus',
-  description: 'Essays that break down complex topics in economics, science, and engineering.',
+  description: 'Essays and dispatches on economics, history, science, and engineering.',
 }
 
 export default function JournalPage() {

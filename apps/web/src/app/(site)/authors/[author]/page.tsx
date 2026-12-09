@@ -54,15 +54,16 @@ export default async function AuthorProfilePage({ params }: Props) {
 
   // Use author details from the first matching article (joined from public.profiles) or decoded slug
   const authorName = articles[0]?.authorName || decodedAuthor.replace(/-/g, ' ')
+  const rawBadge = articles[0]?.authorBadgeLabel?.trim() || ''
   const rawBeat = articles[0]?.authorBeat?.trim() || ''
   const rawRole = articles[0]?.authorRole?.trim() || ''
   const roleFallback =
-    rawRole === 'admin'
-      ? 'Managing Editor at TheOpenBrief'
-      : rawRole === 'editor'
-        ? 'Senior Editor at TheOpenBrief'
+    rawRole === 'editor'
+      ? 'Editor at TheOpenBrief'
+      : rawRole === 'sub-editor'
+        ? 'Sub-Editor at TheOpenBrief'
         : 'Staff Writer & Contributor at TheOpenBrief'
-  const authorBeat = rawBeat || roleFallback
+  const authorBeat = rawBadge || rawBeat || roleFallback
   const authorBio = articles[0]?.authorBio?.trim() || ''
   const authorAvatar = articles[0]?.authorAvatar?.trim() || ''
 

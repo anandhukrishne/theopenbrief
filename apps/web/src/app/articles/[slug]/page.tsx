@@ -379,6 +379,11 @@ export default async function ArticlePage({ params }: Props) {
                   >
                     {article.authorName}
                   </Link>
+                  {article.authorBadgeLabel && (
+                    <span className="px-1.5 py-0.5 text-[10px] font-sans font-semibold rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700">
+                      {article.authorBadgeLabel}
+                    </span>
+                  )}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <svg className="w-3.5 h-3.5 text-neutral-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -451,12 +456,19 @@ export default async function ArticlePage({ params }: Props) {
 
                 {/* Author Info */}
                 <div className="flex-1 min-w-0">
-                  <Link
-                    href={`/authors/${authorSlug}`}
-                    className="text-base font-bold text-neutral-900 dark:text-neutral-100 hover:text-red-600 dark:hover:text-red-400 transition-colors inline-block leading-tight"
-                  >
-                    {article.authorName}
-                  </Link>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                      href={`/authors/${authorSlug}`}
+                      className="text-base font-bold text-neutral-900 dark:text-neutral-100 hover:text-red-600 dark:hover:text-red-400 transition-colors inline-block leading-tight"
+                    >
+                      {article.authorName}
+                    </Link>
+                    {article.authorBadgeLabel && (
+                      <span className="px-2 py-0.5 text-[10px] font-sans font-semibold rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700">
+                        {article.authorBadgeLabel}
+                      </span>
+                    )}
+                  </div>
                   {(article.authorBio || article.authorBeat) && (
                     <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-snug mt-0.5">
                       {article.authorBio || article.authorBeat}

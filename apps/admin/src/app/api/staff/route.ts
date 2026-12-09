@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db, initDb } from '@/lib/db'
 import { getAuthUser } from '@/lib/auth'
 import { getSupabaseAdmin } from '@/lib/supabaseServer'
+import { ALL_PUBLISH_SECTIONS, normalizeSectionSlug } from '@/lib/permissions'
 
-// Helper to verify caller is strictly an admin (no other role may view/change private staff details)
-async function requireAdmin(req: NextRequest) {
+// Helper to verify caller is strictly an editor (highest admin role)
+async function requireEditor(req: NextRequest) {
   const user = await getAuthUser(req)
   if (!user) return null
 
@@ -13,21 +14,21 @@ async function requireAdmin(req: NextRequest) {
   if (res.rows.length === 0) return null
 
   const role = res.rows[0].role
-  if (role !== 'admin') return null
+  if (role !== 'editor') return null
 
   return { uid: user.uid, email: user.email, role }
 }
 
-// GET /api/staff: list all newsroom staff (admin only)
+// GET /api/staff: list all newsroom staff (editor only)
 export async function GET(req: NextRequest) {
   try {
-    const caller = await requireAdmin(req)
+    const caller = await requireEditor(req)
     if (!caller) {
-      return NextResponse.json({ error: 'Forbidden: Admin privilege required' }, { status: 403 })
+      return NextResponse.json({ error: 'Forbidden: Editor privilege required' }, { status: 403 })
     }
 
     const result = await db.query(
-      `SELECT id, email, name, role, beat, avatar_url, created_at, updated_at
+      `SELECT id, email, name, role, beat, desk_track, badge_label, can_edit_badge, direct_publish_sections, avatar_url, created_at, updated_at
        FROM public.profiles
        ORDER BY created_at ASC`
     )
@@ -39,16 +40,26 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// POST /api/staff: grant new staff access (admin only)
+// POST /api/staff: grant new staff access (editor only)
 export async function POST(req: NextRequest) {
   try {
-    const caller = await requireAdmin(req)
+    const caller = await requireEditor(req)
     if (!caller) {
-      return NextResponse.json({ error: 'Forbidden: Admin privilege required' }, { status: 403 })
+      return NextResponse.json({ error: 'Forbidden: Editor privilege required' }, { status: 403 })
     }
 
     const body = await req.json()
-    const { name, email, password, role = 'writer', beat = '' } = body
+    const {
+      name,
+      email,
+      password,
+      role = 'writer',
+      beat = '',
+      desk_track = 'general',
+      badge_label = '',
+      can_edit_badge,
+      direct_publish_sections = [],
+    } = body
 
     if (!name || !email || !password) {
       return NextResponse.json({ error: 'Name, email, and password are required' }, { status: 400 })
@@ -57,8 +68,22 @@ export async function POST(req: NextRequest) {
     const cleanName = String(name).trim()
     const cleanEmail = String(email).trim().toLowerCase()
     const cleanPassword = String(password).trim()
-    const cleanRole = ['admin', 'editor', 'writer'].includes(role) ? role : 'writer'
+    const cleanRole = ['editor', 'sub-editor', 'writer'].includes(role) ? role : 'writer'
     const cleanBeat = String(beat).trim()
+    const cleanDeskTrack = ['humanities', 'tech', 'general'].includes(String(desk_track))
+      ? String(desk_track)
+      : 'general'
+    const cleanBadgeLabel = String(badge_label || '').trim()
+    const cleanCanEditBadge =
+      typeof can_edit_badge === 'boolean'
+        ? can_edit_badge
+        : cleanRole === 'editor' || cleanRole === 'sub-editor'
+    const cleanDirectSections =
+      cleanRole === 'editor'
+        ? [...ALL_PUBLISH_SECTIONS]
+        : cleanRole === 'sub-editor' && Array.isArray(direct_publish_sections)
+          ? Array.from(new Set(direct_publish_sections.map((s: unknown) => normalizeSectionSlug(String(s)))))
+          : []
 
     // Check if email already registered in profiles
     const existing = await db.query('SELECT id FROM public.profiles WHERE LOWER(email) = $1', [cleanEmail])
@@ -104,11 +129,29 @@ export async function POST(req: NextRequest) {
 
     // 2. Insert into public.profiles (zero plaintext passwords)
     const insertRes = await db.query(
-      `INSERT INTO public.profiles (id, email, name, role, beat)
-       VALUES ($1, $2, $3, $4, $5)
-       ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, name = EXCLUDED.name, role = EXCLUDED.role, beat = EXCLUDED.beat
-       RETURNING id, email, name, role, beat, created_at`,
-      [authUserId, cleanEmail, cleanName, cleanRole, cleanBeat]
+      `INSERT INTO public.profiles (id, email, name, role, beat, desk_track, badge_label, can_edit_badge, direct_publish_sections)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+       ON CONFLICT (id) DO UPDATE SET
+         email = EXCLUDED.email,
+         name = EXCLUDED.name,
+         role = EXCLUDED.role,
+         beat = EXCLUDED.beat,
+         desk_track = EXCLUDED.desk_track,
+         badge_label = EXCLUDED.badge_label,
+         can_edit_badge = EXCLUDED.can_edit_badge,
+         direct_publish_sections = EXCLUDED.direct_publish_sections
+       RETURNING id, email, name, role, beat, desk_track, badge_label, can_edit_badge, direct_publish_sections, created_at`,
+      [
+        authUserId,
+        cleanEmail,
+        cleanName,
+        cleanRole,
+        cleanBeat,
+        cleanDeskTrack,
+        cleanBadgeLabel,
+        cleanCanEditBadge,
+        cleanDirectSections,
+      ]
     )
 
     return NextResponse.json({ success: true, member: insertRes.rows[0] })
@@ -118,16 +161,26 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// PUT /api/staff: update a staff member's password, role, name, or beat (admin only)
+// PUT /api/staff: update a staff member's password, role, desk, badge, or section permissions (editor only)
 export async function PUT(req: NextRequest) {
   try {
-    const caller = await requireAdmin(req)
+    const caller = await requireEditor(req)
     if (!caller) {
-      return NextResponse.json({ error: 'Forbidden: Admin privilege required' }, { status: 403 })
+      return NextResponse.json({ error: 'Forbidden: Editor privilege required' }, { status: 403 })
     }
 
     const body = await req.json()
-    const { id, password, role, name, beat } = body
+    const {
+      id,
+      password,
+      role,
+      name,
+      beat,
+      desk_track,
+      badge_label,
+      can_edit_badge,
+      direct_publish_sections,
+    } = body
 
     if (!id) {
       return NextResponse.json({ error: 'Member ID is required' }, { status: 400 })
@@ -150,7 +203,7 @@ export async function PUT(req: NextRequest) {
     const values: any[] = [id]
     let paramIndex = 2
 
-    if (role && ['admin', 'editor', 'writer'].includes(role)) {
+    if (role && ['editor', 'sub-editor', 'writer'].includes(role)) {
       updates.push(`role = $${paramIndex}`)
       values.push(role)
       paramIndex++
@@ -168,11 +221,38 @@ export async function PUT(req: NextRequest) {
       paramIndex++
     }
 
+    if (desk_track !== undefined && ['humanities', 'tech', 'general'].includes(String(desk_track))) {
+      updates.push(`desk_track = $${paramIndex}`)
+      values.push(String(desk_track))
+      paramIndex++
+    }
+
+    if (badge_label !== undefined) {
+      updates.push(`badge_label = $${paramIndex}`)
+      values.push(String(badge_label).trim())
+      paramIndex++
+    }
+
+    if (typeof can_edit_badge === 'boolean') {
+      updates.push(`can_edit_badge = $${paramIndex}`)
+      values.push(can_edit_badge)
+      paramIndex++
+    }
+
+    if (Array.isArray(direct_publish_sections)) {
+      const normalized = Array.from(
+        new Set(direct_publish_sections.map((s: unknown) => normalizeSectionSlug(String(s))))
+      )
+      updates.push(`direct_publish_sections = $${paramIndex}`)
+      values.push(normalized)
+      paramIndex++
+    }
+
     const updateQuery = `
       UPDATE public.profiles
       SET ${updates.join(', ')}
       WHERE id = $1
-      RETURNING id, email, name, role, beat, updated_at;
+      RETURNING id, email, name, role, beat, desk_track, badge_label, can_edit_badge, direct_publish_sections, updated_at;
     `
 
     const result = await db.query(updateQuery, values)
@@ -188,12 +268,12 @@ export async function PUT(req: NextRequest) {
   }
 }
 
-// DELETE /api/staff: revoke staff access (admin only)
+// DELETE /api/staff: revoke staff access (editor only)
 export async function DELETE(req: NextRequest) {
   try {
-    const caller = await requireAdmin(req)
+    const caller = await requireEditor(req)
     if (!caller) {
-      return NextResponse.json({ error: 'Forbidden: Admin privilege required' }, { status: 403 })
+      return NextResponse.json({ error: 'Forbidden: Editor privilege required' }, { status: 403 })
     }
 
     const { searchParams } = new URL(req.url)

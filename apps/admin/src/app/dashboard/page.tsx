@@ -5,13 +5,31 @@ import { useRouter } from 'next/navigation'
 import WebPUploader from '@/components/WebPUploader'
 import ThemeToggle from '@/components/ThemeToggle'
 import { supabaseClient } from '@/lib/supabaseClient'
+import { canDirectPublish, canReviewAuthor } from '@/lib/permissions'
+
+type RoleType = 'editor' | 'sub-editor' | 'writer'
+type DeskTrackType = 'humanities' | 'tech' | 'general'
+
+const SECTION_PERMISSION_OPTIONS = [
+  { id: 'journal', label: 'OpenBrief Plus' },
+  { id: 'explainers', label: 'TOB Explainers' },
+  { id: 'tech', label: 'TechnoBrief' },
+  { id: 'cinebrief', label: 'CinēBrief' },
+  { id: 'general', label: 'General' },
+] as const
 
 interface UserProfile {
   id: string
   email: string
   name: string
   bio?: string
-  role: 'admin' | 'editor' | 'writer'
+  beat?: string
+  avatar_url?: string
+  role: RoleType
+  desk_track?: DeskTrackType | string
+  badge_label?: string
+  can_edit_badge?: boolean
+  direct_publish_sections?: string[]
 }
 
 interface ArticleItem {
@@ -28,6 +46,8 @@ interface ArticleItem {
   author_name: string
   author_bio?: string
   author_avatar_url?: string
+  author_desk_track?: string
+  author_role?: string
   is_story_of_the_day?: boolean
   read_time_minutes: number
   published_at: string
@@ -37,8 +57,12 @@ interface StaffMember {
   id: string
   email: string
   name: string
-  role: 'admin' | 'editor' | 'writer'
+  role: RoleType
   beat?: string
+  desk_track?: string
+  badge_label?: string
+  can_edit_badge?: boolean
+  direct_publish_sections?: string[]
   created_at?: string
 }
 
@@ -51,6 +75,7 @@ export default function Dashboard() {
   const [profileName, setProfileName] = useState('')
   const [profileBio, setProfileBio] = useState('')
   const [profileBeat, setProfileBeat] = useState('')
+  const [profileBadgeLabel, setProfileBadgeLabel] = useState('')
   const [profileAvatarUrl, setProfileAvatarUrl] = useState('')
   const [savingProfile, setSavingProfile] = useState(false)
 
@@ -75,7 +100,7 @@ export default function Dashboard() {
   const [readTime, setReadTime] = useState(5)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editingAuthorId, setEditingAuthorId] = useState<string | null>(null)
-  const [editingStatus, setEditingStatus] = useState<'new' | 'draft' | 'published'>('new')
+  const [editingStatus, setEditingStatus] = useState<'new' | 'draft' | 'pending_review' | 'published'>('new')
 
   // Status & Notifications
   const [publishing, setPublishing] = useState(false)
@@ -100,12 +125,20 @@ export default function Dashboard() {
   const [staffName, setStaffName] = useState('')
   const [staffEmail, setStaffEmail] = useState('')
   const [staffPassword, setStaffPassword] = useState('')
-  const [staffRole, setStaffRole] = useState<'admin' | 'editor' | 'writer'>('writer')
+  const [staffRole, setStaffRole] = useState<RoleType>('writer')
   const [staffBeat, setStaffBeat] = useState('')
+  const [staffDeskTrack, setStaffDeskTrack] = useState<DeskTrackType>('general')
+  const [staffBadgeLabel, setStaffBadgeLabel] = useState('')
+  const [staffCanEditBadge, setStaffCanEditBadge] = useState(false)
+  const [staffDirectSections, setStaffDirectSections] = useState<string[]>([])
   const [savingStaff, setSavingStaff] = useState(false)
   const [editingStaffMember, setEditingStaffMember] = useState<StaffMember | null>(null)
   const [editPasswordValue, setEditPasswordValue] = useState('')
-  const [editRoleValue, setEditRoleValue] = useState<'admin' | 'editor' | 'writer'>('writer')
+  const [editRoleValue, setEditRoleValue] = useState<RoleType>('writer')
+  const [editDeskTrackValue, setEditDeskTrackValue] = useState<DeskTrackType>('general')
+  const [editBadgeLabelValue, setEditBadgeLabelValue] = useState('')
+  const [editCanEditBadgeValue, setEditCanEditBadgeValue] = useState(false)
+  const [editDirectSectionsValue, setEditDirectSectionsValue] = useState<string[]>([])
   const [updatingStaff, setUpdatingStaff] = useState(false)
   const [staffRoleMenuOpen, setStaffRoleMenuOpen] = useState(false)
   const staffRoleMenuRef = useRef<HTMLDivElement>(null)
@@ -217,6 +250,7 @@ export default function Dashboard() {
           setProfileName(data.profile.name)
           setProfileBio(data.profile.bio || '')
           setProfileBeat(data.profile.beat || '')
+          setProfileBadgeLabel(data.profile.badge_label || '')
           setProfileAvatarUrl(data.profile.avatar_url || '')
           try {
             localStorage.setItem('openbrief_cached_profile', JSON.stringify(data.profile))
@@ -300,11 +334,11 @@ export default function Dashboard() {
     }
   }
 
-  // Load saved drafts
+  // Load saved drafts & pending reviews
   const fetchDrafts = async () => {
     setLoadingDrafts(true)
     try {
-      const res = await fetch('/api/articles?status=draft')
+      const res = await fetch('/api/articles?status=drafts_and_review')
       if (res.ok) {
         const data = await res.json()
         setDrafts(data.docs || [])
@@ -506,12 +540,20 @@ export default function Dashboard() {
           image_url: historyImageUrl,
           image_caption: historyImageCaption,
           link_url: historyLinkUrl,
-          status: 'published',
+          status: canDirectPublish(profile, 'journal') ? 'published' : 'pending_review',
         }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Failed to save history entry')
-      setMessage({ type: 'success', text: historyEditId ? 'History entry updated on homepage!' : 'This Day in History published to homepage!' })
+      setMessage({
+        type: 'success',
+        text:
+          data.entry?.status === 'pending_review'
+            ? 'This Day in History entry submitted for editor/admin review.'
+            : historyEditId
+              ? 'History entry updated!'
+              : 'This Day in History published!',
+      })
       resetHistoryForm()
       fetchHistory()
     } catch (err: any) {
@@ -557,6 +599,10 @@ export default function Dashboard() {
           password: staffPassword,
           role: staffRole,
           beat: staffBeat,
+          desk_track: staffDeskTrack,
+          badge_label: staffBadgeLabel,
+          can_edit_badge: staffCanEditBadge,
+          direct_publish_sections: staffRole === 'sub-editor' ? staffDirectSections : [],
         }),
       })
 
@@ -569,6 +615,10 @@ export default function Dashboard() {
       setStaffPassword('')
       setStaffBeat('')
       setStaffRole('writer')
+      setStaffDeskTrack('general')
+      setStaffBadgeLabel('')
+      setStaffCanEditBadge(false)
+      setStaffDirectSections([])
       fetchStaff()
     } catch (err: any) {
       setMessage({ type: 'error', text: err.message })
@@ -592,6 +642,10 @@ export default function Dashboard() {
           id: editingStaffMember.id,
           password: editPasswordValue || undefined,
           role: editRoleValue,
+          desk_track: editDeskTrackValue,
+          badge_label: editBadgeLabelValue,
+          can_edit_badge: editCanEditBadgeValue,
+          direct_publish_sections: editRoleValue === 'sub-editor' ? editDirectSectionsValue : undefined,
         }),
       })
 
@@ -932,7 +986,7 @@ export default function Dashboard() {
       setReadTime(nextRead)
       setEditingId(art.id)
       setEditingAuthorId(art.author_id || null)
-      setEditingStatus(art.status === 'draft' ? 'draft' : 'published')
+      setEditingStatus(art.status === 'draft' ? 'draft' : art.status === 'pending_review' ? 'pending_review' : 'published')
       setPublishMenuOpen(false)
       setActiveTab('editor')
       setMessage(null)
@@ -981,7 +1035,14 @@ export default function Dashboard() {
       const res = await fetch('/api/profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: profileName, bio: profileBio, beat: profileBeat, avatar_url: profileAvatarUrl }),
+        body: JSON.stringify({
+          name: profileName,
+          bio: profileBio,
+          beat: profileBeat,
+          avatar_url: profileAvatarUrl,
+          badge_label:
+            profile?.can_edit_badge || profile?.role === 'editor' ? profileBadgeLabel : undefined,
+        }),
       })
 
       if (!res.ok) {
@@ -1000,17 +1061,20 @@ export default function Dashboard() {
   }
 
   // Submit / Publish Article or Save Draft
-  const publishArticle = async (targetStatus: 'published' | 'draft' = 'published') => {
+  const publishArticle = async (targetStatus: 'published' | 'draft' | 'pending_review' = 'published') => {
+    const canPublishSec = canDirectPublish(profile, section)
+    const effectiveStatus =
+      !canPublishSec && targetStatus === 'published' ? 'pending_review' : targetStatus
     if (!title.trim() || !content.trim()) {
       setMessage({
         type: 'error',
-        text: targetStatus === 'draft'
+        text: effectiveStatus === 'draft'
           ? 'Headline and article body are required before saving a draft.'
-          : 'Headline and article body are required before publishing.',
+          : 'Headline and article body are required before submitting.',
       })
       return
     }
-    if (targetStatus === 'draft') {
+    if (effectiveStatus === 'draft') {
       setSavingDraft(true)
     } else {
       setPublishing(true)
@@ -1026,8 +1090,8 @@ export default function Dashboard() {
           title,
           slug,
           section,
-          status: targetStatus,
-          is_story_of_the_day: targetStatus === 'published' ? isStoryOfTheDay : false,
+          status: effectiveStatus,
+          is_story_of_the_day: effectiveStatus === 'published' ? isStoryOfTheDay : false,
           excerpt,
           content,
           cover_image_url: coverImageUrl,
@@ -1041,18 +1105,25 @@ export default function Dashboard() {
         throw new Error(data.error || 'Failed to save article')
       }
 
-      if (targetStatus === 'draft') {
-        if (data.article?.id) setEditingId(data.article.id)
-        savedSnapshotRef.current = getCurrentSnapshot()
+      const savedStatus = data.article?.status || effectiveStatus
+      if (data.article?.id) setEditingId(data.article.id)
+      savedSnapshotRef.current = getCurrentSnapshot()
+
+      if (savedStatus === 'draft') {
         setEditingStatus('draft')
         setMessage({
           type: 'success',
           text: `Draft "${title}" saved.`,
         })
         fetchDrafts()
+      } else if (savedStatus === 'pending_review') {
+        setEditingStatus('pending_review')
+        setMessage({
+          type: 'success',
+          text: `"${title}" submitted for editor/admin review. It will go live once approved.`,
+        })
+        fetchDrafts()
       } else {
-        if (data.article?.id) setEditingId(data.article.id)
-        savedSnapshotRef.current = getCurrentSnapshot()
         setEditingStatus('published')
         setMessage({
           type: 'success',
@@ -1124,11 +1195,13 @@ export default function Dashboard() {
 
   const canEditCurrent =
     !editingId ||
-    profile?.role === 'admin' ||
     profile?.role === 'editor' ||
     editingAuthorId === profile?.id
 
-  const isStaffManager = profile?.role === 'admin'
+  const isStaffManager = profile?.role === 'editor'
+  const isReviewer = profile?.role === 'editor' || profile?.role === 'sub-editor'
+  const canPublishCurrentSection = canDirectPublish(profile, section)
+  const canPublishHistory = canDirectPublish(profile, 'journal')
 
   const sidebarRef = useRef<HTMLElement>(null)
   const mobileNavRef = useRef<HTMLElement>(null)
@@ -1587,12 +1660,16 @@ export default function Dashboard() {
                     className="px-4 bg-[#262522] hover:bg-[#383632] dark:bg-[#EDE9DF] dark:hover:bg-[#E0DBD0] text-[#FAF7F2] dark:text-[#1E1D1B] font-semibold text-xs transition-colors disabled:opacity-50"
                   >
                     {publishing
-                      ? 'Publishing...'
+                      ? !canPublishCurrentSection
+                        ? 'Submitting...'
+                        : 'Publishing...'
                       : savingDraft
                         ? 'Saving...'
-                        : editingId
-                          ? 'Update'
-                          : 'Publish'}
+                        : !canPublishCurrentSection
+                          ? 'Submit for Review'
+                          : editingId
+                            ? 'Update'
+                            : 'Publish'}
                   </button>
                   <div className="w-px bg-white/25 dark:bg-neutral-900/20" />
                   <button
@@ -1706,6 +1783,14 @@ export default function Dashboard() {
                         </svg>
                         <span>Published</span>
                       </span>
+                    ) : editingStatus === 'pending_review' ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-blue-50 dark:bg-blue-950/50 text-[#003A9F] dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                        <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <circle cx="12" cy="12" r="10" />
+                          <polyline points="12 6 12 12 16 14" />
+                        </svg>
+                        <span>Pending Review</span>
+                      </span>
                     ) : editingStatus === 'draft' ? (
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
                         <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -1749,7 +1834,7 @@ export default function Dashboard() {
                       {
                         id: 'journal',
                         label: 'OpenBrief Plus',
-                        desc: 'Long-Form Essays',
+                        desc: 'Economics & History',
                         icon: (
                           <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
                             <path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.2 20.4 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z" />
@@ -2042,7 +2127,6 @@ export default function Dashboard() {
                 <div className="divide-y divide-neutral-100 dark:divide-neutral-800">
                   {filteredArticles.map((art) => {
                     const canManage =
-                      profile?.role === 'admin' ||
                       profile?.role === 'editor' ||
                       art.author_id === profile?.id
 
@@ -2201,9 +2285,13 @@ export default function Dashboard() {
                 <div className="divide-y divide-neutral-100 dark:divide-neutral-800">
                   {drafts.map((draft) => {
                     const canManage =
-                      profile?.role === 'admin' ||
                       profile?.role === 'editor' ||
-                      draft.author_id === profile?.id
+                      draft.author_id === profile?.id ||
+                      canReviewAuthor(profile, draft.author_desk_track, draft.author_role)
+                    const canApproveDraft =
+                      profile?.role === 'editor' ||
+                      (canReviewAuthor(profile, draft.author_desk_track, draft.author_role) &&
+                        canDirectPublish(profile, draft.section))
                     const displaySec = draft.section === 'standalone' ? 'General' : draft.section
 
                     return (
@@ -2216,9 +2304,15 @@ export default function Dashboard() {
                             <span className="uppercase font-bold px-2 py-0.5 bg-slate-100 dark:bg-neutral-800 text-slate-700 dark:text-slate-200 rounded">
                               {displaySec}
                             </span>
-                            <span className="uppercase font-bold px-2 py-0.5 bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 rounded">
-                              DRAFT
-                            </span>
+                            {draft.status === 'pending_review' ? (
+                              <span className="uppercase font-bold px-2 py-0.5 bg-blue-50 dark:bg-blue-950/60 text-[#003A9F] dark:text-blue-300 rounded">
+                                PENDING REVIEW
+                              </span>
+                            ) : (
+                              <span className="uppercase font-bold px-2 py-0.5 bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 rounded">
+                                DRAFT
+                              </span>
+                            )}
                             <span className="text-slate-400">
                               {new Date((draft as any).updated_at || draft.published_at).toLocaleDateString()}
                             </span>
@@ -2234,7 +2328,30 @@ export default function Dashboard() {
                         </div>
 
                         {canManage && (
-                          <div className="flex items-center gap-2 shrink-0">
+                          <div className="flex flex-wrap items-center gap-2 shrink-0">
+                            {isReviewer && canApproveDraft && draft.status === 'pending_review' && (
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  try {
+                                    const res = await fetch('/api/articles', {
+                                      method: 'PATCH',
+                                      headers: { 'Content-Type': 'application/json' },
+                                      body: JSON.stringify({ id: draft.id, status: 'published' }),
+                                    })
+                                    if (!res.ok) throw new Error('Failed to approve article')
+                                    setMessage({ type: 'success', text: `Approved & published "${draft.title}".` })
+                                    fetchDrafts()
+                                    fetchArchive()
+                                  } catch (err: any) {
+                                    setMessage({ type: 'error', text: err.message })
+                                  }
+                                }}
+                                className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#003A9F] hover:bg-blue-800 rounded-lg transition-colors"
+                              >
+                                Approve &amp; Publish
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => editArticle(draft.id)}
@@ -2457,7 +2574,13 @@ export default function Dashboard() {
                     disabled={savingHistory}
                     className="w-full sm:w-auto px-6 py-2.5 bg-[#262522] dark:bg-[#EDE9DF] text-[#FAF7F2] dark:text-[#1E1D1B] font-semibold text-xs rounded-xl hover:bg-[#383632] dark:hover:bg-[#E0DBD0] transition-colors disabled:opacity-50"
                   >
-                    {savingHistory ? 'Saving...' : historyEditId ? 'Update Entry' : 'Publish to Homepage'}
+                    {savingHistory
+                      ? 'Saving...'
+                      : !canPublishHistory
+                        ? 'Submit for Review'
+                        : historyEditId
+                          ? 'Update Entry'
+                          : 'Publish to Homepage'}
                   </button>
                 </form>
               </div>
@@ -2479,12 +2602,18 @@ export default function Dashboard() {
                   <div className="divide-y divide-neutral-100 dark:divide-neutral-800 max-h-[600px] overflow-y-auto pr-1">
                     {historyEntries.map((item) => {
                       const todayIst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())
-                      const isLiveToday = item.entry_date === todayIst
-                      const isScheduled = Boolean(item.entry_date && item.entry_date > todayIst)
+                      const isPendingReview = item.status === 'pending_review'
+                      const isLiveToday = !isPendingReview && item.entry_date === todayIst
+                      const isScheduled = !isPendingReview && Boolean(item.entry_date && item.entry_date > todayIst)
                       return (
                       <div key={item.id} className="py-3.5 first:pt-0 last:pb-0 space-y-2">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                            {isPendingReview && (
+                              <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-[#003A9F] dark:text-blue-300">
+                                Pending Review
+                              </span>
+                            )}
                             {isLiveToday && (
                               <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#E6EBF6] dark:bg-blue-950/60 text-[#003A9F] dark:text-blue-300">
                                 Live Today
@@ -2507,6 +2636,40 @@ export default function Dashboard() {
                             )}
                           </div>
                           <div className="flex items-center gap-1.5 shrink-0">
+                            {isReviewer && isPendingReview && (
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  try {
+                                    const res = await fetch('/api/history', {
+                                      method: 'POST',
+                                      headers: { 'Content-Type': 'application/json' },
+                                      body: JSON.stringify({
+                                        id: item.id,
+                                        title: item.title,
+                                        slug: item.slug,
+                                        entry_date: item.entry_date,
+                                        year_label: item.year_label || '',
+                                        summary: item.summary,
+                                        content: item.content || '',
+                                        image_url: item.image_url || '',
+                                        image_caption: item.image_caption || '',
+                                        link_url: item.link_url || '',
+                                        status: 'published',
+                                      }),
+                                    })
+                                    if (!res.ok) throw new Error('Failed to approve entry')
+                                    setMessage({ type: 'success', text: `Approved & published "${item.title}".` })
+                                    fetchHistory()
+                                  } catch (err: any) {
+                                    setMessage({ type: 'error', text: err.message })
+                                  }
+                                }}
+                                className="px-2.5 py-1 text-xs font-semibold bg-[#003A9F] text-white rounded-lg hover:bg-blue-800"
+                              >
+                                Approve
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => {
@@ -2648,6 +2811,25 @@ export default function Dashboard() {
                   />
                 </div>
 
+                {/* Editable Public Profile Badge */}
+                {(profile?.can_edit_badge || profile?.role === 'editor') && (
+                  <div>
+                    <label className="block text-[11px] font-sans uppercase tracking-wider text-neutral-500 dark:text-neutral-400 font-semibold mb-1">
+                      Editorial Badge Label
+                    </label>
+                    <input
+                      type="text"
+                      value={profileBadgeLabel}
+                      onChange={(e) => setProfileBadgeLabel(e.target.value)}
+                      placeholder="e.g. Sub-Editor at Business & Economy"
+                      className="w-full px-3 py-2 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:focus:ring-neutral-300 transition-all"
+                    />
+                    <p className="mt-1 text-[11px] text-neutral-400">
+                      Displayed publicly on your author profile, article bylines, and editorial credits.
+                    </p>
+                  </div>
+                )}
+
                 {/* Side-by-Side Account Email & Editorial Role */}
                 <div className="pt-3 border-t border-neutral-100 dark:border-neutral-800 grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                   <div>
@@ -2671,11 +2853,11 @@ export default function Dashboard() {
                         {profile?.role}
                       </span>
                       <span className="text-xs text-neutral-500 dark:text-neutral-300">
-                        {profile?.role === 'admin'
-                          ? 'Full system access'
-                          : profile?.role === 'editor'
-                            ? 'Edit/delete any article'
-                            : 'Manage your own articles'}
+                        {profile?.role === 'editor'
+                          ? 'Full editorial & system access'
+                          : profile?.role === 'sub-editor'
+                            ? `Desk lead (${profile?.desk_track || 'general'})`
+                            : 'Draft & submit for review'}
                       </span>
                     </div>
                   </div>
@@ -2844,9 +3026,9 @@ export default function Dashboard() {
                         <span>
                           {staffRole === 'writer'
                             ? 'Staff Writer (Draft & Submit Only)'
-                            : staffRole === 'editor'
-                              ? 'Editor (Review & Edit All)'
-                              : 'Admin (Full System Access)'}
+                            : staffRole === 'sub-editor'
+                              ? 'Sub-Editor (Desk & Section Publish)'
+                              : 'Editor (Full System Access)'}
                         </span>
                         <svg className={`w-4 h-4 text-slate-400 transition-transform ${staffRoleMenuOpen ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="currentColor">
                           <path d="M7 10l5 5 5-5z" />
@@ -2857,14 +3039,18 @@ export default function Dashboard() {
                         <div className="absolute left-0 right-0 mt-1.5 bg-white dark:bg-[#181818] border border-[#D3D5D7] dark:border-neutral-700 rounded-xl shadow-lg py-1.5 z-30 text-xs">
                           {[
                             { value: 'writer', label: 'Staff Writer (Draft & Submit Only)' },
-                            { value: 'editor', label: 'Editor (Review & Edit All)' },
-                            { value: 'admin', label: 'Admin (Full System Access)' },
+                            { value: 'sub-editor', label: 'Sub-Editor (Desk & Section Publish)' },
+                            { value: 'editor', label: 'Editor (Full System Access)' },
                           ].map((opt) => (
                             <button
                               key={opt.value}
                               type="button"
                               onClick={() => {
-                                setStaffRole(opt.value as any)
+                                const nextRole = opt.value as RoleType
+                                setStaffRole(nextRole)
+                                if (nextRole === 'editor' || nextRole === 'sub-editor') {
+                                  setStaffCanEditBadge(true)
+                                }
                                 setStaffRoleMenuOpen(false)
                               }}
                               className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-[#E6EBF6]/70 dark:hover:bg-neutral-800 transition-colors ${staffRole === opt.value
@@ -2897,6 +3083,82 @@ export default function Dashboard() {
                       className="w-full px-3.5 py-2.5 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F] transition-all"
                     />
                   </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-sans uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold mb-1.5">
+                        Desk Track
+                      </label>
+                      <select
+                        value={staffDeskTrack}
+                        onChange={(e) => setStaffDeskTrack(e.target.value as DeskTrackType)}
+                        className="w-full px-3 py-2 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F]"
+                      >
+                        <option value="humanities">Humanities &amp; Economy</option>
+                        <option value="tech">Tech &amp; Science</option>
+                        <option value="general">General</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-sans uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold mb-1.5">
+                        Badge Label
+                      </label>
+                      <input
+                        type="text"
+                        value={staffBadgeLabel}
+                        onChange={(e) => setStaffBadgeLabel(e.target.value)}
+                        placeholder="e.g., Sub-Editor at Business & Economy"
+                        className="w-full px-3 py-2 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F]"
+                      />
+                    </div>
+                  </div>
+
+                  <label className="flex items-center gap-2 text-xs text-neutral-700 dark:text-neutral-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={staffCanEditBadge}
+                      onChange={(e) => setStaffCanEditBadge(e.target.checked)}
+                      className="rounded border-neutral-300"
+                    />
+                    <span>Allow user to edit their public badge label</span>
+                  </label>
+
+                  {staffRole === 'sub-editor' && (
+                    <div className="space-y-1.5">
+                      <label className="block text-[11px] font-sans uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold">
+                        Direct Publish Sections
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        {SECTION_PERMISSION_OPTIONS.map((sec) => {
+                          const checked = staffDirectSections.includes(sec.id)
+                          return (
+                            <label
+                              key={sec.id}
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] cursor-pointer transition-colors ${
+                                checked
+                                  ? 'bg-[#E6EBF6] dark:bg-blue-950/60 border-[#003A9F] text-[#003A9F] dark:text-blue-300 font-semibold'
+                                  : 'border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300'
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={(e) => {
+                                  setStaffDirectSections((prev) =>
+                                    e.target.checked
+                                      ? [...prev, sec.id]
+                                      : prev.filter((s) => s !== sec.id)
+                                  )
+                                }}
+                                className="hidden"
+                              />
+                              <span>{sec.label}</span>
+                            </label>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
 
                   <button
                     type="submit"
@@ -2931,13 +3193,13 @@ export default function Dashboard() {
                               <div className="min-w-0 space-y-0.5">
                                 <div className="font-bold text-sm text-neutral-900 dark:text-white truncate">{m.name}</div>
                                 <div className="text-xs text-neutral-500 dark:text-neutral-400 truncate">
-                                  {m.beat || (m.role === 'admin' ? 'Editor-in-Chief' : 'Staff Contributor')}
+                                  {m.badge_label || m.beat || (m.role === 'editor' ? 'Editor-in-Chief' : 'Staff Contributor')}
                                 </div>
                               </div>
                               <span
-                                className={`uppercase text-[10px] px-2 py-0.5 rounded font-bold shrink-0 font-sans ${m.role === 'admin'
+                                className={`uppercase text-[10px] px-2 py-0.5 rounded font-bold shrink-0 font-sans ${m.role === 'editor'
                                   ? 'bg-[#E6EBF6] text-[#003A9F] dark:bg-blue-950/60 dark:text-blue-300'
-                                  : m.role === 'editor'
+                                  : m.role === 'sub-editor'
                                     ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
                                     : 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'
                                   }`}
@@ -2952,6 +3214,10 @@ export default function Dashboard() {
                                   setEditingStaffMember(m)
                                   setEditPasswordValue('')
                                   setEditRoleValue(m.role)
+                                  setEditDeskTrackValue((m.desk_track as DeskTrackType) || 'general')
+                                  setEditBadgeLabelValue(m.badge_label || '')
+                                  setEditCanEditBadgeValue(Boolean(m.can_edit_badge))
+                                  setEditDirectSectionsValue(m.direct_publish_sections || [])
                                 }}
                                 className="flex-1 py-1.5 text-xs font-sans border border-neutral-300 dark:border-neutral-700 rounded-lg text-neutral-700 dark:text-neutral-200 hover:border-black dark:hover:border-neutral-400"
                               >
@@ -2994,7 +3260,8 @@ export default function Dashboard() {
                                 <td className="py-3.5 pr-3">
                                   <div className="font-bold text-neutral-900 dark:text-white">{m.name}</div>
                                   <div className="text-[11px] text-neutral-500 dark:text-neutral-400 font-normal">
-                                    {m.beat || (m.role === 'admin' ? 'Editor-in-Chief' : 'Staff Contributor')}
+                                    {m.badge_label || m.beat || (m.role === 'editor' ? 'Editor-in-Chief' : 'Staff Contributor')}
+                                    {m.desk_track ? ` • ${m.desk_track}` : ''}
                                   </div>
                                 </td>
                                 <td className="py-3.5 pr-3 font-sans text-neutral-600 dark:text-neutral-300 text-[11px]">
@@ -3007,9 +3274,9 @@ export default function Dashboard() {
                                 </td>
                                 <td className="py-3.5 pr-3">
                                   <span
-                                    className={`uppercase text-[10px] px-2 py-0.5 rounded font-bold inline-block font-sans ${m.role === 'admin'
+                                    className={`uppercase text-[10px] px-2 py-0.5 rounded font-bold inline-block font-sans ${m.role === 'editor'
                                       ? 'bg-[#E6EBF6] text-[#003A9F] dark:bg-blue-950/60 dark:text-blue-300'
-                                      : m.role === 'editor'
+                                      : m.role === 'sub-editor'
                                         ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
                                         : 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'
                                       }`}
@@ -3024,6 +3291,10 @@ export default function Dashboard() {
                                       setEditingStaffMember(m)
                                       setEditPasswordValue('')
                                       setEditRoleValue(m.role)
+                                      setEditDeskTrackValue((m.desk_track as DeskTrackType) || 'general')
+                                      setEditBadgeLabelValue(m.badge_label || '')
+                                      setEditCanEditBadgeValue(Boolean(m.can_edit_badge))
+                                      setEditDirectSectionsValue(m.direct_publish_sections || [])
                                     }}
                                     className="p-1.5 text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded transition-colors inline-block"
                                     title="Edit Password / Role"
@@ -3107,9 +3378,9 @@ export default function Dashboard() {
                             <span>
                               {editRoleValue === 'writer'
                                 ? 'Staff Writer'
-                                : editRoleValue === 'editor'
-                                  ? 'Editor'
-                                  : 'Admin'}
+                                : editRoleValue === 'sub-editor'
+                                  ? 'Sub-Editor'
+                                  : 'Editor'}
                             </span>
                             <svg className={`w-4 h-4 text-slate-400 transition-transform ${editRoleMenuOpen ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="currentColor">
                               <path d="M7 10l5 5 5-5z" />
@@ -3119,14 +3390,14 @@ export default function Dashboard() {
                             <div className="absolute left-0 right-0 mt-1 bg-white dark:bg-[#181818] border border-[#D3D5D7] dark:border-neutral-700 rounded-xl shadow-lg py-1 z-30 text-xs">
                               {[
                                 { value: 'writer', label: 'Staff Writer' },
+                                { value: 'sub-editor', label: 'Sub-Editor' },
                                 { value: 'editor', label: 'Editor' },
-                                { value: 'admin', label: 'Admin' },
                               ].map((opt) => (
                                 <button
                                   key={opt.value}
                                   type="button"
                                   onClick={() => {
-                                    setEditRoleValue(opt.value as any)
+                                    setEditRoleValue(opt.value as RoleType)
                                     setEditRoleMenuOpen(false)
                                   }}
                                   className={`w-full text-left px-3 py-2 flex items-center justify-between hover:bg-[#E6EBF6]/70 dark:hover:bg-neutral-800 ${editRoleValue === opt.value
@@ -3146,6 +3417,82 @@ export default function Dashboard() {
                           )}
                         </div>
                       </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-sans uppercase tracking-wider text-slate-500 font-bold mb-1">
+                            Desk Track
+                          </label>
+                          <select
+                            value={editDeskTrackValue}
+                            onChange={(e) => setEditDeskTrackValue(e.target.value as DeskTrackType)}
+                            className="w-full px-3 py-2 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-lg"
+                          >
+                            <option value="humanities">Humanities &amp; Economy</option>
+                            <option value="tech">Tech &amp; Science</option>
+                            <option value="general">General</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-sans uppercase tracking-wider text-slate-500 font-bold mb-1">
+                            Badge Label
+                          </label>
+                          <input
+                            type="text"
+                            value={editBadgeLabelValue}
+                            onChange={(e) => setEditBadgeLabelValue(e.target.value)}
+                            placeholder="e.g., Sub-Editor at Business & Economy"
+                            className="w-full px-3 py-2 text-xs bg-white dark:bg-[#121212] text-slate-900 dark:text-slate-100 border border-[#D3D5D7] dark:border-neutral-700 rounded-lg"
+                          />
+                        </div>
+                      </div>
+
+                      <label className="flex items-center gap-2 text-xs text-neutral-700 dark:text-neutral-300 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={editCanEditBadgeValue}
+                          onChange={(e) => setEditCanEditBadgeValue(e.target.checked)}
+                          className="rounded border-neutral-300"
+                        />
+                        <span>Allow user to edit their own badge label</span>
+                      </label>
+
+                      {editRoleValue === 'sub-editor' && (
+                        <div className="space-y-1.5">
+                          <label className="block text-[11px] font-sans uppercase tracking-wider text-slate-500 font-bold">
+                            Direct Publish Sections
+                          </label>
+                          <div className="flex flex-wrap gap-1.5">
+                            {SECTION_PERMISSION_OPTIONS.map((sec) => {
+                              const checked = editDirectSectionsValue.includes(sec.id)
+                              return (
+                                <label
+                                  key={sec.id}
+                                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] cursor-pointer transition-colors ${
+                                    checked
+                                      ? 'bg-[#E6EBF6] dark:bg-blue-950/60 border-[#003A9F] text-[#003A9F] dark:text-blue-300 font-semibold'
+                                      : 'border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300'
+                                  }`}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={checked}
+                                    onChange={(e) => {
+                                      setEditDirectSectionsValue((prev) =>
+                                        e.target.checked
+                                          ? [...prev, sec.id]
+                                          : prev.filter((s) => s !== sec.id)
+                                      )
+                                    }}
+                                    className="hidden"
+                                  />
+                                  <span>{sec.label}</span>
+                                </label>
+                              )
+                            })}
+                          </div>
+                        </div>
+                      )}
 
                       <div className="flex items-center justify-end gap-2 pt-2">
                         <button
@@ -3202,7 +3549,15 @@ export default function Dashboard() {
             disabled={publishing || savingDraft || !canEditCurrent}
             className="px-3 py-2 bg-[#262522] hover:bg-[#383632] dark:bg-[#EDE9DF] dark:hover:bg-[#E0DBD0] text-[#FAF7F2] dark:text-[#1E1D1B] font-semibold text-xs rounded-lg transition-colors disabled:opacity-50 text-center"
           >
-            {publishing ? 'Publishing...' : editingId ? 'Update' : 'Publish'}
+            {publishing
+              ? !canPublishCurrentSection
+                ? 'Submitting...'
+                : 'Publishing...'
+              : !canPublishCurrentSection
+                ? 'Submit for Review'
+                : editingId
+                  ? 'Update'
+                  : 'Publish'}
           </button>
         </div>
       )}
