@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 bg-[#FCFCFD] dark:bg-[#121212] transition-colors">
+    <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 bg-[#FAF7F2] dark:bg-[#101714] transition-colors">
       <div className="relative flex items-center justify-center">
         {/* Outer subtle glow/track */}
         <div className="w-16 h-16 rounded-full border-2 border-neutral-200 dark:border-neutral-800" />

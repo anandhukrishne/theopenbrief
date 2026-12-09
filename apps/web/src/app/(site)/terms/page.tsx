@@ -7,9 +7,9 @@ export const metadata = {
 
 export default function TermsPage() {
   return (
-    <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors">
+    <main className="min-h-screen bg-[#FAF7F2] dark:bg-[#101714] text-[#1A1916] dark:text-[#F3EFE6] transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
-        <div className="font-sans text-[10px] uppercase tracking-widest text-red-600 dark:text-red-400 mb-2 font-bold">
+        <div className="font-sans text-[10px] uppercase tracking-widest text-[#9B1C1C] dark:text-[#E06C6C] mb-2 font-bold">
           Legal &amp; Trust
         </div>
 
@@ -17,7 +17,7 @@ export default function TermsPage() {
           Terms of Use
         </h1>
 
-        <div className="text-base sm:text-lg text-neutral-600 dark:text-neutral-300 font-serif italic leading-relaxed mb-6 border-l-2 border-red-600 dark:border-red-400 pl-4 space-y-1.5">
+        <div className="text-base sm:text-lg text-neutral-600 dark:text-neutral-300 font-serif italic leading-relaxed mb-6 border-l-2 border-[#9B1C1C] dark:border-[#E06C6C] pl-4 space-y-1.5">
           <p className="not-italic font-sans text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
             <strong className="text-neutral-800 dark:text-neutral-200">Last updated:</strong> December 3, 2026 &bull;{' '}
             <strong className="text-neutral-800 dark:text-neutral-200">Website:</strong> https://theopenbrief.app (including subdomains such as admin.theopenbrief.app and editions.theopenbrief.app)
@@ -33,7 +33,7 @@ export default function TermsPage() {
               By accessing, browsing, or subscribing to <strong className="text-neutral-900 dark:text-neutral-100">TheOpenBrief</strong> (<code className="text-xs px-1 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800">theopenbrief.app</code>) and its associated feeds or reader applications, you accept and agree to comply with these Terms of Use and our{' '}
               <Link
                 href="/privacy"
-                className="font-semibold text-neutral-900 dark:text-neutral-100 underline decoration-red-600/60 dark:decoration-red-400/60 underline-offset-4 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                className="font-semibold text-neutral-900 dark:text-neutral-100 underline decoration-[#9B1C1C]/60 dark:decoration-[#E06C6C]/60 underline-offset-4 hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors"
               >
                 Privacy Policy
               </Link>
@@ -59,7 +59,7 @@ export default function TermsPage() {
                 <strong className="text-neutral-900 dark:text-neutral-100">Republishing &amp; Commercial Use:</strong> Full-text republication, automated scraping, AI training dataset harvesting, or commercial redistribution without prior written permission is prohibited. For syndication inquiries, contact{' '}
                 <a
                   href="mailto:support@theopenbrief.app"
-                  className="font-semibold text-neutral-900 dark:text-neutral-100 underline decoration-red-600/60 dark:decoration-red-400/60 underline-offset-4 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                  className="font-semibold text-neutral-900 dark:text-neutral-100 underline decoration-[#9B1C1C]/60 dark:decoration-[#E06C6C]/60 underline-offset-4 hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors"
                 >
                   support@theopenbrief.app
                 </a>
@@ -123,13 +123,13 @@ export default function TermsPage() {
         <div className="mt-8 pt-6 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between text-xs font-sans text-neutral-500 dark:text-neutral-400 font-medium">
           <Link
             href="/"
-            className="font-semibold text-neutral-900 dark:text-neutral-100 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+            className="font-semibold text-neutral-900 dark:text-neutral-100 hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors"
           >
             ← Back to Home
           </Link>
           <Link
             href="/privacy"
-            className="font-semibold text-neutral-900 dark:text-neutral-100 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+            className="font-semibold text-neutral-900 dark:text-neutral-100 hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors"
           >
             Privacy Policy →
           </Link>

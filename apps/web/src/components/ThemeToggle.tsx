@@ -87,19 +87,22 @@ export default function ThemeToggle() {
 
     transition.ready
       .then(() => {
-        document.documentElement.animate(
-          {
-            clipPath: [
-              `circle(0px at ${x}px ${y}px)`,
-              `circle(${endRadius}px at ${x}px ${y}px)`,
-            ],
-          },
-          {
-            duration: 380,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-            pseudoElement: '::view-transition-new(root)',
-          }
-        )
+        requestAnimationFrame(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 650,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              fill: 'both',
+              pseudoElement: '::view-transition-new(root)',
+            }
+          )
+        })
       })
       .catch(() => { })
 
@@ -118,42 +121,41 @@ export default function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      className="group relative w-9 h-9 rounded-full flex items-center justify-center bg-[#262522] text-[#FAF7F2] hover:bg-[#383632] dark:bg-[#EDE9DF] dark:text-[#1E1D1B] dark:hover:bg-[#E0DBD0] transition-transform duration-200 ease-out hover:scale-105 active:scale-90 shrink-0 shadow-xs border border-[#383632] dark:border-[#D9D4C8] overflow-hidden"
+      className="group relative w-9 h-9 rounded-full flex items-center justify-center bg-[#1B4332] text-[#D4AF37] hover:bg-[#143326] dark:bg-[#1B2621] dark:text-[#F3EFE6] dark:hover:bg-[#24332C] transition-transform duration-200 ease-out hover:scale-105 active:scale-90 shrink-0 shadow-xs border border-[#B08938]/70 overflow-hidden"
     >
       <span className="relative w-[18px] h-[18px] flex items-center justify-center">
-        {/* Google Material Sun (light_mode) */}
+        {/* Warm Gold 4-Point North Star (Light Mode -> switch to Dark) */}
         <svg
-          className={`absolute inset-0 w-[18px] h-[18px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`w-[18px] h-[18px] absolute transition-all duration-300 ease-out ${
             isDark
-              ? 'opacity-100 rotate-0 scale-100'
-              : 'opacity-0 rotate-90 scale-75'
+              ? 'opacity-0 scale-50 -rotate-45'
+              : 'opacity-100 scale-100 rotate-0 group-hover:scale-110'
           }`}
           viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          fill="currentColor"
+          aria-hidden="true"
         >
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
         </svg>
 
-        {/* Google Material Moon (dark_mode) */}
+        {/* Warm Candle Icon (Dark Mode -> switch to Light) */}
         <svg
-          className={`absolute inset-0 w-[18px] h-[18px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`w-[18px] h-[18px] absolute transition-all duration-300 ease-out ${
             isDark
-              ? 'opacity-0 -rotate-90 scale-75'
-              : 'opacity-100 rotate-0 scale-100'
+              ? 'opacity-100 scale-100 rotate-0 group-hover:scale-110'
+              : 'opacity-0 scale-50 rotate-45'
           }`}
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.9"
+          strokeWidth="1.8"
           strokeLinecap="round"
           strokeLinejoin="round"
+          aria-hidden="true"
         >
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          <path d="M12 3c1.2 1.6 1.8 2.9 1.8 4a1.8 1.8 0 0 1-3.6 0c0-1.1.6-2.4 1.8-4Z" fill="#D4AF37" stroke="#D4AF37" />
+          <rect x="8.5" y="10.5" width="7" height="9.5" rx="1" />
+          <line x1="6.5" y1="20" x2="17.5" y2="20" />
         </svg>
       </span>
     </button>

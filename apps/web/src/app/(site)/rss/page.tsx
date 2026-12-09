@@ -13,9 +13,9 @@ export default async function RssPage() {
   const feedUrl = 'https://theopenbrief.app/rss.xml'
 
   return (
-    <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors">
+    <main className="min-h-screen bg-[#FAF7F2] dark:bg-[#101714] text-[#1A1916] dark:text-[#F3EFE6] transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
-        <div className="font-sans text-[10px] uppercase tracking-widest text-red-600 dark:text-red-400 mb-4 font-bold">
+        <div className="font-sans text-[10px] uppercase tracking-widest text-[#9B1C1C] dark:text-[#E06C6C] mb-4 font-bold">
           Syndication
         </div>
         <h1 className="text-4xl sm:text-5xl font-extrabold mb-6 tracking-tight leading-tight">
@@ -36,7 +36,7 @@ export default async function RssPage() {
               href="/rss.xml"
               target="_blank"
               rel="noreferrer"
-              className="text-xs font-sans font-bold text-red-600 dark:text-red-400 hover:underline"
+              className="text-xs font-sans font-bold text-[#9B1C1C] dark:text-[#E06C6C] hover:underline"
             >
               View XML Feed ↗
             </a>

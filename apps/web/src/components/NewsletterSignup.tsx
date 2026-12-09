@@ -32,7 +32,7 @@ const VARIANT_COPY: Record<
 }
 
 const CONFETTI_PIECES = [
-  { tx: '-54px', ty: '-42px', rot: '-140deg', color: 'bg-red-600', size: 'w-2 h-1.5 rounded-xs' },
+  { tx: '-54px', ty: '-42px', rot: '-140deg', color: 'bg-[#9B1C1C]', size: 'w-2 h-1.5 rounded-xs' },
   { tx: '-34px', ty: '-58px', rot: '110deg', color: 'bg-amber-400', size: 'w-1.5 h-1.5 rounded-full' },
   { tx: '-14px', ty: '-62px', rot: '-90deg', color: 'bg-emerald-500', size: 'w-2 h-1 rounded-xs' },
   { tx: '12px', ty: '-64px', rot: '130deg', color: 'bg-sky-500', size: 'w-1.5 h-1.5 rounded-full' },
@@ -41,7 +41,7 @@ const CONFETTI_PIECES = [
   { tx: '-62px', ty: '-12px', rot: '95deg', color: 'bg-sky-400', size: 'w-1.5 h-1 rounded-xs' },
   { tx: '62px', ty: '-10px', rot: '-115deg', color: 'bg-emerald-400', size: 'w-2 h-1.5 rounded-xs' },
   { tx: '-46px', ty: '28px', rot: '145deg', color: 'bg-amber-400', size: 'w-1.5 h-1.5 rounded-full' },
-  { tx: '-18px', ty: '42px', rot: '-120deg', color: 'bg-red-600', size: 'w-2 h-1 rounded-xs' },
+  { tx: '-18px', ty: '42px', rot: '-120deg', color: 'bg-[#9B1C1C]', size: 'w-2 h-1 rounded-xs' },
   { tx: '22px', ty: '40px', rot: '160deg', color: 'bg-emerald-500', size: 'w-1.5 h-1.5 rounded-full' },
   { tx: '48px', ty: '26px', rot: '-95deg', color: 'bg-sky-500', size: 'w-2 h-1 rounded-xs' },
 ]
@@ -126,7 +126,7 @@ export default function NewsletterSignup({ variant = 'about', className = '' }: 
 
       <div className={`relative z-10 ${isHome ? 'flex flex-col lg:flex-row lg:items-center justify-between gap-5' : 'space-y-3'}`}>
         <div className={isHome ? 'max-w-xl space-y-1' : 'space-y-0.5'}>
-          <span className="text-[10px] font-sans font-bold uppercase tracking-widest text-red-600 dark:text-red-400 block leading-none">
+          <span className="text-[10px] font-sans font-bold uppercase tracking-widest text-[#9B1C1C] dark:text-[#E06C6C] block leading-none">
             {copy.eyebrow}
           </span>
           <h2 className="text-lg sm:text-xl font-extrabold text-neutral-900 dark:text-neutral-50 tracking-tight leading-snug">
@@ -152,7 +152,7 @@ export default function NewsletterSignup({ variant = 'about', className = '' }: 
               placeholder="you@example.com"
               aria-label="Email address"
               disabled={status === 'loading'}
-              className="flex-1 px-4 py-2.5 text-sm bg-white dark:bg-[#121212] border border-neutral-300 dark:border-neutral-700 rounded-full text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:border-red-600 dark:focus:border-red-400 transition-colors disabled:opacity-60"
+              className="flex-1 px-4 py-2.5 text-sm bg-white dark:bg-[#121212] border border-neutral-300 dark:border-neutral-700 rounded-full text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:border-[#9B1C1C] dark:focus:border-red-400 transition-colors disabled:opacity-60"
             />
             <div className="relative inline-flex shrink-0">
               {confettiKey > 0 && (
@@ -179,7 +179,7 @@ export default function NewsletterSignup({ variant = 'about', className = '' }: 
               <button
                 type="submit"
                 disabled={status === 'loading'}
-                className="w-full sm:w-auto px-6 py-2.5 text-xs font-sans font-bold uppercase tracking-wider rounded-full bg-[#262522] text-[#FAF7F2] dark:bg-[#EDE9DF] dark:text-[#1E1D1B] hover:bg-red-600 dark:hover:bg-red-600 dark:hover:text-white active:scale-95 transition-all disabled:opacity-60 shadow-xs"
+                className="w-full sm:w-auto px-6 py-2.5 text-xs font-sans font-bold uppercase tracking-wider rounded-full bg-[#262522] text-[#FAF7F2] dark:bg-[#EDE9DF] dark:text-[#1E1D1B] hover:bg-[#9B1C1C] dark:hover:bg-[#9B1C1C] dark:hover:text-white active:scale-95 transition-all disabled:opacity-60 shadow-xs"
               >
                 {status === 'loading' ? 'Subscribing...' : 'Subscribe'}
               </button>
@@ -189,7 +189,7 @@ export default function NewsletterSignup({ variant = 'about', className = '' }: 
           {feedback && (
             <p
               className={`mt-2.5 text-xs font-sans font-medium ${status === 'error'
-                  ? 'text-red-600 dark:text-red-400'
+                  ? 'text-[#9B1C1C] dark:text-[#E06C6C]'
                   : 'text-emerald-700 dark:text-emerald-400'
                 }`}
             >

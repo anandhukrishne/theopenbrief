@@ -40,9 +40,9 @@ function getThemeConfig(preset: string, customAccent?: string): ThemeConfig {
     case 'christmas':
       return {
         bgGradient: 'from-red-950/20 via-emerald-950/10 to-transparent',
-        mastheadBorder: 'border-red-700 dark:border-red-600',
-        badgeBg: 'bg-red-700 text-white dark:bg-red-600',
-        badgeText: 'text-red-700 dark:text-red-400',
+        mastheadBorder: 'border-[#9B1C1C] dark:border-[#9B1C1C]',
+        badgeBg: 'bg-[#9B1C1C] text-white dark:bg-[#9B1C1C]',
+        badgeText: 'text-[#9B1C1C] dark:text-[#E06C6C]',
         accentColor: customAccent || '#B91C1C',
         heroBorder: 'border-red-200 dark:border-red-900/60',
         ornamentSymbol: '❄ ✦ ❄',
@@ -103,7 +103,7 @@ function getThemeConfig(preset: string, customAccent?: string): ThemeConfig {
         bgGradient: 'from-neutral-900/10 to-transparent',
         mastheadBorder: 'border-neutral-900 dark:border-neutral-100',
         badgeBg: 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900',
-        badgeText: 'text-red-600 dark:text-red-400',
+        badgeText: 'text-[#9B1C1C] dark:text-[#E06C6C]',
         accentColor: customAccent || '#DC2626',
         heroBorder: 'border-neutral-200 dark:border-neutral-800',
         ornamentSymbol: '✦ ✦ ✦',
@@ -135,7 +135,7 @@ export default async function EditionDetailPage({ params }: Props) {
   })
 
   return (
-    <main className={`min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors`}>
+    <main className={`min-h-screen bg-[#FAF7F2] dark:bg-[#101714] text-[#1A1916] dark:text-[#F3EFE6] transition-colors`}>
       {/* Thematic Top Background Glow */}
       <div className={`w-full bg-gradient-to-b ${theme.bgGradient} pt-6 pb-12 sm:pb-16 px-4 sm:px-6 border-b border-neutral-200 dark:border-neutral-800`}>
         <div className="max-w-7xl mx-auto space-y-8">
@@ -234,7 +234,7 @@ export default async function EditionDetailPage({ params }: Props) {
             </p>
             <Link
               href="/editions"
-              className="inline-block pt-2 text-xs font-sans font-bold uppercase tracking-wider underline hover:text-red-600"
+              className="inline-block pt-2 text-xs font-sans font-bold uppercase tracking-wider underline hover:text-[#9B1C1C]"
             >
               ← Back to Special Editions Archive
             </Link>
@@ -265,7 +265,7 @@ export default async function EditionDetailPage({ params }: Props) {
                       </span>
 
                       <Link href={`/articles/${leadArticle.slug}`} prefetch={false} className="group block space-y-2.5">
-                        <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight font-serif leading-tight group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">
+                        <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight font-serif leading-tight group-hover:text-[#9B1C1C] dark:group-hover:text-red-400 transition-colors">
                           {leadArticle.title}
                         </h2>
                         {leadArticle.excerpt && (
@@ -338,11 +338,11 @@ export default async function EditionDetailPage({ params }: Props) {
                             className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300"
                           />
                         </Link>
-                        <span className="text-[10px] font-mono uppercase tracking-wider text-red-600 dark:text-red-400 font-bold block">
+                        <span className="text-[10px] font-mono uppercase tracking-wider text-[#9B1C1C] dark:text-[#E06C6C] font-bold block">
                           {art.section}
                         </span>
                         <Link href={`/articles/${art.slug}`} prefetch={false} className="block group">
-                          <h3 className="text-lg font-bold font-serif leading-snug group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors line-clamp-2">
+                          <h3 className="text-lg font-bold font-serif leading-snug group-hover:text-[#9B1C1C] dark:group-hover:text-red-400 transition-colors line-clamp-2">
                             {art.title}
                           </h3>
                         </Link>
@@ -379,7 +379,7 @@ export default async function EditionDetailPage({ params }: Props) {
                     <div key={art.id} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group">
                       <div className="space-y-1 flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-mono uppercase tracking-wider text-red-600 dark:text-red-400 font-bold">
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-[#9B1C1C] dark:text-[#E06C6C] font-bold">
                             {art.section}
                           </span>
                           <span className="text-xs font-mono text-neutral-400">
@@ -387,7 +387,7 @@ export default async function EditionDetailPage({ params }: Props) {
                           </span>
                         </div>
                         <Link href={`/articles/${art.slug}`} prefetch={false}>
-                          <h4 className="text-base sm:text-lg font-bold font-serif group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">
+                          <h4 className="text-base sm:text-lg font-bold font-serif group-hover:text-[#9B1C1C] dark:group-hover:text-red-400 transition-colors">
                             {art.title}
                           </h4>
                         </Link>

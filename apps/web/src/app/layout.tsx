@@ -1,4 +1,4 @@
-﻿import type { Metadata } from 'next'
+import type { Metadata } from 'next'
 import { Plus_Jakarta_Sans, Merriweather, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import Link from 'next/link'
@@ -85,11 +85,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body className="min-h-screen flex flex-col justify-between bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 antialiased font-sans">
+      <body className="min-h-screen flex flex-col justify-between bg-[#FAF7F2] dark:bg-[#101714] text-[#1A1916] dark:text-[#F3EFE6] antialiased font-sans">
         <div className="flex-1">{children}</div>
 
         {/* ── Universal Site-Wide Footer ── */}
-        <footer className="border-t border-neutral-300 dark:border-neutral-800 bg-[#F9FAFB] dark:bg-[#090D17] mt-12">
+        <footer className="border-t border-[#B08938]/50 dark:border-[#B08938]/35 bg-[#F2ECE1] dark:bg-[#0B110E] mt-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-4 sm:pt-10 sm:pb-5">
 
             {/* ── Desktop Layout (lg and up) ── */}
@@ -115,7 +115,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                       rel="noopener noreferrer"
                       aria-label="Follow our WhatsApp Channel"
                       title="Follow our WhatsApp Channel"
-                      className="w-8 h-8 rounded-full border border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:text-red-600 dark:hover:text-red-400 hover:border-red-600 dark:hover:border-red-400 transition-colors"
+                      className="w-8 h-8 rounded-full border border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:text-[#9B1C1C] dark:hover:text-red-400 hover:border-[#9B1C1C] dark:hover:border-red-400 transition-colors"
                     >
                       <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
                         <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.828 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.328-1.766-.656-3.094-1.344-5.109-4.484-5.266-4.688-.156-.203-1.25-1.672-1.25-3.188 0-1.516.797-2.266 1.078-2.578.281-.313.609-.391.813-.391.203 0 .406.016.578.016.188 0 .438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.297.5-.156.172-.328.391-.469.516-.156.141-.313.297-.141.594.172.297.766 1.266 1.656 2.047 1.141 1.016 2.094 1.328 2.391 1.484.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.141.266.109 1.719.813 2.016.953.297.141.484.219.563.344.078.125.078.719-.172 1.422z" />
@@ -125,7 +125,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                       href="/rss"
                       aria-label="RSS Feed"
                       title="RSS Feed"
-                      className="w-8 h-8 rounded-full border border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:text-red-600 dark:hover:text-red-400 hover:border-red-600 dark:hover:border-red-400 transition-colors"
+                      className="w-8 h-8 rounded-full border border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:text-[#9B1C1C] dark:hover:text-red-400 hover:border-[#9B1C1C] dark:hover:border-red-400 transition-colors"
                     >
                       <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M4 11a9 9 0 0 1 9 9" />
@@ -137,7 +137,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                       href="mailto:support@theopenbrief.app"
                       aria-label="Email Editorial Desk"
                       title="Email Editorial Desk"
-                      className="w-8 h-8 rounded-full border border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:text-red-600 dark:hover:text-red-400 hover:border-red-600 dark:hover:border-red-400 transition-colors"
+                      className="w-8 h-8 rounded-full border border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:text-[#9B1C1C] dark:hover:text-red-400 hover:border-[#9B1C1C] dark:hover:border-red-400 transition-colors"
                     >
                       <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <rect x="2" y="4" width="20" height="16" rx="2" />
@@ -154,32 +154,32 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   </span>
                   <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">
                     <li>
-                      <Link href="/journal" className="hover:text-red-600 dark:hover:text-red-400 transition-colors block">
+                      <Link href="/journal" className="hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors block">
                         OpenBrief Plus
                       </Link>
                     </li>
                     <li>
-                      <Link href="/explainers" className="hover:text-red-600 dark:hover:text-red-400 transition-colors block">
+                      <Link href="/explainers" className="hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors block">
                         TOB Explainers
                       </Link>
                     </li>
                     <li>
-                      <Link href="/tech" className="hover:text-red-600 dark:hover:text-red-400 transition-colors block">
+                      <Link href="/tech" className="hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors block">
                         TechnoBrief
                       </Link>
                     </li>
                     <li>
-                      <Link href="/cinebrief" className="hover:text-red-600 dark:hover:text-red-400 transition-colors block">
+                      <Link href="/cinebrief" className="hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors block">
                         CinēBrief
                       </Link>
                     </li>
                     <li>
-                      <Link href="/general" className="hover:text-red-600 dark:hover:text-red-400 transition-colors block">
+                      <Link href="/general" className="hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors block">
                         General
                       </Link>
                     </li>
                     <li>
-                      <Link href="/editions" className="hover:text-red-600 dark:hover:text-red-400 transition-colors block">
+                      <Link href="/editions" className="hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors block">
                         Special Editions
                       </Link>
                     </li>
@@ -271,7 +271,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     rel="noopener noreferrer"
                     aria-label="Follow our WhatsApp Channel"
                     title="Follow our WhatsApp Channel"
-                    className="w-8 h-8 rounded-full border border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:text-red-600 dark:hover:text-red-400 hover:border-red-600 dark:hover:border-red-400 transition-colors"
+                    className="w-8 h-8 rounded-full border border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:text-[#9B1C1C] dark:hover:text-red-400 hover:border-[#9B1C1C] dark:hover:border-red-400 transition-colors"
                   >
                     <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
                       <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.828 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.328-1.766-.656-3.094-1.344-5.109-4.484-5.266-4.688-.156-.203-1.25-1.672-1.25-3.188 0-1.516.797-2.266 1.078-2.578.281-.313.609-.391.813-.391.203 0 .406.016.578.016.188 0 .438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.297.5-.156.172-.328.391-.469.516-.156.141-.313.297-.141.594.172.297.766 1.266 1.656 2.047 1.141 1.016 2.094 1.328 2.391 1.484.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.141.266.109 1.719.813 2.016.953.297.141.484.219.563.344.078.125.078.719-.172 1.422z" />
@@ -281,7 +281,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     href="/rss"
                     aria-label="RSS Feed"
                     title="RSS Feed"
-                    className="w-8 h-8 rounded-full border border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:text-red-600 dark:hover:text-red-400 hover:border-red-600 dark:hover:border-red-400 transition-colors"
+                    className="w-8 h-8 rounded-full border border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:text-[#9B1C1C] dark:hover:text-red-400 hover:border-[#9B1C1C] dark:hover:border-red-400 transition-colors"
                   >
                     <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M4 11a9 9 0 0 1 9 9" />
@@ -293,7 +293,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     href="mailto:support@theopenbrief.app"
                     aria-label="Email Editorial Desk"
                     title="Email Editorial Desk"
-                    className="w-8 h-8 rounded-full border border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:text-red-600 dark:hover:text-red-400 hover:border-red-600 dark:hover:border-red-400 transition-colors"
+                    className="w-8 h-8 rounded-full border border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:text-[#9B1C1C] dark:hover:text-red-400 hover:border-[#9B1C1C] dark:hover:border-red-400 transition-colors"
                   >
                     <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <rect x="2" y="4" width="20" height="16" rx="2" />
@@ -312,32 +312,32 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   </span>
                   <ul className="flex flex-col space-y-1 text-xs font-medium text-neutral-700 dark:text-neutral-300">
                     <li>
-                      <Link href="/journal" className="hover:text-red-600 dark:hover:text-red-400 transition-colors">
+                      <Link href="/journal" className="hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors">
                         OpenBrief Plus
                       </Link>
                     </li>
                     <li>
-                      <Link href="/explainers" className="hover:text-red-600 dark:hover:text-red-400 transition-colors">
+                      <Link href="/explainers" className="hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors">
                         TOB Explainers
                       </Link>
                     </li>
                     <li>
-                      <Link href="/tech" className="hover:text-red-600 dark:hover:text-red-400 transition-colors">
+                      <Link href="/tech" className="hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors">
                         TechnoBrief
                       </Link>
                     </li>
                     <li>
-                      <Link href="/cinebrief" className="hover:text-red-600 dark:hover:text-red-400 transition-colors">
+                      <Link href="/cinebrief" className="hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors">
                         CinēBrief
                       </Link>
                     </li>
                     <li>
-                      <Link href="/general" className="hover:text-red-600 dark:hover:text-red-400 transition-colors">
+                      <Link href="/general" className="hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors">
                         General
                       </Link>
                     </li>
                     <li>
-                      <Link href="/editions" className="hover:text-red-600 dark:hover:text-red-400 transition-colors">
+                      <Link href="/editions" className="hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors">
                         Special Editions
                       </Link>
                     </li>

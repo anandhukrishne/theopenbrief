@@ -153,7 +153,7 @@ export default function HistoryCalendar({
               onClick={() => setSortMenuOpen((v) => !v)}
               aria-expanded={sortMenuOpen}
               aria-label="Sort entries by date"
-              className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-sans font-semibold rounded-full border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-red-600 hover:text-red-600 dark:hover:border-red-400 dark:hover:text-red-400 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-sans font-semibold rounded-full border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-[#9B1C1C] hover:text-[#9B1C1C] dark:hover:border-red-400 dark:hover:text-red-400 transition-colors cursor-pointer"
             >
               {/* Shawarma / Sort Menu Icon */}
               <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
@@ -173,7 +173,7 @@ export default function HistoryCalendar({
                     setSortMenuOpen(false)
                   }}
                   className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-neutral-100 dark:hover:bg-neutral-800 ${
-                    sortOrder === 'desc' ? 'font-bold text-red-600 dark:text-red-400' : 'text-neutral-700 dark:text-neutral-200'
+                    sortOrder === 'desc' ? 'font-bold text-[#9B1C1C] dark:text-[#E06C6C]' : 'text-neutral-700 dark:text-neutral-200'
                   }`}
                 >
                   <span>Newest First</span>
@@ -186,7 +186,7 @@ export default function HistoryCalendar({
                     setSortMenuOpen(false)
                   }}
                   className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-neutral-100 dark:hover:bg-neutral-800 ${
-                    sortOrder === 'asc' ? 'font-bold text-red-600 dark:text-red-400' : 'text-neutral-700 dark:text-neutral-200'
+                    sortOrder === 'asc' ? 'font-bold text-[#9B1C1C] dark:text-[#E06C6C]' : 'text-neutral-700 dark:text-neutral-200'
                   }`}
                 >
                   <span>Oldest First</span>
@@ -209,7 +209,7 @@ export default function HistoryCalendar({
                   type="button"
                   onClick={() => setViewMonth(new Date(year, month - 1, 1))}
                   aria-label="Previous month"
-                  className="w-7 h-7 rounded-full border border-neutral-300 dark:border-neutral-600 flex items-center justify-center text-neutral-800 dark:text-neutral-100 hover:border-red-600 hover:text-red-600 dark:hover:border-red-400 dark:hover:text-red-400 transition-colors cursor-pointer"
+                  className="w-7 h-7 rounded-full border border-neutral-300 dark:border-neutral-600 flex items-center justify-center text-neutral-800 dark:text-neutral-100 hover:border-[#9B1C1C] hover:text-[#9B1C1C] dark:hover:border-red-400 dark:hover:text-red-400 transition-colors cursor-pointer"
                 >
                   <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="15 18 9 12 15 6" />
@@ -220,7 +220,7 @@ export default function HistoryCalendar({
                   onClick={() => setViewMonth(new Date(year, month + 1, 1))}
                   disabled={isCurrentOrFutureMonth}
                   aria-label="Next month"
-                  className="w-7 h-7 rounded-full border border-neutral-300 dark:border-neutral-600 flex items-center justify-center text-neutral-800 dark:text-neutral-100 hover:border-red-600 hover:text-red-600 dark:hover:border-red-400 dark:hover:text-red-400 transition-colors cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
+                  className="w-7 h-7 rounded-full border border-neutral-300 dark:border-neutral-600 flex items-center justify-center text-neutral-800 dark:text-neutral-100 hover:border-[#9B1C1C] hover:text-[#9B1C1C] dark:hover:border-red-400 dark:hover:text-red-400 transition-colors cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
                 >
                   <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="9 18 15 12 9 6" />
@@ -253,7 +253,7 @@ export default function HistoryCalendar({
                       title={`${entry.title}${entry.yearLabel ? ` (${entry.yearLabel})` : ''}`}
                       className="group h-12 sm:h-14 flex flex-col items-center justify-center gap-0.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800/70 transition-colors cursor-pointer"
                     >
-                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden border-2 border-red-600 dark:border-red-400 bg-neutral-900 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-xs">
+                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden border-2 border-[#9B1C1C] dark:border-[#E06C6C] bg-neutral-900 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-xs">
                         {entry.imageUrl ? (
                           <img src={entry.imageUrl} alt={entry.title} className="w-full h-full object-cover" />
                         ) : (
@@ -296,7 +296,7 @@ export default function HistoryCalendar({
                     key={item.id}
                     type="button"
                     onClick={() => setSelectedEntry(item)}
-                    className="group relative aspect-square border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#161616] rounded-sm overflow-hidden text-left flex flex-col justify-end p-3 hover:border-red-600 dark:hover:border-red-400 transition-colors cursor-pointer"
+                    className="group relative aspect-square border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#161616] rounded-sm overflow-hidden text-left flex flex-col justify-end p-3 hover:border-[#9B1C1C] dark:hover:border-red-400 transition-colors cursor-pointer"
                   >
                     {item.imageUrl ? (
                       <>
@@ -330,7 +330,7 @@ export default function HistoryCalendar({
                 <button
                   type="button"
                   onClick={() => setVisibleCount((c) => c + 6)}
-                  className="px-6 py-2.5 text-xs font-sans font-bold uppercase tracking-wider rounded-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#181818] text-neutral-800 dark:text-neutral-200 hover:border-red-600 dark:hover:border-red-400 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer"
+                  className="px-6 py-2.5 text-xs font-sans font-bold uppercase tracking-wider rounded-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#181818] text-neutral-800 dark:text-neutral-200 hover:border-[#9B1C1C] dark:hover:border-red-400 hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors cursor-pointer"
                 >
                   Load More +
                 </button>

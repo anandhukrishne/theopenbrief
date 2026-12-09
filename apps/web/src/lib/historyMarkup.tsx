@@ -32,7 +32,7 @@ export function renderInlineFormatting(text: string) {
           href={linkMatch[2]}
           target="_blank"
           rel="noopener noreferrer"
-          className="underline text-red-600 dark:text-red-400 font-medium"
+          className="underline text-[#9B1C1C] dark:text-[#E06C6C] font-medium"
         >
           {linkMatch[1]}
         </a>
@@ -62,7 +62,7 @@ export function renderCaption(raw: string) {
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="underline hover:text-red-600 dark:hover:text-red-400 transition-colors"
+          className="underline hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors"
         >
           {label || href}
         </a>
@@ -128,7 +128,7 @@ export function renderHistoryBody(rawContent: string) {
       return (
         <blockquote
           key={idx}
-          className="text-lg sm:text-xl font-serif italic border-l-2 border-red-600 dark:border-red-400 pl-5 my-6 text-neutral-800 dark:text-neutral-200 font-medium"
+          className="text-lg sm:text-xl font-serif italic border-l-2 border-[#9B1C1C] dark:border-[#E06C6C] pl-5 my-6 text-neutral-800 dark:text-neutral-200 font-medium"
         >
           {renderInlineFormatting(quoteText)}
         </blockquote>

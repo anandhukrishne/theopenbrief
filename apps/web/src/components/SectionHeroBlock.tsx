@@ -76,7 +76,7 @@ function SectionBrandHeading({
   }
 
   return (
-    <h3 className={`text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50 group-hover:text-red-600 transition-colors ${alignRight ? 'text-right' : ''}`}>
+    <h3 className={`text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50 group-hover:text-[#9B1C1C] transition-colors ${alignRight ? 'text-right' : ''}`}>
       {title}
     </h3>
   )
@@ -107,7 +107,7 @@ export default function SectionHeroBlock({
           />
         </div>
 
-        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight text-neutral-900 dark:text-neutral-50 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">
+        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight text-neutral-900 dark:text-neutral-50 group-hover:text-[#9B1C1C] dark:group-hover:text-red-400 transition-colors">
           {leadArticle.title}
         </h2>
       </Link>
@@ -132,7 +132,7 @@ export default function SectionHeroBlock({
         {!isSectionPage && (
           <Link
             href={href}
-            className="relative z-10 text-[11px] font-sans font-bold uppercase tracking-wider text-neutral-500 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+            className="relative z-10 text-[11px] font-sans font-bold uppercase tracking-wider text-neutral-500 hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors"
           >
             Explore →
           </Link>
@@ -173,7 +173,7 @@ export default function SectionHeroBlock({
 
               <div className="flex-1 min-w-0 space-y-0.5">
                 <Link href={`/articles/${art.slug}`} prefetch={false}>
-                  <h4 className="text-sm sm:text-base font-bold leading-snug text-neutral-900 dark:text-neutral-100 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors line-clamp-2">
+                  <h4 className="text-sm sm:text-base font-bold leading-snug text-neutral-900 dark:text-neutral-100 group-hover:text-[#9B1C1C] dark:group-hover:text-red-400 transition-colors line-clamp-2">
                     {art.title}
                   </h4>
                 </Link>
@@ -216,7 +216,7 @@ export default function SectionHeroBlock({
               {!isSectionPage ? (
                 <Link
                   href={href}
-                  className="relative z-10 text-[11px] font-sans font-bold uppercase tracking-wider text-neutral-500 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                  className="relative z-10 text-[11px] font-sans font-bold uppercase tracking-wider text-neutral-500 hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors"
                 >
                   Explore →
                 </Link>
@@ -242,7 +242,7 @@ export default function SectionHeroBlock({
               {!isSectionPage && (
                 <Link
                   href={href}
-                  className="relative z-10 text-[11px] font-sans font-bold uppercase tracking-wider text-neutral-500 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                  className="relative z-10 text-[11px] font-sans font-bold uppercase tracking-wider text-neutral-500 hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors"
                 >
                   Explore →
                 </Link>
@@ -283,7 +283,7 @@ export default function SectionHeroBlock({
                 </Link>
                 <div className="flex-1 min-w-0 space-y-0.5">
                   <Link href={`/articles/${art.slug}`} prefetch={false}>
-                    <h4 className="text-sm sm:text-base font-bold leading-snug text-neutral-900 dark:text-neutral-100 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors line-clamp-2">
+                    <h4 className="text-sm sm:text-base font-bold leading-snug text-neutral-900 dark:text-neutral-100 group-hover:text-[#9B1C1C] dark:group-hover:text-red-400 transition-colors line-clamp-2">
                       {art.title}
                     </h4>
                   </Link>
@@ -291,7 +291,7 @@ export default function SectionHeroBlock({
                     <Link
                       href={`/authors/${getAuthorSlug(art.authorName)}`}
                       prefetch={false}
-                      className="hover:underline hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                      className="hover:underline hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors"
                     >
                       {art.authorName}
                     </Link>

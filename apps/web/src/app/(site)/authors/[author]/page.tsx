@@ -75,7 +75,7 @@ export default async function AuthorProfilePage({ params }: Props) {
     .toUpperCase() || 'TOB'
 
   return (
-    <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors">
+    <main className="min-h-screen bg-[#FAF7F2] dark:bg-[#101714] text-[#1A1916] dark:text-[#F3EFE6] transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
         {/* Author Header Banner (Editorial Unboxed Style) */}
         <div className="mb-14 pb-8 border-b border-neutral-300 dark:border-neutral-800">
@@ -101,7 +101,7 @@ export default async function AuthorProfilePage({ params }: Props) {
                 )}
               </div>
               {!rawBadge && (
-                <p className="text-xs sm:text-sm font-sans font-semibold text-red-600 dark:text-red-400">
+                <p className="text-xs sm:text-sm font-sans font-semibold text-[#9B1C1C] dark:text-[#E06C6C]">
                   {roleFallback}
                 </p>
               )}
@@ -147,7 +147,7 @@ export default async function AuthorProfilePage({ params }: Props) {
                         <CoverImage src={art.coverImage} alt={art.title} monogramSize="md" className="w-full h-full object-cover" />
                       </Link>
                     )}
-                    <span className="text-[10px] font-sans uppercase font-bold text-red-600 dark:text-red-400 block mb-1">
+                    <span className="text-[10px] font-sans uppercase font-bold text-[#9B1C1C] dark:text-[#E06C6C] block mb-1">
                       {getSectionLabel(art.section)}
                     </span>
                     <Link href={`/articles/${art.slug}`}>

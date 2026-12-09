@@ -125,7 +125,7 @@ export default function ShareButton({ title, slug, excerpt, url, placement = 'to
           title="Copy title and link"
           aria-label="Copy title and link"
           style={{ transitionDelay: open ? '0ms' : '0ms' }}
-          className={`group w-9 h-9 rounded-lg border border-neutral-200 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:border-red-600 hover:text-red-600 dark:hover:border-red-400 dark:hover:text-red-400 transition-all duration-200 ease-out ${open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
+          className={`group w-9 h-9 rounded-lg border border-neutral-200 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:border-[#9B1C1C] hover:text-[#9B1C1C] dark:hover:border-red-400 dark:hover:text-red-400 transition-all duration-200 ease-out ${open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
             }`}
         >
           {copied ? (
@@ -148,7 +148,7 @@ export default function ShareButton({ title, slug, excerpt, url, placement = 'to
           title="Share on LinkedIn"
           aria-label="Share on LinkedIn"
           style={{ transitionDelay: open ? '50ms' : '0ms' }}
-          className={`group w-9 h-9 rounded-lg border border-neutral-200 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:border-red-600 hover:text-red-600 dark:hover:border-red-400 dark:hover:text-red-400 transition-all duration-200 ease-out ${open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
+          className={`group w-9 h-9 rounded-lg border border-neutral-200 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:border-[#9B1C1C] hover:text-[#9B1C1C] dark:hover:border-red-400 dark:hover:text-red-400 transition-all duration-200 ease-out ${open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
             }`}
         >
           <svg className="w-4 h-4 fill-current transition-transform duration-150 ease-out group-hover:-translate-y-0.5" viewBox="0 0 24 24">
@@ -164,7 +164,7 @@ export default function ShareButton({ title, slug, excerpt, url, placement = 'to
           title="Share on WhatsApp"
           aria-label="Share on WhatsApp"
           style={{ transitionDelay: open ? '100ms' : '0ms' }}
-          className={`group w-9 h-9 rounded-lg border border-neutral-200 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:border-red-600 hover:text-red-600 dark:hover:border-red-400 dark:hover:text-red-400 transition-all duration-200 ease-out ${open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
+          className={`group w-9 h-9 rounded-lg border border-neutral-200 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:border-[#9B1C1C] hover:text-[#9B1C1C] dark:hover:border-red-400 dark:hover:text-red-400 transition-all duration-200 ease-out ${open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
             }`}
         >
           <svg className="w-4 h-4 fill-current transition-transform duration-150 ease-out group-hover:-translate-y-0.5" viewBox="0 0 24 24">
@@ -178,7 +178,7 @@ export default function ShareButton({ title, slug, excerpt, url, placement = 'to
           title="Share via Email"
           aria-label="Share via Email"
           style={{ transitionDelay: open ? '150ms' : '0ms' }}
-          className={`group w-9 h-9 rounded-lg border border-neutral-200 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:border-red-600 hover:text-red-600 dark:hover:border-red-400 dark:hover:text-red-400 transition-all duration-200 ease-out ${open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
+          className={`group w-9 h-9 rounded-lg border border-neutral-200 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:border-[#9B1C1C] hover:text-[#9B1C1C] dark:hover:border-red-400 dark:hover:text-red-400 transition-all duration-200 ease-out ${open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
             }`}
         >
           <svg className="w-4 h-4 transition-transform duration-150 ease-out group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -195,7 +195,7 @@ export default function ShareButton({ title, slug, excerpt, url, placement = 'to
             title="More share options"
             aria-label="More share options"
             style={{ transitionDelay: open ? '200ms' : '0ms' }}
-            className={`group w-9 h-9 rounded-lg border border-neutral-200 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:border-red-600 hover:text-red-600 dark:hover:border-red-400 dark:hover:text-red-400 transition-all duration-200 ease-out ${open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
+            className={`group w-9 h-9 rounded-lg border border-neutral-200 dark:border-neutral-700 flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:border-[#9B1C1C] hover:text-[#9B1C1C] dark:hover:border-red-400 dark:hover:text-red-400 transition-all duration-200 ease-out ${open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2.5'
               }`}
           >
             <svg className="w-4 h-4 transition-transform duration-150 ease-out group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="currentColor">

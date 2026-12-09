@@ -31,7 +31,7 @@ export default function SectionTrioRow({ articles, pattern, className = '' }: Se
             className="w-full h-full object-cover group-hover:scale-[1.01] transition-transform duration-300"
           />
         </div>
-        <h3 className="text-lg sm:text-xl font-extrabold leading-snug tracking-tight text-neutral-900 dark:text-neutral-50 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">
+        <h3 className="text-lg sm:text-xl font-extrabold leading-snug tracking-tight text-neutral-900 dark:text-neutral-50 group-hover:text-[#9B1C1C] dark:group-hover:text-red-400 transition-colors">
           {article.title}
         </h3>
       </Link>
@@ -48,11 +48,11 @@ export default function SectionTrioRow({ articles, pattern, className = '' }: Se
   const SmallCard = ({ article }: { article: Article }) => (
     <article className="group flex flex-col justify-between p-4 sm:p-5 bg-white dark:bg-neutral-900/40 border border-neutral-200 dark:border-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-700 transition-colors h-full">
       <div className="space-y-1.5">
-        <span className="text-[10px] font-sans uppercase tracking-wider font-bold text-red-600 dark:text-red-400 block">
+        <span className="text-[10px] font-sans uppercase tracking-wider font-bold text-[#9B1C1C] dark:text-[#E06C6C] block">
           {getSectionLabel(article.section)}
         </span>
         <Link href={`/articles/${article.slug}`}>
-          <h4 className="text-sm sm:text-base font-bold leading-snug text-neutral-900 dark:text-neutral-100 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors line-clamp-3">
+          <h4 className="text-sm sm:text-base font-bold leading-snug text-neutral-900 dark:text-neutral-100 group-hover:text-[#9B1C1C] dark:group-hover:text-red-400 transition-colors line-clamp-3">
             {article.title}
           </h4>
         </Link>

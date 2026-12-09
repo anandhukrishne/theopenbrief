@@ -46,8 +46,8 @@ export default async function HistorySlugPage({ params }: Props) {
   const alsoRead = latestArticles.slice(0, 3)
 
   return (
-    <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors">
-      <header className="border-b border-neutral-200 dark:border-neutral-800 py-3 px-4 sm:px-6 sticky top-0 bg-white/95 dark:bg-[#141414]/95 backdrop-blur z-30">
+    <main className="min-h-screen bg-[#FAF7F2] dark:bg-[#101714] text-[#1A1916] dark:text-[#F3EFE6] transition-colors">
+      <header className="border-b border-neutral-200 dark:border-neutral-800 py-3 px-4 sm:px-6 sticky top-0 bg-white/95 dark:bg-[#101714]/95 backdrop-blur z-30">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <Link
             href="/"
@@ -64,7 +64,7 @@ export default async function HistorySlugPage({ params }: Props) {
           <div className="flex items-center gap-3 shrink-0">
             <Link
               href="/general"
-              className="hidden sm:block text-[10px] font-sans font-bold uppercase tracking-widest text-neutral-500 dark:text-neutral-400 hover:text-red-600 dark:hover:text-red-400 transition-colors whitespace-nowrap"
+              className="hidden sm:block text-[10px] font-sans font-bold uppercase tracking-widest text-neutral-500 dark:text-neutral-400 hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors whitespace-nowrap"
             >
               This Day in History
             </Link>
@@ -83,7 +83,7 @@ export default async function HistorySlugPage({ params }: Props) {
                   Home
                 </Link>
                 <span className="shrink-0">/</span>
-                <Link href="/general" className="text-red-600 dark:text-red-400 hover:underline truncate">
+                <Link href="/general" className="text-[#9B1C1C] dark:text-[#E06C6C] hover:underline truncate">
                   This Day in History
                 </Link>
                 {entry.yearLabel && (
@@ -111,7 +111,7 @@ export default async function HistorySlugPage({ params }: Props) {
             </h1>
 
             {entry.summary && (
-              <p className="text-lg sm:text-xl text-neutral-600 dark:text-neutral-300 font-serif italic leading-relaxed mb-2.5 border-l-2 border-red-600 dark:border-red-400 pl-4">
+              <p className="text-lg sm:text-xl text-neutral-600 dark:text-neutral-300 font-serif italic leading-relaxed mb-2.5 border-l-2 border-[#9B1C1C] dark:border-[#E06C6C] pl-4">
                 {entry.summary}
               </p>
             )}
@@ -126,15 +126,10 @@ export default async function HistorySlugPage({ params }: Props) {
                   </svg>
                   <Link
                     href={`/authors/${getAuthorSlug(entry.authorName)}`}
-                    className="font-medium text-neutral-500 dark:text-neutral-400 hover:text-red-600 dark:hover:text-red-400 hover:underline transition-colors"
+                    className="font-medium text-neutral-500 dark:text-neutral-400 hover:text-[#9B1C1C] dark:hover:text-[#E06C6C] hover:underline transition-colors"
                   >
                     {entry.authorName}
                   </Link>
-                  {entry.authorBadgeLabel && (
-                    <span className="px-1.5 py-0.5 text-[10px] font-sans font-semibold rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700">
-                      {entry.authorBadgeLabel}
-                    </span>
-                  )}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <svg className="w-3.5 h-3.5 text-neutral-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -189,7 +184,7 @@ export default async function HistorySlugPage({ params }: Props) {
                   Reference
                 </span>
                 {entry.linkUrl.startsWith('/') ? (
-                  <Link href={entry.linkUrl} className="text-xs font-sans font-bold text-red-600 dark:text-red-400 hover:underline">
+                  <Link href={entry.linkUrl} className="text-xs font-sans font-bold text-[#9B1C1C] dark:text-[#E06C6C] hover:underline">
                     Read Full Dispatch →
                   </Link>
                 ) : (
@@ -197,7 +192,7 @@ export default async function HistorySlugPage({ params }: Props) {
                     href={entry.linkUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs font-sans font-bold text-red-600 dark:text-red-400 hover:underline"
+                    className="text-xs font-sans font-bold text-[#9B1C1C] dark:text-[#E06C6C] hover:underline"
                   >
                     Open Reference ↗
                   </a>
@@ -215,10 +210,10 @@ export default async function HistorySlugPage({ params }: Props) {
               {otherHistory.length > 0 && (
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="font-sans text-xs uppercase tracking-widest text-red-600 dark:text-red-400 font-bold">
+                    <h3 className="font-sans text-xs uppercase tracking-widest text-[#9B1C1C] dark:text-[#E06C6C] font-bold">
                       More in History
                     </h3>
-                    <Link href="/general" className="text-xs font-sans font-semibold text-neutral-500 hover:text-red-600 dark:hover:text-red-400">
+                    <Link href="/general" className="text-xs font-sans font-semibold text-neutral-500 hover:text-[#9B1C1C] dark:hover:text-red-400">
                       Calendar →
                     </Link>
                   </div>
@@ -236,11 +231,11 @@ export default async function HistorySlugPage({ params }: Props) {
                         )}
                         <div className="flex-1 min-w-0 space-y-0.5">
                           {item.yearLabel && (
-                            <span className="text-[10px] font-sans uppercase text-red-600 dark:text-red-400 font-bold block leading-tight">
+                            <span className="text-[10px] font-sans uppercase text-[#9B1C1C] dark:text-[#E06C6C] font-bold block leading-tight">
                               {item.yearLabel}
                             </span>
                           )}
-                          <h4 className="text-sm font-bold leading-snug group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors line-clamp-2">
+                          <h4 className="text-sm font-bold leading-snug group-hover:text-[#9B1C1C] dark:group-hover:text-red-400 transition-colors line-clamp-2">
                             {item.title}
                           </h4>
                         </div>
@@ -252,7 +247,7 @@ export default async function HistorySlugPage({ params }: Props) {
 
               {alsoRead.length > 0 && (
                 <div>
-                  <h3 className="font-sans text-xs uppercase tracking-widest text-red-600 dark:text-red-400 font-bold mb-3">
+                  <h3 className="font-sans text-xs uppercase tracking-widest text-[#9B1C1C] dark:text-[#E06C6C] font-bold mb-3">
                     Also Read
                   </h3>
                   <div className="space-y-3">
@@ -266,10 +261,10 @@ export default async function HistorySlugPage({ params }: Props) {
                           <CoverImage src={art.coverImage} alt={art.title} monogramSize="sm" />
                         </div>
                         <div className="flex-1 min-w-0 space-y-0.5">
-                          <span className="text-[10px] font-sans uppercase text-red-600 dark:text-red-400 font-bold block leading-tight">
+                          <span className="text-[10px] font-sans uppercase text-[#9B1C1C] dark:text-[#E06C6C] font-bold block leading-tight">
                             {getSectionLabel(art.section)}
                           </span>
-                          <h4 className="text-sm font-bold leading-snug group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors line-clamp-2">
+                          <h4 className="text-sm font-bold leading-snug group-hover:text-[#9B1C1C] dark:group-hover:text-red-400 transition-colors line-clamp-2">
                             {art.title}
                           </h4>
                         </div>
@@ -288,7 +283,7 @@ export default async function HistorySlugPage({ params }: Props) {
                 <h3 className="font-bold text-xs tracking-wider text-neutral-900 dark:text-neutral-100 uppercase font-sans">
                   This Day in History
                 </h3>
-                <Link href="/general" className="text-[11px] font-sans font-semibold text-red-600 dark:text-red-400 hover:underline">
+                <Link href="/general" className="text-[11px] font-sans font-semibold text-[#9B1C1C] dark:text-[#E06C6C] hover:underline">
                   View Calendar →
                 </Link>
               </div>
@@ -308,11 +303,11 @@ export default async function HistorySlugPage({ params }: Props) {
                       )}
                       <div className="flex-1 min-w-0 space-y-0.5">
                         {item.yearLabel && (
-                          <span className="text-[10px] font-sans uppercase text-red-600 dark:text-red-400 font-bold block leading-tight">
+                          <span className="text-[10px] font-sans uppercase text-[#9B1C1C] dark:text-[#E06C6C] font-bold block leading-tight">
                             {item.yearLabel}
                           </span>
                         )}
-                        <h4 className="text-sm font-bold leading-snug group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors line-clamp-2">
+                        <h4 className="text-sm font-bold leading-snug group-hover:text-[#9B1C1C] dark:group-hover:text-red-400 transition-colors line-clamp-2">
                           {item.title}
                         </h4>
                       </div>
@@ -322,7 +317,7 @@ export default async function HistorySlugPage({ params }: Props) {
               ) : (
                 <p className="text-xs text-neutral-500 dark:text-neutral-400">
                   Explore past historical articles on the{' '}
-                  <Link href="/general" className="text-red-600 dark:text-red-400 hover:underline font-semibold">
+                  <Link href="/general" className="text-[#9B1C1C] dark:text-[#E06C6C] hover:underline font-semibold">
                     This Day in History Calendar
                   </Link>.
                 </p>
@@ -347,10 +342,10 @@ export default async function HistorySlugPage({ params }: Props) {
                         <CoverImage src={art.coverImage} alt={art.title} monogramSize="sm" />
                       </div>
                       <div className="flex-1 min-w-0 space-y-0.5">
-                        <span className="text-[10px] font-sans uppercase text-red-600 dark:text-red-400 font-bold block leading-tight">
+                        <span className="text-[10px] font-sans uppercase text-[#9B1C1C] dark:text-[#E06C6C] font-bold block leading-tight">
                           {getSectionLabel(art.section)}
                         </span>
-                        <h4 className="text-sm font-bold leading-snug group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors line-clamp-2">
+                        <h4 className="text-sm font-bold leading-snug group-hover:text-[#9B1C1C] dark:group-hover:text-red-400 transition-colors line-clamp-2">
                           {art.title}
                         </h4>
                       </div>

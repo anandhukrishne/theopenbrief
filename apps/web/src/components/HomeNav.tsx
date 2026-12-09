@@ -35,15 +35,16 @@ export default function HomeNav() {
   }, [open])
 
   return (
-    <nav className="relative border-b border-neutral-300 dark:border-neutral-800 bg-white dark:bg-[#141414] select-none">
+    <nav className="relative border-y-2 border-[#1B4332] dark:border-[#2D6A4F] py-[2px] bg-[#FAF7F2] dark:bg-[#101714] select-none">
+      <div className="border-y border-[#B08938]/80 dark:border-[#B08938]/60">
       {/* Desktop nav (>= 1100px) */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-center gap-4 text-xs sm:text-sm font-bold tracking-wider uppercase text-neutral-800 dark:text-neutral-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-center gap-4 text-xs sm:text-sm font-bold tracking-wider uppercase text-[#1A1916] dark:text-[#F3EFE6]">
         <div className="hidden min-[1100px]:flex items-center gap-2 sm:gap-3">
           {NAV_LINKS.map((l) => (
             <Link
               key={l.href}
               href={l.href}
-              className="px-[18px] py-2 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800/70 hover:text-neutral-900 dark:hover:text-white transition-colors whitespace-nowrap"
+              className="px-[18px] py-2 rounded-full hover:bg-[#F2ECE1] dark:hover:bg-[#1B2822] hover:text-[#1B4332] dark:hover:text-[#F3EFE6] transition-colors whitespace-nowrap"
             >
               {l.label}
             </Link>
@@ -54,7 +55,7 @@ export default function HomeNav() {
         <div ref={menuContainerRef} className="min-[1100px]:hidden relative w-full flex items-center justify-between">
           <button
             type="button"
-            className="p-2 rounded-full text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors active:scale-95"
+            className="p-2 rounded-full text-[#1A1916] dark:text-[#F3EFE6] hover:bg-[#F2ECE1] dark:hover:bg-[#1B2822] transition-colors active:scale-95"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-label={open ? 'Close menu' : 'Open menu'}
@@ -82,11 +83,11 @@ export default function HomeNav() {
 
           {/* Compact Rounded Popover Menu */}
           {open && (
-            <div className="absolute left-0 top-full mt-2 w-56 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#161616] shadow-xl p-1.5 z-40 flex flex-col gap-0.5 text-left">
+            <div className="absolute left-0 top-full mt-2 w-56 rounded-2xl border border-[#B08938]/60 dark:border-[#B08938]/40 bg-[#FAF7F2] dark:bg-[#141D19] shadow-xl p-1.5 z-40 flex flex-col gap-0.5 text-left">
               <Link
                 href="/"
                 onClick={() => setOpen(false)}
-                className="text-xs font-bold tracking-wider uppercase px-3.5 py-2 rounded-xl bg-red-600 text-white shadow-xs transition-colors"
+                className="text-xs font-bold tracking-wider uppercase px-3.5 py-2 rounded-xl bg-[#1B4332] dark:bg-[#2D6A4F] text-[#F3EFE6] shadow-xs transition-colors"
               >
                 HOME
               </Link>
@@ -95,7 +96,7 @@ export default function HomeNav() {
                   key={l.href}
                   href={l.href}
                   onClick={() => setOpen(false)}
-                  className="text-xs font-bold tracking-wider uppercase px-3.5 py-2 rounded-xl text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/70 transition-colors"
+                  className="text-xs font-bold tracking-wider uppercase px-3.5 py-2 rounded-xl text-[#1A1916] dark:text-[#F3EFE6] hover:bg-[#F2ECE1] dark:hover:bg-[#1B2822] transition-colors"
                 >
                   {l.label}
                 </Link>
@@ -103,6 +104,7 @@ export default function HomeNav() {
             </div>
           )}
         </div>
+      </div>
       </div>
     </nav>
   )

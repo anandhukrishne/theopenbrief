@@ -7,9 +7,9 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors">
+    <main className="min-h-screen bg-[#FAF7F2] dark:bg-[#101714] text-[#1A1916] dark:text-[#F3EFE6] transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
-        <div className="font-sans text-[10px] uppercase tracking-widest text-red-600 dark:text-red-400 mb-2 font-bold">
+        <div className="font-sans text-[10px] uppercase tracking-widest text-[#9B1C1C] dark:text-[#E06C6C] mb-2 font-bold">
           Legal &amp; Trust
         </div>
 
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
           Privacy Policy
         </h1>
 
-        <div className="text-base sm:text-lg text-neutral-600 dark:text-neutral-300 font-serif italic leading-relaxed mb-6 border-l-2 border-red-600 dark:border-red-400 pl-4 space-y-1.5">
+        <div className="text-base sm:text-lg text-neutral-600 dark:text-neutral-300 font-serif italic leading-relaxed mb-6 border-l-2 border-[#9B1C1C] dark:border-[#E06C6C] pl-4 space-y-1.5">
           <p>
             Your privacy is important to us. This Privacy Policy explains how{' '}
             <strong className="not-italic font-semibold text-neutral-900 dark:text-neutral-100">TheOpenBrief</strong>{' '}
@@ -159,7 +159,7 @@ export default function PrivacyPage() {
               For privacy inquiries, data deletion requests, or questions, contact our editorial desk at{' '}
               <a
                 href="mailto:support@theopenbrief.app"
-                className="font-semibold text-neutral-900 dark:text-neutral-100 underline decoration-red-600/60 dark:decoration-red-400/60 underline-offset-4 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                className="font-semibold text-neutral-900 dark:text-neutral-100 underline decoration-[#9B1C1C]/60 dark:decoration-[#E06C6C]/60 underline-offset-4 hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors"
               >
                 support@theopenbrief.app
               </a>
@@ -172,7 +172,7 @@ export default function PrivacyPage() {
           <span>Last updated: December 3, 2026</span>
           <Link
             href="/terms"
-            className="font-semibold text-neutral-900 dark:text-neutral-100 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+            className="font-semibold text-neutral-900 dark:text-neutral-100 hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors"
           >
             Terms of Service →
           </Link>

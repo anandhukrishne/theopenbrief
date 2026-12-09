@@ -20,13 +20,13 @@ export const metadata = {
 
 export default function AboutPage() {
   return (
-    <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors">
+    <main className="min-h-screen bg-[#FAF7F2] dark:bg-[#101714] text-[#1A1916] dark:text-[#F3EFE6] transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
         <h1 className="text-3xl sm:text-5xl font-extrabold mb-4 tracking-tight text-neutral-900 dark:text-neutral-50 leading-tight">
           The Beginning of a New Chapter
         </h1>
 
-        <blockquote className="text-lg sm:text-2xl text-neutral-600 dark:text-neutral-300 leading-relaxed mb-6 font-serif italic border-l-2 border-red-600 dark:border-red-400 pl-5">
+        <blockquote className="text-lg sm:text-2xl text-neutral-600 dark:text-neutral-300 leading-relaxed mb-6 font-serif italic border-l-2 border-[#9B1C1C] dark:border-[#E06C6C] pl-5">
           &ldquo;You can learn new things at any time in your life if you&apos;re willing to be a beginner.&rdquo;
           <footer className="mt-1.5 not-italic font-sans text-xs uppercase tracking-widest text-neutral-500 dark:text-neutral-400 font-semibold">
             — Barbara Sher
@@ -72,7 +72,7 @@ export default function AboutPage() {
             Whether you are here to understand why capitalism promotes monopoly, explore what happened at Comic Con last week, or learn why GPUs are an important part of Generative AI, welcome to TOB. If you ever want to pitch a topic or share a thought, write to us anytime at{' '}
             <a
               href="mailto:anandhu.krishne@theopenbrief.app"
-              className="font-semibold text-neutral-900 dark:text-neutral-100 underline decoration-red-600/60 dark:decoration-red-400/60 underline-offset-4 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+              className="font-semibold text-neutral-900 dark:text-neutral-100 underline decoration-[#9B1C1C]/60 dark:decoration-[#E06C6C]/60 underline-offset-4 hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors"
             >
               anandhu.krishne@theopenbrief.app
             </a>.

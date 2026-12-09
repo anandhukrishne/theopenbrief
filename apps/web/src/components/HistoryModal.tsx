@@ -40,11 +40,11 @@ export default function HistoryModal({ entry, onClose }: HistoryModalProps) {
     >
       <article
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-7xl h-full max-h-screen flex flex-col bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border-x border-neutral-200 dark:border-neutral-800 shadow-2xl"
+        className="w-full max-w-7xl h-full max-h-screen flex flex-col bg-[#FAF7F2] dark:bg-[#101714] text-[#1A1916] dark:text-[#F3EFE6] border-x border-neutral-200 dark:border-neutral-800 shadow-2xl"
       >
         {/* Fixed Modal Header */}
-        <div className="shrink-0 flex items-center justify-between gap-2 sm:gap-4 px-3.5 sm:px-8 py-2.5 sm:py-3.5 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141414] z-30">
-          <div className="flex items-center gap-1.5 sm:gap-2 font-sans text-[10px] sm:text-xs uppercase tracking-wider font-bold text-red-600 dark:text-red-400 min-w-0 whitespace-nowrap truncate">
+        <div className="shrink-0 flex items-center justify-between gap-2 sm:gap-4 px-3.5 sm:px-8 py-2.5 sm:py-3.5 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#101714] z-30">
+          <div className="flex items-center gap-1.5 sm:gap-2 font-sans text-[10px] sm:text-xs uppercase tracking-wider font-bold text-[#9B1C1C] dark:text-[#E06C6C] min-w-0 whitespace-nowrap truncate">
             <span className="truncate">This Day in History</span>
             {entry.yearLabel && (
               <>
@@ -88,7 +88,7 @@ export default function HistoryModal({ entry, onClose }: HistoryModalProps) {
           </h1>
 
           {entry.summary && (
-            <p className="text-lg sm:text-xl text-neutral-600 dark:text-neutral-300 font-serif italic leading-relaxed mb-3 border-l-2 border-red-600 dark:border-red-400 pl-4">
+            <p className="text-lg sm:text-xl text-neutral-600 dark:text-neutral-300 font-serif italic leading-relaxed mb-3 border-l-2 border-[#9B1C1C] dark:border-[#E06C6C] pl-4">
               {entry.summary}
             </p>
           )}
@@ -104,15 +104,10 @@ export default function HistoryModal({ entry, onClose }: HistoryModalProps) {
                 <Link
                   href={`/authors/${getAuthorSlug(entry.authorName)}`}
                   onClick={onClose}
-                  className="font-medium text-neutral-500 dark:text-neutral-400 hover:text-red-600 dark:hover:text-red-400 hover:underline transition-colors"
+                  className="font-medium text-neutral-500 dark:text-neutral-400 hover:text-[#9B1C1C] dark:hover:text-[#E06C6C] hover:underline transition-colors"
                 >
                   {entry.authorName}
                 </Link>
-                {entry.authorBadgeLabel && (
-                  <span className="px-1.5 py-0.5 text-[10px] font-sans font-semibold rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700">
-                    {entry.authorBadgeLabel}
-                  </span>
-                )}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <svg className="w-3.5 h-3.5 text-neutral-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -165,7 +160,7 @@ export default function HistoryModal({ entry, onClose }: HistoryModalProps) {
                 <Link
                   href={entry.linkUrl}
                   onClick={onClose}
-                  className="text-xs font-sans font-bold text-red-600 dark:text-red-400 hover:underline"
+                  className="text-xs font-sans font-bold text-[#9B1C1C] dark:text-[#E06C6C] hover:underline"
                 >
                   Read Full Dispatch →
                 </Link>
@@ -174,7 +169,7 @@ export default function HistoryModal({ entry, onClose }: HistoryModalProps) {
                   href={entry.linkUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-sans font-bold text-red-600 dark:text-red-400 hover:underline"
+                  className="text-xs font-sans font-bold text-[#9B1C1C] dark:text-[#E06C6C] hover:underline"
                 >
                   Open Reference ↗
                 </a>

@@ -19,7 +19,7 @@ export default function ThisDayInHistory({ entry }: { entry: HistoryEntry | null
             This Day in History
           </h2>
           {entry.yearLabel && (
-            <span className="text-[10px] font-sans font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
+            <span className="text-[10px] font-sans font-bold uppercase tracking-wider text-[#9B1C1C] dark:text-[#E06C6C]">
               {entry.yearLabel}
             </span>
           )}
@@ -42,14 +42,14 @@ export default function ThisDayInHistory({ entry }: { entry: HistoryEntry | null
           )}
 
           <div className="flex-1 min-w-0 space-y-1">
-            <h3 className="text-sm sm:text-base font-bold leading-tight text-neutral-900 dark:text-neutral-100 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors line-clamp-2">
+            <h3 className="text-sm sm:text-base font-bold leading-tight text-neutral-900 dark:text-neutral-100 group-hover:text-[#9B1C1C] dark:group-hover:text-red-400 transition-colors line-clamp-2">
               {entry.title}
             </h3>
             <div className="space-y-0.5">
               <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-tight line-clamp-2">
                 {entry.summary}
               </p>
-              <span className="inline-block text-[11px] font-sans font-semibold text-red-600 dark:text-red-400 group-hover:underline leading-none">
+              <span className="inline-block text-[11px] font-sans font-semibold text-[#9B1C1C] dark:text-[#E06C6C] group-hover:underline leading-none">
                 Open article →
               </span>
             </div>

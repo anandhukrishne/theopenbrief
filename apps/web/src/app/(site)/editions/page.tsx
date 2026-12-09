@@ -12,9 +12,9 @@ function getThemeAccent(preset: string) {
   switch (preset) {
     case 'christmas':
       return {
-        badge: 'bg-red-700 text-white',
-        border: 'hover:border-red-600 dark:hover:border-red-500',
-        text: 'text-red-700 dark:text-red-400',
+        badge: 'bg-[#9B1C1C] text-white',
+        border: 'hover:border-[#9B1C1C] dark:hover:border-red-500',
+        text: 'text-[#9B1C1C] dark:text-[#E06C6C]',
         tag: 'Christmas Edition',
       }
     case 'republic':
@@ -111,7 +111,7 @@ export default async function EditionsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 transition-colors">
+    <main className="min-h-screen bg-[#FAF7F2] dark:bg-[#101714] text-[#1A1916] dark:text-[#F3EFE6] transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-10">
         {/* Masthead Banner */}
         <div className="pb-6 border-b-2 border-neutral-900 dark:border-neutral-100 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -130,7 +130,7 @@ export default async function EditionsPage() {
             <h2 className="text-xl font-bold font-serif">Christmas Edition</h2>
             <Link
               href="/"
-              className="inline-block pt-2 text-xs font-sans font-bold uppercase tracking-wider underline hover:text-red-600"
+              className="inline-block pt-2 text-xs font-sans font-bold uppercase tracking-wider underline hover:text-[#9B1C1C]"
             >
               ← Return to Home
             </Link>
@@ -181,7 +181,7 @@ export default async function EditionsPage() {
                         </span>
                       </div>
 
-                      <h2 className="text-xl sm:text-2xl font-extrabold font-serif tracking-tight leading-snug group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">
+                      <h2 className="text-xl sm:text-2xl font-extrabold font-serif tracking-tight leading-snug group-hover:text-[#9B1C1C] dark:group-hover:text-red-400 transition-colors">
                         {ed.title}
                       </h2>
 

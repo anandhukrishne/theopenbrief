@@ -4,22 +4,22 @@
 
 @layer base {
   :root {
-    --bg-page: #FCFCFD;
-    --text-primary: #0F172A;
-    --border-color: #E2E8F0;
+    --bg-page: #FAF7F2;
+    --text-primary: #1A1916;
+    --border-color: #B08938;
   }
 
   .dark {
-    --bg-page: #121212;
-    --text-primary: #F8FAFC;
-    --border-color: #262626;
+    --bg-page: #101714;
+    --text-primary: #F3EFE6;
+    --border-color: #2D3D35;
   }
 
   body {
     font-family: var(--font-sans), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     background-color: var(--bg-page);
     color: var(--text-primary);
-    @apply antialiased transition-colors duration-200;
+    @apply antialiased;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
   }

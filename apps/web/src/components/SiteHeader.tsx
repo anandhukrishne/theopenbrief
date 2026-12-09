@@ -95,10 +95,11 @@ export default function SiteHeader() {
   }, [activeSection])
 
   return (
-    <header className="sticky top-0 z-30 border-b border-neutral-300 dark:border-neutral-800 bg-white/95 dark:bg-[#141414]/95 backdrop-blur select-none">
+    <header className="sticky top-0 z-30 border-y-2 border-[#1B4332] dark:border-[#2D6A4F] py-[2px] bg-[#FAF7F2]/95 dark:bg-[#101714]/95 backdrop-blur select-none">
+      <div className="border-y border-[#B08938]/80 dark:border-[#B08938]/60">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
         {/* Brand Logo: always the main logo, never section-specific */}
-        <Link href="/" className="shrink-0 flex items-center">
+        <Link href="/" className="shrink-0 flex items-center gap-0.5">
           <img
             src="/logo.png"
             alt="TheOpenBrief.app"
@@ -119,9 +120,17 @@ export default function SiteHeader() {
             fetchPriority="high"
             className="h-7 sm:h-8 w-auto object-contain hidden dark:block"
           />
+          <svg
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+            className="w-4 h-4 text-[#B08938] -mt-3.5 shrink-0"
+          >
+            <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" />
+          </svg>
         </Link>
 
-        {/* Desktop Nav with Persistent Sliding Red Pill (>= 1100px) */}
+        {/* Desktop Nav with Persistent Sliding Pill (>= 1100px) */}
         <nav
           ref={navRef}
           className="relative hidden min-[1100px]:flex items-center gap-0.5 lg:gap-1 text-xs font-bold tracking-wider uppercase"
@@ -132,7 +141,7 @@ export default function SiteHeader() {
               transform: `translate3d(${pill.left}px, 0, 0)`,
               width: `${pill.width}px`,
             }}
-            className={`pointer-events-none absolute top-0 bottom-0 left-0 z-0 rounded-full bg-red-600 shadow-xs ${
+            className={`pointer-events-none absolute top-0 bottom-0 left-0 z-0 rounded-full bg-[#1B4332] dark:bg-[#2D6A4F] shadow-xs ${
               pill.animate ? 'transition-[transform,width,opacity] duration-300 ease-out' : 'transition-none'
             } ${
               pill.visible ? 'opacity-100' : 'opacity-0'
@@ -148,8 +157,8 @@ export default function SiteHeader() {
                 onClick={() => setActiveSection(l.section)}
                 className={`relative z-10 px-3.5 py-1.5 rounded-full transition-colors whitespace-nowrap ${
                   isActive
-                    ? 'text-white font-bold'
-                    : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800/70 hover:text-neutral-900 dark:hover:text-white'
+                    ? 'text-[#F3EFE6] font-bold'
+                    : 'text-[#1A1916]/85 dark:text-[#F3EFE6]/85 hover:bg-[#F2ECE1] dark:hover:bg-[#1B2822] hover:text-[#1B4332] dark:hover:text-[#F3EFE6]'
                 }`}
               >
                 {l.label}
@@ -163,7 +172,7 @@ export default function SiteHeader() {
           <ThemeToggle />
           <button
             type="button"
-            className="min-[1100px]:hidden p-2 rounded-full text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors active:scale-95"
+            className="min-[1100px]:hidden p-2 rounded-full text-[#1A1916] dark:text-[#F3EFE6] hover:bg-[#F2ECE1] dark:hover:bg-[#1B2822] transition-colors active:scale-95"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-label={open ? 'Close menu' : 'Open menu'}
@@ -189,11 +198,11 @@ export default function SiteHeader() {
 
           {/* Compact Rounded Popover Menu */}
           {open && (
-            <div className="min-[1100px]:hidden absolute right-0 top-full mt-2 w-56 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#161616] shadow-xl p-1.5 z-40 flex flex-col gap-0.5">
+            <div className="min-[1100px]:hidden absolute right-0 top-full mt-2 w-56 rounded-2xl border border-[#B08938]/60 dark:border-[#B08938]/40 bg-[#FAF7F2] dark:bg-[#141D19] shadow-xl p-1.5 z-40 flex flex-col gap-0.5">
               <Link
                 href="/"
                 onClick={() => setOpen(false)}
-                className="text-xs font-bold tracking-wider uppercase px-3.5 py-2 rounded-xl text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/70 transition-colors"
+                className="text-xs font-bold tracking-wider uppercase px-3.5 py-2 rounded-xl text-[#1A1916] dark:text-[#F3EFE6] hover:bg-[#F2ECE1] dark:hover:bg-[#1B2822] transition-colors"
               >
                 HOME
               </Link>
@@ -206,8 +215,8 @@ export default function SiteHeader() {
                     onClick={() => setOpen(false)}
                     className={`text-xs font-bold tracking-wider uppercase px-3.5 py-2 rounded-xl transition-colors ${
                       isActive
-                        ? 'bg-red-600 text-white font-bold shadow-xs'
-                        : 'text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/70'
+                        ? 'bg-[#1B4332] dark:bg-[#2D6A4F] text-[#F3EFE6] font-bold shadow-xs'
+                        : 'text-[#1A1916] dark:text-[#F3EFE6] hover:bg-[#F2ECE1] dark:hover:bg-[#1B2822]'
                     }`}
                   >
                     {l.label}
@@ -217,6 +226,7 @@ export default function SiteHeader() {
             </div>
           )}
         </div>
+      </div>
       </div>
     </header>
   )
