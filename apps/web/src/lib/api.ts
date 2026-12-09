@@ -13,7 +13,6 @@ export interface Article {
   authorName: string
   authorBio?: string
   authorAvatar?: string
-  authorBeat?: string
   authorRole?: string
   authorBadgeLabel?: string
   editionId?: string
@@ -81,7 +80,6 @@ function normalizeArticle(item: any): Article {
     authorName: item.author_name || 'TheOpenBrief Desk',
     authorBio: item.author_bio || '',
     authorAvatar: item.author_avatar_url || undefined,
-    authorBeat: item.author_beat || undefined,
     authorRole: item.author_role || undefined,
     authorBadgeLabel: item.author_badge_label || undefined,
     editionId: item.edition_id || undefined,
@@ -233,7 +231,6 @@ export interface HistoryEntry {
   authorName: string
   authorBio?: string
   authorAvatar?: string
-  authorBeat?: string
   authorRole?: string
   authorBadgeLabel?: string
   readTime: number
@@ -260,7 +257,6 @@ function normalizeHistoryEntry(item: any): HistoryEntry {
     authorName: item.author_name || 'TheOpenBrief Desk',
     authorBio: item.author_bio || undefined,
     authorAvatar: item.author_avatar_url || undefined,
-    authorBeat: item.author_beat || undefined,
     authorRole: item.author_role || undefined,
     authorBadgeLabel: item.author_badge_label || undefined,
     readTime: Math.max(1, Math.ceil(words / 200)),

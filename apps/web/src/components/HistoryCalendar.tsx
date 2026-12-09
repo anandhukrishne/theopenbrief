@@ -41,7 +41,6 @@ function mapApiEntry(item: any): HistoryEntry {
     authorName: item.author_name || 'TheOpenBrief Desk',
     authorBio: item.author_bio || undefined,
     authorAvatar: item.author_avatar_url || undefined,
-    authorBeat: item.author_beat || undefined,
     authorRole: item.author_role || undefined,
     authorBadgeLabel: item.author_badge_label || undefined,
     readTime: Math.max(1, Math.ceil(words / 200)),

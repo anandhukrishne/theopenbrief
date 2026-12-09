@@ -55,7 +55,6 @@ export default async function AuthorProfilePage({ params }: Props) {
   // Use author details from the first matching article (joined from public.profiles) or decoded slug
   const authorName = articles[0]?.authorName || decodedAuthor.replace(/-/g, ' ')
   const rawBadge = articles[0]?.authorBadgeLabel?.trim() || ''
-  const rawBeat = articles[0]?.authorBeat?.trim() || ''
   const rawRole = articles[0]?.authorRole?.trim() || ''
   const roleFallback =
     rawRole === 'editor'
@@ -63,7 +62,7 @@ export default async function AuthorProfilePage({ params }: Props) {
       : rawRole === 'sub-editor'
         ? 'Sub-Editor at TheOpenBrief'
         : 'Staff Writer & Contributor at TheOpenBrief'
-  const authorBeat = rawBadge || rawBeat || roleFallback
+  const authorBeat = rawBadge || roleFallback
   const authorBio = articles[0]?.authorBio?.trim() || ''
   const authorAvatar = articles[0]?.authorAvatar?.trim() || ''
 
@@ -91,12 +90,21 @@ export default async function AuthorProfilePage({ params }: Props) {
             </div>
 
             <div className="space-y-2">
-              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight capitalize text-neutral-900 dark:text-neutral-50">
-                {authorName}
-              </h1>
-              <p className="text-xs sm:text-sm font-sans font-semibold text-red-600 dark:text-red-400">
-                {authorBeat}
-              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight capitalize text-neutral-900 dark:text-neutral-50">
+                  {authorName}
+                </h1>
+                {rawBadge && (
+                  <span className="px-2.5 py-1 text-xs font-sans font-semibold rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700">
+                    {rawBadge}
+                  </span>
+                )}
+              </div>
+              {!rawBadge && (
+                <p className="text-xs sm:text-sm font-sans font-semibold text-red-600 dark:text-red-400">
+                  {roleFallback}
+                </p>
+              )}
               {authorBio && (
                 <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-2xl font-normal pt-0.5">
                   {authorBio}

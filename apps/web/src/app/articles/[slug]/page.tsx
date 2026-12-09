@@ -469,9 +469,9 @@ export default async function ArticlePage({ params }: Props) {
                       </span>
                     )}
                   </div>
-                  {(article.authorBio || article.authorBeat) && (
+                  {article.authorBio && (
                     <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-snug mt-0.5">
-                      {article.authorBio || article.authorBeat}
+                      {article.authorBio}
                     </p>
                   )}
                   <div className="mt-1">
