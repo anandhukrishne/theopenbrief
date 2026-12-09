@@ -2411,7 +2411,7 @@ export default function Dashboard() {
                       required
                       value={historyTitle}
                       onChange={(e) => setHistoryTitle(e.target.value)}
-                      placeholder="e.g. Gas Leak in Bhopal, India"
+                      placeholder="e.g. Birth Date of M.S. Dhoni"
                       className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F]"
                     />
                   </div>
@@ -2460,7 +2460,7 @@ export default function Dashboard() {
                         type="text"
                         value={historyYear}
                         onChange={(e) => setHistoryYear(e.target.value)}
-                        placeholder="e.g. Dec 2, 1984"
+                        placeholder="e.g.July 7, 1981"
                         className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F]"
                       />
                     </div>
@@ -2550,7 +2550,7 @@ export default function Dashboard() {
                         type="text"
                         value={historyImageCaption}
                         onChange={(e) => setHistoryImageCaption(e.target.value)}
-                        placeholder="e.g. NASA / JPL archival photograph, 1990"
+                        placeholder="e.g. Official Potrait, 2023"
                         className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003A9F]"
                       />
                     </div>
@@ -2606,102 +2606,102 @@ export default function Dashboard() {
                       const isLiveToday = !isPendingReview && item.entry_date === todayIst
                       const isScheduled = !isPendingReview && Boolean(item.entry_date && item.entry_date > todayIst)
                       return (
-                      <div key={item.id} className="py-3.5 first:pt-0 last:pb-0 space-y-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 min-w-0 flex-wrap">
-                            {isPendingReview && (
-                              <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-[#003A9F] dark:text-blue-300">
-                                Pending Review
-                              </span>
-                            )}
-                            {isLiveToday && (
-                              <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#E6EBF6] dark:bg-blue-950/60 text-[#003A9F] dark:text-blue-300">
-                                Live Today
-                              </span>
-                            )}
-                            {isScheduled && (
-                              <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">
-                                Scheduled
-                              </span>
-                            )}
-                            {item.entry_date && (
-                              <span className="text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
-                                {item.entry_date}
-                              </span>
-                            )}
-                            {item.year_label && (
-                              <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
-                                • {item.year_label}
-                              </span>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            {isReviewer && isPendingReview && (
+                        <div key={item.id} className="py-3.5 first:pt-0 last:pb-0 space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                              {isPendingReview && (
+                                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-[#003A9F] dark:text-blue-300">
+                                  Pending Review
+                                </span>
+                              )}
+                              {isLiveToday && (
+                                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#E6EBF6] dark:bg-blue-950/60 text-[#003A9F] dark:text-blue-300">
+                                  Live Today
+                                </span>
+                              )}
+                              {isScheduled && (
+                                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">
+                                  Scheduled
+                                </span>
+                              )}
+                              {item.entry_date && (
+                                <span className="text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
+                                  {item.entry_date}
+                                </span>
+                              )}
+                              {item.year_label && (
+                                <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
+                                  • {item.year_label}
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {isReviewer && isPendingReview && (
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    try {
+                                      const res = await fetch('/api/history', {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify({
+                                          id: item.id,
+                                          title: item.title,
+                                          slug: item.slug,
+                                          entry_date: item.entry_date,
+                                          year_label: item.year_label || '',
+                                          summary: item.summary,
+                                          content: item.content || '',
+                                          image_url: item.image_url || '',
+                                          image_caption: item.image_caption || '',
+                                          link_url: item.link_url || '',
+                                          status: 'published',
+                                        }),
+                                      })
+                                      if (!res.ok) throw new Error('Failed to approve entry')
+                                      setMessage({ type: 'success', text: `Approved & published "${item.title}".` })
+                                      fetchHistory()
+                                    } catch (err: any) {
+                                      setMessage({ type: 'error', text: err.message })
+                                    }
+                                  }}
+                                  className="px-2.5 py-1 text-xs font-semibold bg-[#003A9F] text-white rounded-lg hover:bg-blue-800"
+                                >
+                                  Approve
+                                </button>
+                              )}
                               <button
                                 type="button"
-                                onClick={async () => {
-                                  try {
-                                    const res = await fetch('/api/history', {
-                                      method: 'POST',
-                                      headers: { 'Content-Type': 'application/json' },
-                                      body: JSON.stringify({
-                                        id: item.id,
-                                        title: item.title,
-                                        slug: item.slug,
-                                        entry_date: item.entry_date,
-                                        year_label: item.year_label || '',
-                                        summary: item.summary,
-                                        content: item.content || '',
-                                        image_url: item.image_url || '',
-                                        image_caption: item.image_caption || '',
-                                        link_url: item.link_url || '',
-                                        status: 'published',
-                                      }),
-                                    })
-                                    if (!res.ok) throw new Error('Failed to approve entry')
-                                    setMessage({ type: 'success', text: `Approved & published "${item.title}".` })
-                                    fetchHistory()
-                                  } catch (err: any) {
-                                    setMessage({ type: 'error', text: err.message })
-                                  }
+                                onClick={() => {
+                                  setHistoryEditId(item.id)
+                                  setHistoryTitle(item.title)
+                                  setHistoryEntryDate(item.entry_date || new Date().toISOString().slice(0, 10))
+                                  setHistorySlug(item.slug || item.entry_date || '')
+                                  setHistorySlugTouched(true)
+                                  setHistoryYear(item.year_label || '')
+                                  setHistorySummary(item.summary)
+                                  setHistoryContent(item.content || '')
+                                  setHistoryEditorMode('edit')
+                                  setHistoryImageUrl(item.image_url || '')
+                                  setHistoryImageCaption(item.image_caption || '')
+                                  setHistoryLinkUrl(item.link_url || '')
                                 }}
-                                className="px-2.5 py-1 text-xs font-semibold bg-[#003A9F] text-white rounded-lg hover:bg-blue-800"
+                                className="px-2.5 py-1 text-xs font-medium border border-neutral-200 dark:border-neutral-700 rounded-lg text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                               >
-                                Approve
+                                Edit
                               </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setHistoryEditId(item.id)
-                                setHistoryTitle(item.title)
-                                setHistoryEntryDate(item.entry_date || new Date().toISOString().slice(0, 10))
-                                setHistorySlug(item.slug || item.entry_date || '')
-                                setHistorySlugTouched(true)
-                                setHistoryYear(item.year_label || '')
-                                setHistorySummary(item.summary)
-                                setHistoryContent(item.content || '')
-                                setHistoryEditorMode('edit')
-                                setHistoryImageUrl(item.image_url || '')
-                                setHistoryImageCaption(item.image_caption || '')
-                                setHistoryLinkUrl(item.link_url || '')
-                              }}
-                              className="px-2.5 py-1 text-xs font-medium border border-neutral-200 dark:border-neutral-700 rounded-lg text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800"
-                            >
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteHistory(item.id)}
-                              className="px-2.5 py-1 text-xs font-medium border border-neutral-200 dark:border-neutral-700 rounded-lg text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800"
-                            >
-                              Delete
-                            </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteHistory(item.id)}
+                                className="px-2.5 py-1 text-xs font-medium border border-neutral-200 dark:border-neutral-700 rounded-lg text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                              >
+                                Delete
+                              </button>
+                            </div>
                           </div>
+                          <h4 className="text-sm font-bold text-neutral-900 dark:text-white line-clamp-1">{item.title}</h4>
+                          <p className="text-xs text-neutral-500 dark:text-neutral-400 line-clamp-2">{item.summary}</p>
                         </div>
-                        <h4 className="text-sm font-bold text-neutral-900 dark:text-white line-clamp-1">{item.title}</h4>
-                        <p className="text-xs text-neutral-500 dark:text-neutral-400 line-clamp-2">{item.summary}</p>
-                      </div>
                       )
                     })}
                   </div>
@@ -2767,35 +2767,6 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                {/* Side-by-Side Name & Tag */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[11px] font-sans uppercase tracking-wider text-neutral-500 dark:text-neutral-400 font-semibold mb-1">
-                      Display Name
-                    </label>
-                    <input
-                      type="text"
-                      value={profileName}
-                      onChange={(e) => setProfileName(e.target.value)}
-                      required
-                      placeholder="e.g. AnandhuKrishne"
-                      className="w-full px-3 py-2 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:focus:ring-neutral-300 transition-all"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-sans uppercase tracking-wider text-neutral-500 dark:text-neutral-400 font-semibold mb-1">
-                      Tag
-                    </label>
-                    <input
-                      type="text"
-                      value={profileBeat}
-                      onChange={(e) => setProfileBeat(e.target.value)}
-                      placeholder="e.g. Technology & Systems, Lead Columnist"
-                      className="w-full px-3 py-2 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:focus:ring-neutral-300 transition-all"
-                    />
-                  </div>
-                </div>
 
                 {/* Author Bio */}
                 <div>
@@ -3138,7 +3109,7 @@ export default function Dashboard() {
                                 checked
                                   ? 'bg-[#E6EBF6] dark:bg-blue-950/60 border-[#003A9F] text-[#003A9F] dark:text-blue-300 font-semibold'
                                   : 'border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300'
-                              }`}
+                                }`}
                             >
                               <input
                                 type="checkbox"
@@ -3468,11 +3439,12 @@ export default function Dashboard() {
                               return (
                                 <label
                                   key={sec.id}
+
                                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] cursor-pointer transition-colors ${
                                     checked
                                       ? 'bg-[#E6EBF6] dark:bg-blue-950/60 border-[#003A9F] text-[#003A9F] dark:text-blue-300 font-semibold'
                                       : 'border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300'
-                                  }`}
+                                    }`}
                                 >
                                   <input
                                     type="checkbox"

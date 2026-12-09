@@ -81,7 +81,7 @@ export default function AboutPage() {
           <p className="mt-8 text-sm leading-relaxed">
             Yours,<br />
             <strong className="font-semibold text-neutral-900 dark:text-neutral-100">AnandhuKrishne Kurup</strong><br />
-            <span className="text-neutral-500 dark:text-neutral-400">Staff Writer &amp; Tech Lead at TheOpenBrief</span>
+            <span className="text-neutral-500 dark:text-neutral-400">Writer &amp; Tech Lead at TheOpenBrief</span>
           </p>
         </div>
 
