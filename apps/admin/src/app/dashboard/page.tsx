@@ -2768,6 +2768,38 @@ export default function Dashboard() {
                 </div>
 
 
+                {/* Display Name & Editable Public Profile Badge */}
+                <div className={`grid grid-cols-1 ${(profile?.can_edit_badge || profile?.role === 'editor') ? 'sm:grid-cols-2' : ''} gap-3`}>
+                  <div>
+                    <label className="block text-[11px] font-sans uppercase tracking-wider text-neutral-500 dark:text-neutral-400 font-semibold mb-1">
+                      Display Name
+                    </label>
+                    <input
+                      type="text"
+                      value={profileName}
+                      onChange={(e) => setProfileName(e.target.value)}
+                      required
+                      placeholder="e.g. AnandhuKrishne"
+                      className="w-full px-3 py-2 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:focus:ring-neutral-300 transition-all"
+                    />
+                  </div>
+
+                  {(profile?.can_edit_badge || profile?.role === 'editor') && (
+                    <div>
+                      <label className="block text-[11px] font-sans uppercase tracking-wider text-neutral-500 dark:text-neutral-400 font-semibold mb-1">
+                        Editorial Badge Label
+                      </label>
+                      <input
+                        type="text"
+                        value={profileBadgeLabel}
+                        onChange={(e) => setProfileBadgeLabel(e.target.value)}
+                        placeholder="e.g. Sub-Editor at Business & Economy"
+                        className="w-full px-3 py-2 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:focus:ring-neutral-300 transition-all"
+                      />
+                    </div>
+                  )}
+                </div>
+
                 {/* Author Bio */}
                 <div>
                   <label className="block text-[11px] font-sans uppercase tracking-wider text-neutral-500 dark:text-neutral-400 font-semibold mb-1">
@@ -2781,25 +2813,6 @@ export default function Dashboard() {
                     className="w-full px-3 py-2 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:focus:ring-neutral-300 transition-all leading-relaxed"
                   />
                 </div>
-
-                {/* Editable Public Profile Badge */}
-                {(profile?.can_edit_badge || profile?.role === 'editor') && (
-                  <div>
-                    <label className="block text-[11px] font-sans uppercase tracking-wider text-neutral-500 dark:text-neutral-400 font-semibold mb-1">
-                      Editorial Badge Label
-                    </label>
-                    <input
-                      type="text"
-                      value={profileBadgeLabel}
-                      onChange={(e) => setProfileBadgeLabel(e.target.value)}
-                      placeholder="e.g. Sub-Editor at Business & Economy"
-                      className="w-full px-3 py-2 text-sm bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:focus:ring-neutral-300 transition-all"
-                    />
-                    <p className="mt-1 text-[11px] text-neutral-400">
-                      Displayed publicly on your author profile, article bylines, and editorial credits.
-                    </p>
-                  </div>
-                )}
 
                 {/* Side-by-Side Account Email & Editorial Role */}
                 <div className="pt-3 border-t border-neutral-100 dark:border-neutral-800 grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
