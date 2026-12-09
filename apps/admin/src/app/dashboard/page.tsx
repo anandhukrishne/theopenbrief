@@ -1128,7 +1128,7 @@ export default function Dashboard() {
     profile?.role === 'editor' ||
     editingAuthorId === profile?.id
 
-  const isStaffManager = profile?.role === 'admin' || profile?.role === 'editor'
+  const isStaffManager = profile?.role === 'admin'
 
   const sidebarRef = useRef<HTMLElement>(null)
   const mobileNavRef = useRef<HTMLElement>(null)

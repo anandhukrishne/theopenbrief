@@ -23,16 +23,8 @@ function getSectionFromPathname(pathname: string): string | null {
   return null
 }
 
-function shouldHideSiteHeader(pathname: string): boolean {
-  if (pathname === '/') return true
-  if (pathname.startsWith('/articles/')) return true
-  if (pathname.startsWith('/history/')) return true
-  return false
-}
-
 export default function SiteHeader() {
   const pathname = usePathname() || '/'
-  const hidden = shouldHideSiteHeader(pathname)
   const routeSection = getSectionFromPathname(pathname)
 
   const [open, setOpen] = useState(false)
@@ -71,12 +63,6 @@ export default function SiteHeader() {
   }, [open])
 
   useEffect(() => {
-    if (hidden) {
-      hasPositionedRef.current = false
-      setPill((prev) => ({ ...prev, visible: false, animate: false }))
-      return
-    }
-
     const updateIndicator = () => {
       const navEl = navRef.current
       if (!navEl) return
@@ -106,9 +92,7 @@ export default function SiteHeader() {
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', updateIndicator)
     }
-  }, [activeSection, hidden])
-
-  if (hidden) return null
+  }, [activeSection])
 
   return (
     <header className="sticky top-0 z-30 border-b border-neutral-300 dark:border-neutral-800 bg-white/95 dark:bg-[#141414]/95 backdrop-blur select-none">

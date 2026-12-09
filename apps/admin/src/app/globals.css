@@ -34,3 +34,9 @@
   z-index: 9999;
   will-change: clip-path;
 }
+
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition: none !important;
+}

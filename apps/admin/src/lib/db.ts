@@ -188,6 +188,51 @@ export async function initDb() {
         ON public.history_entries FOR ALL
         USING (auth.jwt() ->> 'role' = 'service_role' OR auth.role() = 'service_role')
         WITH CHECK (true);
+
+      -- Lock down private tables (profiles, subscribers, auth_rate_limits) via RLS: service_role only
+      ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+      DROP POLICY IF EXISTS "Service role full access to profiles" ON public.profiles;
+      CREATE POLICY "Service role full access to profiles"
+        ON public.profiles FOR ALL
+        USING (auth.jwt() ->> 'role' = 'service_role' OR auth.role() = 'service_role')
+        WITH CHECK (true);
+
+      ALTER TABLE public.subscribers ENABLE ROW LEVEL SECURITY;
+      DROP POLICY IF EXISTS "Service role full access to subscribers" ON public.subscribers;
+      CREATE POLICY "Service role full access to subscribers"
+        ON public.subscribers FOR ALL
+        USING (auth.jwt() ->> 'role' = 'service_role' OR auth.role() = 'service_role')
+        WITH CHECK (true);
+
+      ALTER TABLE public.auth_rate_limits ENABLE ROW LEVEL SECURITY;
+      DROP POLICY IF EXISTS "Service role full access to auth_rate_limits" ON public.auth_rate_limits;
+      CREATE POLICY "Service role full access to auth_rate_limits"
+        ON public.auth_rate_limits FOR ALL
+        USING (auth.jwt() ->> 'role' = 'service_role' OR auth.role() = 'service_role')
+        WITH CHECK (true);
+
+      -- Public can view published articles & editions only; drafts remain private
+      ALTER TABLE public.articles ENABLE ROW LEVEL SECURITY;
+      DROP POLICY IF EXISTS "Public can view published articles" ON public.articles;
+      CREATE POLICY "Public can view published articles"
+        ON public.articles FOR SELECT
+        USING (status = 'published');
+      DROP POLICY IF EXISTS "Service role full access to articles" ON public.articles;
+      CREATE POLICY "Service role full access to articles"
+        ON public.articles FOR ALL
+        USING (auth.jwt() ->> 'role' = 'service_role' OR auth.role() = 'service_role')
+        WITH CHECK (true);
+
+      ALTER TABLE public.editions ENABLE ROW LEVEL SECURITY;
+      DROP POLICY IF EXISTS "Public can view published editions" ON public.editions;
+      CREATE POLICY "Public can view published editions"
+        ON public.editions FOR SELECT
+        USING (status = 'published');
+      DROP POLICY IF EXISTS "Service role full access to editions" ON public.editions;
+      CREATE POLICY "Service role full access to editions"
+        ON public.editions FOR ALL
+        USING (auth.jwt() ->> 'role' = 'service_role' OR auth.role() = 'service_role')
+        WITH CHECK (true);
     `)
 
     dbInitialized = true

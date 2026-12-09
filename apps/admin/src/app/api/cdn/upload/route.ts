@@ -41,6 +41,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'No image file uploaded' }, { status: 400 })
     }
 
+    const allowedTypes = new Set(['image/webp', 'image/png', 'image/jpeg', 'image/gif', 'image/avif'])
+    if (!allowedTypes.has(file.type)) {
+      return NextResponse.json({ error: 'Unsupported image format' }, { status: 400 })
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      return NextResponse.json({ error: 'Image exceeds maximum 10 MB size limit' }, { status: 400 })
+    }
+
     if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
       return NextResponse.json(
         { error: 'Server configuration missing SUPABASE_SERVICE_ROLE_KEY for Supabase Storage uploads.' },

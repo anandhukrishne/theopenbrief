@@ -1,5 +1,6 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { checkRateLimit, hashRateLimitIp, recordFailedAttempt, resetRateLimit } from '@/lib/rateLimit'
 
 const supabaseUrl =
   process.env.NEXT_PUBLIC_SUPABASE_URL ||
@@ -13,14 +14,31 @@ const supabaseAnonKey =
 
 const supabase = createClient(supabaseUrl, supabaseAnonKey)
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
     const { email, password } = body
-    const normalizedEmail = email?.trim().toLowerCase()
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : ''
 
     if (!normalizedEmail || !password) {
       return NextResponse.json({ error: 'Email and password are required.' }, { status: 400 })
+    }
+
+    const ipHash = hashRateLimitIp(req)
+    const emailLimit = await checkRateLimit(`otp_${normalizedEmail}`)
+    if (!emailLimit.allowed) {
+      return NextResponse.json(
+        { error: emailLimit.message || 'Too many failed attempts. Please try again later.' },
+        { status: 429, headers: { 'Retry-After': String(emailLimit.retryAfterSeconds || 900) } }
+      )
+    }
+
+    const ipLimit = await checkRateLimit(ipHash)
+    if (!ipLimit.allowed) {
+      return NextResponse.json(
+        { error: ipLimit.message || 'Too many failed attempts from this network. Please try again later.' },
+        { status: 429, headers: { 'Retry-After': String(ipLimit.retryAfterSeconds || 900) } }
+      )
     }
 
     // 1. Verify password against Supabase Auth (hashed in auth.users)
@@ -30,16 +48,21 @@ export async function POST(req: Request) {
     })
 
     if (pwError) {
+      await recordFailedAttempt(`otp_${normalizedEmail}`)
+      await recordFailedAttempt(ipHash)
       return NextResponse.json(
         { error: 'Invalid email or password. Please verify your newsroom credentials.' },
         { status: 401 }
       )
     }
 
+    await resetRateLimit(`otp_${normalizedEmail}`)
+    await resetRateLimit(ipHash)
+
     // Sign out that initial password-only session so access is blocked until OTP passes
     await supabase.auth.signOut()
 
-    // 2. Password passed -> Send the 6-digit OTP email (never creates new users)
+    // 2. Password passed -> Send the OTP email (never creates new users)
     const { error: otpError } = await supabase.auth.signInWithOtp({
       email: normalizedEmail,
       options: {

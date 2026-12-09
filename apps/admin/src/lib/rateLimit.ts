@@ -1,3 +1,4 @@
+import crypto from 'crypto'
 import { db, initDb } from '@/lib/db'
 
 export interface RateLimitResult {
@@ -9,6 +10,28 @@ export interface RateLimitResult {
 
 const MAX_ATTEMPTS = 5
 const LOCKOUT_MINUTES = 15
+const RATE_LIMIT_KEY =
+  process.env.SESSION_SECRET ||
+  process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  'tob-ephemeral-rate-limit-key'
+
+export function getTrustedClientIp(req: Request): string {
+  const vercelIp = req.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim()
+  const realIp = req.headers.get('x-real-ip')?.trim()
+  const cfIp = req.headers.get('cf-connecting-ip')?.trim()
+  const forwarded = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+  return vercelIp || realIp || cfIp || forwarded || 'unknown'
+}
+
+export function hashRateLimitIp(req: Request): string {
+  const rawIp = getTrustedClientIp(req)
+  const digest = crypto
+    .createHmac('sha256', RATE_LIMIT_KEY)
+    .update(`ip:${rawIp}`)
+    .digest('hex')
+    .slice(0, 32)
+  return `iph_${digest}`
+}
 
 /**
  * Ensures the rate limiting table exists
@@ -92,6 +115,9 @@ export async function recordFailedAttempt(identifier: string): Promise<void> {
            END`,
       [cleanId, MAX_ATTEMPTS]
     )
+
+    // Auto-purge stale rate-limit records older than 24 hours
+    await db.query(`DELETE FROM auth_rate_limits WHERE last_attempt < NOW() - INTERVAL '24 hours'`)
   } catch (err) {
     console.error('[RateLimit] Record error:', err)
   }

@@ -3,8 +3,8 @@ import { db, initDb } from '@/lib/db'
 import { getAuthUser } from '@/lib/auth'
 import { getSupabaseAdmin } from '@/lib/supabaseServer'
 
-// Helper to verify caller is admin or editor
-async function requireEditorOrAdmin(req: NextRequest) {
+// Helper to verify caller is strictly an admin (no other role may view/change private staff details)
+async function requireAdmin(req: NextRequest) {
   const user = await getAuthUser(req)
   if (!user) return null
 
@@ -13,17 +13,17 @@ async function requireEditorOrAdmin(req: NextRequest) {
   if (res.rows.length === 0) return null
 
   const role = res.rows[0].role
-  if (role !== 'admin' && role !== 'editor') return null
+  if (role !== 'admin') return null
 
   return { uid: user.uid, email: user.email, role }
 }
 
-// GET /api/staff:list all newsroom staff (admin/editor only)
+// GET /api/staff: list all newsroom staff (admin only)
 export async function GET(req: NextRequest) {
   try {
-    const caller = await requireEditorOrAdmin(req)
+    const caller = await requireAdmin(req)
     if (!caller) {
-      return NextResponse.json({ error: 'Forbidden: Admin or Editor privilege required' }, { status: 403 })
+      return NextResponse.json({ error: 'Forbidden: Admin privilege required' }, { status: 403 })
     }
 
     const result = await db.query(
@@ -39,12 +39,12 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// POST /api/staff:grant new staff access (admin/editor only)
+// POST /api/staff: grant new staff access (admin only)
 export async function POST(req: NextRequest) {
   try {
-    const caller = await requireEditorOrAdmin(req)
+    const caller = await requireAdmin(req)
     if (!caller) {
-      return NextResponse.json({ error: 'Forbidden: Admin or Editor privilege required' }, { status: 403 })
+      return NextResponse.json({ error: 'Forbidden: Admin privilege required' }, { status: 403 })
     }
 
     const body = await req.json()
@@ -118,12 +118,12 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// PUT /api/staff:update a staff member's password, role, name, or beat (admin/editor only)
+// PUT /api/staff: update a staff member's password, role, name, or beat (admin only)
 export async function PUT(req: NextRequest) {
   try {
-    const caller = await requireEditorOrAdmin(req)
+    const caller = await requireAdmin(req)
     if (!caller) {
-      return NextResponse.json({ error: 'Forbidden: Admin or Editor privilege required' }, { status: 403 })
+      return NextResponse.json({ error: 'Forbidden: Admin privilege required' }, { status: 403 })
     }
 
     const body = await req.json()
@@ -188,12 +188,12 @@ export async function PUT(req: NextRequest) {
   }
 }
 
-// DELETE /api/staff:revoke staff access (admin/editor only)
+// DELETE /api/staff: revoke staff access (admin only)
 export async function DELETE(req: NextRequest) {
   try {
-    const caller = await requireEditorOrAdmin(req)
+    const caller = await requireAdmin(req)
     if (!caller) {
-      return NextResponse.json({ error: 'Forbidden: Admin or Editor privilege required' }, { status: 403 })
+      return NextResponse.json({ error: 'Forbidden: Admin privilege required' }, { status: 403 })
     }
 
     const { searchParams } = new URL(req.url)

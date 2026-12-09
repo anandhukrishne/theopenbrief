@@ -58,7 +58,9 @@ export function verifySessionToken(token: string): SessionPayload | null {
 
     const [base64Data, signature] = parts
     const expectedHmac = crypto.createHmac('sha256', SESSION_SECRET).update(base64Data).digest('base64url')
-    if (signature !== expectedHmac) {
+    const sigBuf = Buffer.from(signature, 'utf8')
+    const expectedBuf = Buffer.from(expectedHmac, 'utf8')
+    if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
       return null
     }
     const raw = Buffer.from(base64Data, 'base64url').toString('utf8')

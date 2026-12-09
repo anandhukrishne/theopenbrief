@@ -61,7 +61,7 @@ export default function PrivacyPage() {
                   <strong className="text-neutral-900 dark:text-neutral-100">Email Address:</strong> When you opt into our Weekly Digest newsletter or email our editorial desk.
                 </li>
                 <li>
-                  <strong className="text-neutral-900 dark:text-neutral-100">Authorized Staff Credentials:</strong> Name, email address, and authentication records solely for authorized editors and administrators signing into <code className="text-xs px-1 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800">admin.theopenbrief.app</code>. We also record login attempt counts from specific IP addresses to block automated brute-force attempts.
+                  <strong className="text-neutral-900 dark:text-neutral-100">Authorized Staff Credentials:</strong> Name, email address, and authentication records solely for authorized editors and administrators signing into <code className="text-xs px-1 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800">admin.theopenbrief.app</code>. For brute-force protection, we store one-way cryptographic hashes of rate-limited network identifiers that are automatically purged after 24 hours rather than retaining raw IP addresses.
                 </li>
               </ul>
             </div>

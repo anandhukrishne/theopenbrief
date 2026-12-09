@@ -3,8 +3,6 @@ import { Plus_Jakarta_Sans, Merriweather, JetBrains_Mono } from 'next/font/googl
 import './globals.css'
 import Link from 'next/link'
 import BackToTop from '@/components/BackToTop'
-import SiteHeader from '@/components/SiteHeader'
-import { Analytics } from '@vercel/analytics/next'
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -88,7 +86,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-screen flex flex-col justify-between bg-[#FCFCFD] dark:bg-[#121212] text-neutral-900 dark:text-neutral-100 antialiased font-sans">
-        <SiteHeader />
         <div className="flex-1">{children}</div>
 
         {/* ── Universal Site-Wide Footer ── */}
@@ -413,7 +410,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </footer>
         <BackToTop />
-        <Analytics />
       </body>
     </html>
   )

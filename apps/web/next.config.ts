@@ -33,7 +33,7 @@ const securityHeaders = [
       default-src 'self';
       script-src 'self' 'unsafe-inline' 'unsafe-eval' https://vercel.live https://va.vercel-scripts.com;
       style-src 'self' 'unsafe-inline';
-      img-src 'self' data: blob: https:;
+      img-src 'self' data: blob: https://cdn.theopenbrief.app https://*.supabase.co;
       font-src 'self' data:;
       connect-src 'self' https://admin.theopenbrief.app https://*.supabase.co wss://*.supabase.co https://*.vercel-storage.com https://vitals.vercel-insights.com;
       frame-ancestors 'none';

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 
 export default function ThemeToggle() {
   const [mounted, setMounted] = useState(false)
@@ -56,7 +57,10 @@ export default function ThemeToggle() {
     const y = rect.top + rect.height / 2
 
     const doc = document as Document & {
-      startViewTransition?: (callback: () => void) => { ready: Promise<void> }
+      startViewTransition?: (callback: () => void) => {
+        ready: Promise<void>
+        finished: Promise<void>
+      }
     }
 
     const prefersReducedMotion =
@@ -73,24 +77,34 @@ export default function ThemeToggle() {
       Math.max(y, window.innerHeight - y)
     )
 
+    document.documentElement.classList.add('theme-transitioning')
+
     const transition = doc.startViewTransition(() => {
-      applyNextTheme(nextDark)
+      flushSync(() => {
+        applyNextTheme(nextDark)
+      })
     })
 
-    transition.ready.then(() => {
-      document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0px at ${x}px ${y}px)`,
-            `circle(${endRadius}px at ${x}px ${y}px)`,
-          ],
-        },
-        {
-          duration: 420,
-          easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-          pseudoElement: '::view-transition-new(root)',
-        }
-      )
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 380,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          }
+        )
+      })
+      .catch(() => { })
+
+    transition.finished.finally(() => {
+      document.documentElement.classList.remove('theme-transitioning')
     })
   }
 

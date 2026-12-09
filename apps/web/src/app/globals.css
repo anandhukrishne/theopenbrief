@@ -51,6 +51,12 @@
   will-change: clip-path;
 }
 
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition: none !important;
+}
+
 @keyframes tob-confetti-burst {
   0% {
     opacity: 1;
