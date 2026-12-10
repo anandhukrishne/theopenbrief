@@ -30,7 +30,7 @@ export default function SectionArticleFeed({ chunks }: { chunks: Article[][] }) 
           <button
             type="button"
             onClick={() => setVisibleChunks((prev) => prev + CHUNKS_PER_PAGE)}
-            className="px-6 py-2.5 text-xs font-sans font-bold uppercase tracking-wider rounded-full border border-[#B08938]/60 dark:border-[#B08938]/45 bg-[#F2ECE1] dark:bg-[#16201C] text-[#1A1916] dark:text-[#F3EFE6] hover:border-[#9B1C1C] dark:hover:border-[#E06C6C] hover:text-[#9B1C1C] dark:hover:text-[#E06C6C] transition-colors cursor-pointer"
+            className="px-6 py-2.5 text-xs font-sans font-bold uppercase tracking-wider rounded-full border border-neutral-300 dark:border-neutral-200 bg-white dark:bg-[#16201C] text-neutral-900 dark:text-[#F3EFE6] hover:border-[#9B1C1C] dark:hover:border-[#E06C6C] hover:text-[#9B1C1C] dark:hover:text-[#E06C6C] transition-colors cursor-pointer"
           >
             Load More +
           </button>

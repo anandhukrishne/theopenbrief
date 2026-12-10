@@ -37,7 +37,7 @@ export default function BackToTop() {
         visible
           ? 'opacity-100 translate-y-0 pointer-events-auto'
           : 'opacity-0 translate-y-3 pointer-events-none'
-      } bg-[#FAF7F2]/95 dark:bg-[#16201C]/95 border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:text-black dark:hover:text-white hover:border-neutral-900 dark:hover:border-neutral-300 hover:shadow-xl`}
+      } bg-[#FCFCFB]/95 dark:bg-[#16201C]/95 border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:text-black dark:hover:text-white hover:border-neutral-900 dark:hover:border-neutral-300 hover:shadow-xl`}
     >
       <svg
         className="w-4 h-4 sm:w-5 sm:h-5 transition-transform group-hover:-translate-y-0.5"

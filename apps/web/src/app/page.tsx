@@ -9,7 +9,6 @@ import NewsletterSignup from '@/components/NewsletterSignup'
 import SectionHeroBlock from '@/components/SectionHeroBlock'
 import SectionTrioRow, { TrioPattern } from '@/components/SectionTrioRow'
 import ThisDayInHistory from '@/components/ThisDayInHistory'
-import ArticleLink from '@/components/ArticleLink'
 
 export const revalidate = 60
 
@@ -96,18 +95,15 @@ export default async function HomePage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FAF7F2] dark:bg-[#101714] text-[#1A1916] dark:text-[#F3EFE6]">
+    <main className="min-h-screen bg-[#FCFCFB] dark:bg-[#101714] text-neutral-900 dark:text-[#F3EFE6]">
       {/* ── Top Masthead Header ── */}
-      <div className="border-b border-[#B08938]/40 dark:border-[#B08938]/30">
+      <div className="border-b border-neutral-200 dark:border-[#2A3832]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-col min-[1100px]:flex-row items-center justify-between gap-2 text-xs font-sans text-neutral-600 dark:text-[#F3EFE6]/70 font-medium">
-          <div className="w-full min-[1100px]:w-1/4 flex items-center justify-between min-[1100px]:justify-start gap-x-2 text-left">
+          <div className="w-full min-[1100px]:w-1/4 flex items-center justify-center min-[1100px]:justify-start text-center min-[1100px]:text-left">
             <LocalDate format="masthead" />
-            <span className="text-[10px] font-bold uppercase tracking-widest text-[#1B4332] dark:text-[#74C69D] whitespace-nowrap">
-              &bull; HOLIDAY EDITION
-            </span>
           </div>
           <div className="w-full min-[1100px]:w-2/4 flex items-center justify-center px-6 py-1">
-            <Link href="/" className="inline-flex items-center gap-0.5 py-1">
+            <Link href="/" className="inline-flex items-center py-1">
               <img
                 src="/logo.png"
                 alt="TheOpenBrief.app"
@@ -118,14 +114,6 @@ export default async function HomePage() {
                 alt="TheOpenBrief.app"
                 className="h-8 sm:h-9 w-auto object-contain hidden dark:block"
               />
-              <svg
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                aria-hidden="true"
-                className="w-4 h-4 text-[#B08938] -mt-4 shrink-0"
-              >
-                <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" />
-              </svg>
             </Link>
           </div>
           <div className="hidden min-[1100px]:flex w-full min-[1100px]:w-1/4 items-center justify-end gap-4 text-right font-medium">
@@ -155,15 +143,15 @@ export default async function HomePage() {
 
         {/* ── Top Publication Lead: Story of the Day & Top Picks ── */}
         {heroArticle && (
-          <section className="py-4 sm:py-6 border-b border-[#B08938]/50 dark:border-[#B08938]/35">
+          <section className="py-4 sm:py-6 border-b border-neutral-200 dark:border-neutral-200">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-0">
               {/* Left Side: Story of the day */}
-              <div className="lg:col-span-7 lg:pr-8 lg:border-r lg:border-[#B08938]/40 dark:lg:border-[#B08938]/30 space-y-1.5">
+              <div className="lg:col-span-7 lg:pr-8 lg:border-r lg:border-neutral-200 dark:lg:border-[#2A3832] space-y-1.5">
                 <div className="text-[10px] font-bold text-[#9B1C1C] dark:text-[#E06C6C] uppercase tracking-widest font-sans leading-none">
                   Story of the day
                 </div>
 
-                <ArticleLink article={heroArticle} className="group block">
+                <Link href={`/articles/${heroArticle.slug}`} prefetch={false} className="group block">
                   <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight group-hover:text-[#9B1C1C] dark:group-hover:text-[#E06C6C] transition-colors">
                     {heroArticle.title}
                   </h1>
@@ -172,11 +160,12 @@ export default async function HomePage() {
                       {heroArticle.excerpt}
                     </p>
                   )}
-                </ArticleLink>
+                </Link>
 
-                <ArticleLink
-                  article={heroArticle}
-                  className="block relative w-full aspect-[16/9] bg-[#F2ECE1] dark:bg-[#16201C] border border-[#B08938]/50 dark:border-[#B08938]/40 overflow-hidden group"
+                <Link
+                  href={`/articles/${heroArticle.slug}`}
+                  prefetch={false}
+                  className="block relative w-full aspect-[16/9] bg-neutral-100 dark:bg-[#16201C] border border-neutral-200 dark:border-[#2A3832] overflow-hidden group"
                 >
                   <CoverImage
                     src={heroArticle.coverImage}
@@ -189,25 +178,26 @@ export default async function HomePage() {
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 z-10"
                     style={{
-                      outline: '1px solid rgba(176, 137, 56, 0.45)',
+                      outline: '1px solid rgba(27, 67, 50, 0.28)',
                       outlineOffset: '-8px',
                     }}
                   />
-                </ArticleLink>
+                </Link>
               </div>
 
               {/* Right Side: Top Picks (Strictly distinct from Story of the Day) */}
               <div className="lg:col-span-5 lg:pl-8 space-y-2">
-                <h2 className="text-xs font-sans font-bold uppercase tracking-wider text-[#1B4332] dark:text-[#74C69D] pb-2 border-b border-[#B08938]/50 dark:border-[#B08938]/40">
+                <h2 className="text-xs font-sans font-bold uppercase tracking-wider text-[#1B4332] dark:text-[#74C69D] pb-2 border-b border-neutral-200 dark:border-neutral-200">
                   Top Picks of the day
                 </h2>
 
-                <div className="divide-y divide-[#B08938]/30 dark:divide-[#B08938]/25">
+                <div className="divide-y divide-neutral-200 dark:divide-[#2A3832]">
                   {topPicks.map((pick, i) => (
                     <div key={pick.id || i} className="py-2.5 first:pt-1.5 last:pb-1 flex gap-3.5 items-center">
-                      <ArticleLink
-                        article={pick}
-                        className="w-20 h-20 shrink-0 bg-[#F2ECE1] dark:bg-[#16201C] border border-[#B08938]/45 dark:border-[#B08938]/35 flex items-center justify-center overflow-hidden"
+                      <Link
+                        href={`/articles/${pick.slug}`}
+                        prefetch={false}
+                        className="w-20 h-20 shrink-0 bg-neutral-100 dark:bg-[#16201C] border border-neutral-200 dark:border-[#2A3832] flex items-center justify-center overflow-hidden"
                       >
                         <CoverImage
                           src={pick.coverImage}
@@ -215,14 +205,14 @@ export default async function HomePage() {
                           monogramSize="sm"
                           className="w-full h-full object-cover"
                         />
-                      </ArticleLink>
+                      </Link>
 
                       <div className="flex-1 min-w-0 space-y-0.5">
-                        <ArticleLink article={pick}>
+                        <Link href={`/articles/${pick.slug}`} prefetch={false}>
                           <h3 className="text-sm sm:text-base font-bold leading-tight line-clamp-2 hover:text-[#9B1C1C] dark:hover:text-[#E06C6C] transition-colors">
                             {pick.title}
                           </h3>
-                        </ArticleLink>
+                        </Link>
                         {pick.excerpt && (
                           <p className="text-xs text-neutral-600 dark:text-[#F3EFE6]/70 line-clamp-2 leading-tight">
                             {pick.excerpt}

@@ -3,7 +3,6 @@ import { Plus_Jakarta_Sans, Merriweather, JetBrains_Mono } from 'next/font/googl
 import './globals.css'
 import Link from 'next/link'
 import BackToTop from '@/components/BackToTop'
-import { ArticleModalProvider } from '@/components/ArticleModalProvider'
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -86,13 +85,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body className="min-h-screen flex flex-col justify-between bg-[#FAF7F2] dark:bg-[#101714] text-[#1A1916] dark:text-[#F3EFE6] antialiased font-sans">
-        <div className="flex-1">
-          <ArticleModalProvider>{children}</ArticleModalProvider>
-        </div>
+      <body className="min-h-screen flex flex-col justify-between bg-[#FCFCFB] dark:bg-[#101714] text-neutral-900 dark:text-[#F3EFE6] antialiased font-sans">
+        <div className="flex-1">{children}</div>
 
         {/* ── Universal Site-Wide Footer ── */}
-        <footer className="border-t border-[#B08938]/50 dark:border-[#B08938]/35 bg-[#F2ECE1] dark:bg-[#0B110E] mt-12">
+        <footer className="border-t border-neutral-200 dark:border-neutral-200 bg-white dark:bg-[#0B110E] mt-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-4 sm:pt-10 sm:pb-5">
 
             {/* ── Desktop Layout (lg and up) ── */}

@@ -3,7 +3,6 @@ import { Article } from '@/lib/api'
 import { getAuthorSlug } from '@/lib/utils'
 import CoverImage from '@/components/CoverImage'
 import SectionWatermark from '@/components/SectionWatermark'
-import ArticleLink from '@/components/ArticleLink'
 
 interface SectionHeroBlockProps {
   section: 'explainers' | 'journal' | 'tech' | 'cinebrief' | 'general' | string
@@ -98,8 +97,8 @@ export default function SectionHeroBlock({
 
   const FeaturedArticleCard = (
     <article className="relative z-10 space-y-1.5">
-      <ArticleLink article={leadArticle} className="group block space-y-1.5">
-        <div className="w-full aspect-[16/9] overflow-hidden rounded-xs bg-[#F2ECE1] dark:bg-[#16201C] border border-[#B08938]/45 dark:border-[#B08938]/35">
+      <Link href={`/articles/${leadArticle.slug}`} prefetch={false} className="group block space-y-1.5">
+        <div className="w-full aspect-[16/9] overflow-hidden rounded-xs bg-neutral-100 dark:bg-[#16201C] border border-neutral-200 dark:border-[#2A3832]">
           <CoverImage
             src={leadArticle.coverImage}
             alt={leadArticle.title}
@@ -108,10 +107,10 @@ export default function SectionHeroBlock({
           />
         </div>
 
-        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight text-[#1A1916] dark:text-[#F3EFE6] group-hover:text-[#9B1C1C] dark:group-hover:text-[#E06C6C] transition-colors">
+        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight text-neutral-900 dark:text-[#F3EFE6] group-hover:text-[#9B1C1C] dark:group-hover:text-[#E06C6C] transition-colors">
           {leadArticle.title}
         </h2>
-      </ArticleLink>
+      </Link>
 
       {leadArticle.excerpt && (
         <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 italic leading-snug line-clamp-3 font-normal">
@@ -123,7 +122,7 @@ export default function SectionHeroBlock({
 
   const SectionHeaderAndStack = (
     <div className="space-y-4">
-      <div className="relative py-2 border-b border-[#B08938]/45 dark:border-[#B08938]/35 flex items-center justify-between overflow-hidden min-h-[60px]">
+      <div className="relative py-2 border-b border-neutral-200 dark:border-neutral-200 flex items-center justify-between overflow-hidden min-h-[60px]">
         <div className="relative z-10 flex items-center gap-3">
           <Link href={href} className="group inline-flex items-center">
             <SectionBrandHeading section={section} title={title} priority={isSectionPage} />
@@ -157,11 +156,12 @@ export default function SectionHeroBlock({
           companionArticles.map((art) => (
             <article
               key={art.id}
-              className="group flex items-start gap-4 pb-4 border-b border-[#B08938]/35 dark:border-[#B08938]/25 last:border-b-0"
+              className="group flex items-start gap-4 pb-4 border-b border-neutral-200 dark:border-[#2A3832] last:border-b-0"
             >
-              <ArticleLink
-                article={art}
-                className="w-24 sm:w-28 aspect-[4/3] shrink-0 overflow-hidden rounded-xs bg-[#F2ECE1] dark:bg-[#16201C] border border-[#B08938]/45 dark:border-[#B08938]/35 block"
+              <Link
+                href={`/articles/${art.slug}`}
+                prefetch={false}
+                className="w-24 sm:w-28 aspect-[4/3] shrink-0 overflow-hidden rounded-xs bg-neutral-100 dark:bg-[#16201C] border border-neutral-200 dark:border-[#2A3832] block"
               >
                 <CoverImage
                   src={art.coverImage}
@@ -169,14 +169,14 @@ export default function SectionHeroBlock({
                   monogramSize="sm"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                 />
-              </ArticleLink>
+              </Link>
 
               <div className="flex-1 min-w-0 space-y-0.5">
-                <ArticleLink article={art}>
-                  <h4 className="text-sm sm:text-base font-bold leading-snug text-[#1A1916] dark:text-[#F3EFE6] group-hover:text-[#9B1C1C] dark:group-hover:text-[#E06C6C] transition-colors line-clamp-2">
+                <Link href={`/articles/${art.slug}`} prefetch={false}>
+                  <h4 className="text-sm sm:text-base font-bold leading-snug text-neutral-900 dark:text-[#F3EFE6] group-hover:text-[#9B1C1C] dark:group-hover:text-[#E06C6C] transition-colors line-clamp-2">
                     {art.title}
                   </h4>
-                </ArticleLink>
+                </Link>
 
                 {art.excerpt && (
                   <p className="text-xs text-neutral-600 dark:text-neutral-400 line-clamp-3 leading-snug">
@@ -194,23 +194,23 @@ export default function SectionHeroBlock({
   )
 
   return (
-    <section className="relative py-4 sm:py-6 border-b border-[#B08938]/50 dark:border-[#B08938]/35">
+    <section className="relative py-4 sm:py-6 border-b border-neutral-200 dark:border-neutral-200">
       <div className="hidden lg:grid lg:grid-cols-12 items-start">
         {layout === 'featured-left' ? (
           <>
-            <div className="lg:col-span-7 lg:pr-8 lg:border-r lg:border-[#B08938]/40 dark:lg:border-[#B08938]/30">{FeaturedArticleCard}</div>
+            <div className="lg:col-span-7 lg:pr-8 lg:border-r lg:border-neutral-200 dark:lg:border-[#2A3832]">{FeaturedArticleCard}</div>
             <div className="lg:col-span-5 lg:pl-8">{SectionHeaderAndStack}</div>
           </>
         ) : (
           <>
-            <div className="lg:col-span-5 lg:pr-8 lg:border-r lg:border-[#B08938]/40 dark:lg:border-[#B08938]/30">{SectionHeaderAndStack}</div>
+            <div className="lg:col-span-5 lg:pr-8 lg:border-r lg:border-neutral-200 dark:lg:border-[#2A3832]">{SectionHeaderAndStack}</div>
             <div className="lg:col-span-7 lg:pl-8">{FeaturedArticleCard}</div>
           </>
         )}
       </div>
 
       <div className="lg:hidden space-y-6">
-        <div className="relative py-2 border-b border-[#B08938]/45 dark:border-[#B08938]/35 flex items-center justify-between overflow-hidden min-h-[56px]">
+        <div className="relative py-2 border-b border-neutral-200 dark:border-neutral-200 flex items-center justify-between overflow-hidden min-h-[56px]">
           {section === 'explainers' ? (
             <>
               {!isSectionPage ? (
@@ -267,11 +267,12 @@ export default function SectionHeroBlock({
             companionArticles.map((art) => (
               <article
                 key={art.id}
-                className="group flex items-start gap-4 pb-4 border-b border-[#B08938]/35 dark:border-[#B08938]/25 last:border-b-0"
+                className="group flex items-start gap-4 pb-4 border-b border-neutral-200 dark:border-[#2A3832] last:border-b-0"
               >
-                <ArticleLink
-                  article={art}
-                  className="w-24 sm:w-28 aspect-[4/3] shrink-0 overflow-hidden rounded-xs bg-[#F2ECE1] dark:bg-[#16201C] border border-[#B08938]/45 dark:border-[#B08938]/35 block"
+                <Link
+                  href={`/articles/${art.slug}`}
+                  prefetch={false}
+                  className="w-24 sm:w-28 aspect-[4/3] shrink-0 overflow-hidden rounded-xs bg-neutral-100 dark:bg-[#16201C] border border-neutral-200 dark:border-[#2A3832] block"
                 >
                   <CoverImage
                     src={art.coverImage}
@@ -279,13 +280,13 @@ export default function SectionHeroBlock({
                     monogramSize="sm"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                   />
-                </ArticleLink>
+                </Link>
                 <div className="flex-1 min-w-0 space-y-0.5">
-                  <ArticleLink article={art}>
-                    <h4 className="text-sm sm:text-base font-bold leading-snug text-[#1A1916] dark:text-[#F3EFE6] group-hover:text-[#9B1C1C] dark:group-hover:text-[#E06C6C] transition-colors line-clamp-2">
+                  <Link href={`/articles/${art.slug}`} prefetch={false}>
+                    <h4 className="text-sm sm:text-base font-bold leading-snug text-neutral-900 dark:text-[#F3EFE6] group-hover:text-[#9B1C1C] dark:group-hover:text-[#E06C6C] transition-colors line-clamp-2">
                       {art.title}
                     </h4>
-                  </ArticleLink>
+                  </Link>
                   <div className="flex items-center gap-2 text-[11px] font-sans text-neutral-500 dark:text-neutral-400 font-medium">
                     <Link
                       href={`/authors/${getAuthorSlug(art.authorName)}`}

@@ -99,7 +99,7 @@ export default function NewsletterSignup({ variant = 'about', className = '' }: 
 
   return (
     <section
-      className={`relative overflow-hidden border border-[#B08938]/55 dark:border-[#B08938]/40 bg-[#F2ECE1] dark:bg-[#16201C] rounded-sm ${isHome ? 'my-8 p-5 sm:p-6' : 'mt-5 p-4 sm:p-5'
+      className={`relative overflow-hidden border border-neutral-300 dark:border-neutral-200 bg-white dark:bg-[#16201C] rounded-sm ${isHome ? 'my-8 p-5 sm:p-6' : 'mt-5 p-4 sm:p-5'
         } ${className}`}
     >
       {/* Subtle Envelope & Dispatch Sheet Watermark */}
@@ -152,7 +152,7 @@ export default function NewsletterSignup({ variant = 'about', className = '' }: 
               placeholder="you@example.com"
               aria-label="Email address"
               disabled={status === 'loading'}
-              className="flex-1 px-4 py-2.5 text-sm bg-[#FAF7F2] dark:bg-[#101714] border border-[#B08938]/55 dark:border-[#B08938]/40 rounded-full text-[#1A1916] dark:text-[#F3EFE6] placeholder:text-neutral-500 dark:placeholder:text-[#F3EFE6]/45 focus:outline-none focus:border-[#9B1C1C] dark:focus:border-[#E06C6C] transition-colors disabled:opacity-60"
+              className="flex-1 px-4 py-2.5 text-sm bg-[#FCFCFB] dark:bg-[#101714] border border-neutral-300 dark:border-neutral-200 rounded-full text-neutral-900 dark:text-[#F3EFE6] placeholder:text-neutral-500 dark:placeholder:text-[#F3EFE6]/45 focus:outline-none focus:border-[#9B1C1C] dark:focus:border-[#E06C6C] transition-colors disabled:opacity-60"
             />
             <div className="relative inline-flex shrink-0">
               {confettiKey > 0 && (

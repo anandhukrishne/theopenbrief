@@ -50,10 +50,10 @@ export default async function SectionPageView({
   }
 
   return (
-    <main className={`${articles.length > 0 ? 'min-h-screen ' : ''}bg-[#FAF7F2] dark:bg-[#101714] text-[#1A1916] dark:text-[#F3EFE6] transition-colors`}>
+    <main className={`${articles.length > 0 ? 'min-h-screen ' : ''}bg-[#FCFCFB] dark:bg-[#101714] text-neutral-900 dark:text-[#F3EFE6] transition-colors`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
         {articles.length === 0 ? (
-          <div className="max-w-sm mx-auto my-4 sm:my-6 px-5 py-6 text-center border border-neutral-200 dark:border-neutral-800 rounded-sm bg-[#F2ECE1] dark:bg-[#16201C]">
+          <div className="max-w-sm mx-auto my-4 sm:my-6 px-5 py-6 text-center border border-neutral-200 dark:border-neutral-800 rounded-sm bg-white dark:bg-[#16201C]">
             {SECTION_LOGOS[section] ? (
               <div className="flex justify-center mb-3">
                 <img

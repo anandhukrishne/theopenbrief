@@ -4,9 +4,9 @@
 
 @layer base {
   :root {
-    --bg-page: #FAF7F2;
+    --bg-page: #FCFCFB;
     --text-primary: #1A1916;
-    --border-color: #B08938;
+    --border-color: #E5E5E0;
   }
 
   .dark {

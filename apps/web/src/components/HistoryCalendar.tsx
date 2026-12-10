@@ -165,7 +165,7 @@ export default function HistoryCalendar({
             </button>
 
             {sortMenuOpen && (
-              <div className="absolute right-0 mt-1.5 w-40 bg-[#F2ECE1] dark:bg-[#16201C] border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-lg py-1 z-30 text-xs font-sans">
+              <div className="absolute right-0 mt-1.5 w-40 bg-white dark:bg-[#16201C] border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-lg py-1 z-30 text-xs font-sans">
                 <button
                   type="button"
                   onClick={() => {
@@ -199,7 +199,7 @@ export default function HistoryCalendar({
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Compact Calendar Grid (5 cols) */}
-          <div className="lg:col-span-5 border border-neutral-200 dark:border-neutral-800 bg-[#F2ECE1] dark:bg-[#16201C] rounded-sm p-4">
+          <div className="lg:col-span-5 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#16201C] rounded-sm p-4">
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-neutral-200 dark:border-neutral-800">
               <h3 className="text-sm sm:text-base font-bold text-neutral-900 dark:text-neutral-100">
                 {monthLabel}
@@ -296,7 +296,7 @@ export default function HistoryCalendar({
                     key={item.id}
                     type="button"
                     onClick={() => setSelectedEntry(item)}
-                    className="group relative aspect-square border border-neutral-200 dark:border-neutral-800 bg-[#F2ECE1] dark:bg-[#16201C] rounded-sm overflow-hidden text-left flex flex-col justify-end p-3 hover:border-[#9B1C1C] dark:hover:border-[#E06C6C] transition-colors cursor-pointer"
+                    className="group relative aspect-square border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#16201C] rounded-sm overflow-hidden text-left flex flex-col justify-end p-3 hover:border-[#9B1C1C] dark:hover:border-[#E06C6C] transition-colors cursor-pointer"
                   >
                     {item.imageUrl ? (
                       <>
@@ -330,7 +330,7 @@ export default function HistoryCalendar({
                 <button
                   type="button"
                   onClick={() => setVisibleCount((c) => c + 6)}
-                  className="px-6 py-2.5 text-xs font-sans font-bold uppercase tracking-wider rounded-full border border-neutral-300 dark:border-neutral-700 bg-[#F2ECE1] dark:bg-[#16201C] text-neutral-800 dark:text-neutral-200 hover:border-[#9B1C1C] dark:hover:border-[#E06C6C] hover:text-[#9B1C1C] dark:hover:text-[#E06C6C] transition-colors cursor-pointer"
+                  className="px-6 py-2.5 text-xs font-sans font-bold uppercase tracking-wider rounded-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#16201C] text-neutral-800 dark:text-neutral-200 hover:border-[#9B1C1C] dark:hover:border-[#E06C6C] hover:text-[#9B1C1C] dark:hover:text-[#E06C6C] transition-colors cursor-pointer"
                 >
                   Load More +
                 </button>

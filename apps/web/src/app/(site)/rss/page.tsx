@@ -13,7 +13,7 @@ export default async function RssPage() {
   const feedUrl = 'https://theopenbrief.app/rss.xml'
 
   return (
-    <main className="min-h-screen bg-[#FAF7F2] dark:bg-[#101714] text-[#1A1916] dark:text-[#F3EFE6] transition-colors">
+    <main className="min-h-screen bg-[#FCFCFB] dark:bg-[#101714] text-neutral-900 dark:text-[#F3EFE6] transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
         <div className="font-sans text-[10px] uppercase tracking-widest text-[#9B1C1C] dark:text-[#E06C6C] mb-4 font-bold">
           Syndication
@@ -27,7 +27,7 @@ export default async function RssPage() {
         </p>
 
         {/* Feed URL Box */}
-        <div className="p-6 border border-neutral-300 dark:border-neutral-800 bg-[#F2ECE1] dark:bg-[#16201C] rounded-sm mb-12 space-y-3">
+        <div className="p-6 border border-neutral-300 dark:border-neutral-800 bg-white dark:bg-[#16201C] rounded-sm mb-12 space-y-3">
           <div className="flex items-center justify-between">
             <span className="font-sans text-xs uppercase tracking-wider text-neutral-500 font-bold">
               Feed URL
@@ -41,7 +41,7 @@ export default async function RssPage() {
               View XML Feed ↗
             </a>
           </div>
-          <div className="p-3 bg-[#FAF7F2] dark:bg-[#101714] border border-neutral-200 dark:border-neutral-800 font-mono text-sm text-neutral-800 dark:text-neutral-200 select-all overflow-x-auto">
+          <div className="p-3 bg-[#FCFCFB] dark:bg-[#101714] border border-neutral-200 dark:border-neutral-800 font-mono text-sm text-neutral-800 dark:text-neutral-200 select-all overflow-x-auto">
             {feedUrl}
           </div>
           <p className="text-xs text-neutral-500 leading-relaxed">

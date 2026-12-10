@@ -107,7 +107,7 @@ function getThemeConfig(preset: string, customAccent?: string): ThemeConfig {
         accentColor: customAccent || '#DC2626',
         heroBorder: 'border-neutral-200 dark:border-neutral-800',
         ornamentSymbol: '✦ ✦ ✦',
-        cardBg: 'bg-[#F2ECE1]/80 dark:bg-[#16201C]',
+        cardBg: 'bg-white dark:bg-[#16201C]',
         heraldSubtitle: 'Curated Commemorative Issue',
       }
   }
@@ -135,7 +135,7 @@ export default async function EditionDetailPage({ params }: Props) {
   })
 
   return (
-    <main className={`min-h-screen bg-[#FAF7F2] dark:bg-[#101714] text-[#1A1916] dark:text-[#F3EFE6] transition-colors`}>
+    <main className={`min-h-screen bg-[#FCFCFB] dark:bg-[#101714] text-neutral-900 dark:text-[#F3EFE6] transition-colors`}>
       {/* Thematic Top Background Glow */}
       <div className={`w-full bg-gradient-to-b ${theme.bgGradient} pt-6 pb-12 sm:pb-16 px-4 sm:px-6 border-b border-neutral-200 dark:border-neutral-800`}>
         <div className="max-w-7xl mx-auto space-y-8">
@@ -191,7 +191,7 @@ export default async function EditionDetailPage({ params }: Props) {
 
           {/* Optional Edition Cover Banner Graphic */}
           {edition.coverImage && (
-            <div className={`relative w-full aspect-[21/9] sm:aspect-[24/8] overflow-hidden rounded-xs border ${theme.heroBorder} bg-[#F2ECE1] dark:bg-[#16201C]`}>
+            <div className={`relative w-full aspect-[21/9] sm:aspect-[24/8] overflow-hidden rounded-xs border ${theme.heroBorder} bg-white dark:bg-[#16201C]`}>
               <img
                 src={edition.coverImage}
                 alt={edition.title}
@@ -207,7 +207,7 @@ export default async function EditionDetailPage({ params }: Props) {
 
           {/* Optional Letter from the Editor / Prologue */}
           {edition.editorNote && (
-            <div className={`border-l-4 ${theme.mastheadBorder} bg-[#F2ECE1]/85 dark:bg-[#16201C]/85 p-5 sm:p-7 rounded-r-xs backdrop-blur-xs space-y-2.5`}>
+            <div className={`border-l-4 ${theme.mastheadBorder} bg-white/95 dark:bg-[#16201C]/85 p-5 sm:p-7 rounded-r-xs backdrop-blur-xs space-y-2.5`}>
               <span className={`text-[10px] font-mono uppercase tracking-widest font-bold ${theme.badgeText} block`}>
                 From the Editor&apos;s Desk • Prologue to the Issue
               </span>
@@ -295,7 +295,7 @@ export default async function EditionDetailPage({ params }: Props) {
                       <Link
                         href={`/articles/${leadArticle.slug}`}
                         prefetch={false}
-                        className="block relative w-full aspect-[16/10] bg-[#F2ECE1] dark:bg-[#16201C] overflow-hidden rounded-xs border border-neutral-200 dark:border-neutral-800 group"
+                        className="block relative w-full aspect-[16/10] bg-white dark:bg-[#16201C] overflow-hidden rounded-xs border border-neutral-200 dark:border-neutral-800 group"
                       >
                         <CoverImage
                           src={leadArticle.coverImage}
@@ -323,13 +323,13 @@ export default async function EditionDetailPage({ params }: Props) {
                   {secondaryArticles.map((art) => (
                     <article
                       key={art.id}
-                      className="border border-neutral-200 dark:border-neutral-800 bg-[#F2ECE1]/80 dark:bg-[#16201C] p-4 sm:p-5 rounded-xs flex flex-col justify-between space-y-3 hover:border-neutral-400 dark:hover:border-neutral-600 transition-colors"
+                      className="border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#16201C] p-4 sm:p-5 rounded-xs flex flex-col justify-between space-y-3 hover:border-neutral-400 dark:hover:border-neutral-600 transition-colors"
                     >
                       <div className="space-y-2.5">
                         <Link
                           href={`/articles/${art.slug}`}
                           prefetch={false}
-                          className="block relative w-full aspect-[16/9] bg-[#F2ECE1] dark:bg-[#16201C] overflow-hidden rounded-xs border border-neutral-200 dark:border-neutral-800 group"
+                          className="block relative w-full aspect-[16/9] bg-white dark:bg-[#16201C] overflow-hidden rounded-xs border border-neutral-200 dark:border-neutral-800 group"
                         >
                           <CoverImage
                             src={art.coverImage}

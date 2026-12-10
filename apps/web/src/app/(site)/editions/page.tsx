@@ -111,7 +111,7 @@ export default async function EditionsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FAF7F2] dark:bg-[#101714] text-[#1A1916] dark:text-[#F3EFE6] transition-colors">
+    <main className="min-h-screen bg-[#FCFCFB] dark:bg-[#101714] text-neutral-900 dark:text-[#F3EFE6] transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-10">
         {/* Masthead Banner */}
         <div className="pb-6 border-b-2 border-neutral-900 dark:border-neutral-100 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -148,12 +148,12 @@ export default async function EditionsPage() {
                 <Link
                   key={ed.id}
                   href={`/editions/${ed.slug}`}
-                  className={`group block border border-neutral-300 dark:border-neutral-800 bg-[#F2ECE1]/80 dark:bg-[#16201C] rounded-xs overflow-hidden transition-all duration-300 ${theme.border} hover:shadow-lg flex flex-col justify-between`}
+                  className={`group block border border-neutral-300 dark:border-neutral-800 bg-white dark:bg-[#16201C] rounded-xs overflow-hidden transition-all duration-300 ${theme.border} hover:shadow-lg flex flex-col justify-between`}
                 >
                   <div>
                     {/* Cover Banner or Themed Header Block */}
                     {ed.coverImage ? (
-                      <div className="w-full aspect-[16/9] overflow-hidden bg-[#F2ECE1] dark:bg-[#16201C] border-b border-neutral-200 dark:border-neutral-800">
+                      <div className="w-full aspect-[16/9] overflow-hidden bg-white dark:bg-[#16201C] border-b border-neutral-200 dark:border-neutral-800">
                         <img
                           src={ed.coverImage}
                           alt={ed.title}
@@ -161,7 +161,7 @@ export default async function EditionsPage() {
                         />
                       </div>
                     ) : (
-                      <div className="w-full h-24 bg-[#F2ECE1] dark:bg-[#16201C]/60 p-4 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
+                      <div className="w-full h-24 bg-white dark:bg-[#16201C]/60 p-4 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
                         <span className="text-2xl font-serif font-extrabold text-neutral-300 dark:text-neutral-700">
                           TOB
                         </span>

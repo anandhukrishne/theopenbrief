@@ -26,7 +26,7 @@ export function renderInlineFormatting(text: string): (string | React.ReactNode)
     }
     if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
       return (
-        <strong key={i} className="font-bold text-[#1A1916] dark:text-[#F3EFE6]">
+        <strong key={i} className="font-bold text-neutral-900 dark:text-[#F3EFE6]">
           {part.slice(2, -2)}
         </strong>
       )
@@ -40,7 +40,7 @@ export function renderInlineFormatting(text: string): (string | React.ReactNode)
     }
     if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
       return (
-        <code key={i} className="px-1.5 py-0.5 rounded bg-[#F2ECE1] dark:bg-[#16201C] text-xs sm:text-sm font-mono text-[#1A1916] dark:text-[#F3EFE6]">
+        <code key={i} className="px-1.5 py-0.5 rounded bg-white dark:bg-[#16201C] text-xs sm:text-sm font-mono text-neutral-900 dark:text-[#F3EFE6]">
           {part.slice(1, -1)}
         </code>
       )
@@ -92,7 +92,7 @@ export function renderMarkdownContent(rawContent: string) {
         const imgUrl = match[2]
         return (
           <figure key={blockIndex} className="my-8 w-full">
-            <div className="overflow-hidden rounded-sm border border-[#B08938]/40 dark:border-[#B08938]/30">
+            <div className="overflow-hidden rounded-sm border border-neutral-200 dark:border-[#2A3832]">
               <img src={imgUrl} alt={caption || 'Article image'} className="w-full h-auto object-cover" />
             </div>
             {caption && (
@@ -108,7 +108,7 @@ export function renderMarkdownContent(rawContent: string) {
     if (trimmed.startsWith('```')) {
       const codeText = trimmed.replace(/^```[a-zA-Z]*\n?/, '').replace(/\n?```$/, '')
       return (
-        <pre key={blockIndex} className="bg-[#16201C] dark:bg-[#0B110E] text-[#F3EFE6] p-4 rounded text-xs font-mono overflow-x-auto my-6 border border-[#B08938]/35">
+        <pre key={blockIndex} className="bg-[#16201C] dark:bg-[#0B110E] text-[#F3EFE6] p-4 rounded text-xs font-mono overflow-x-auto my-6 border border-neutral-200">
           <code>{codeText}</code>
         </pre>
       )
@@ -116,21 +116,21 @@ export function renderMarkdownContent(rawContent: string) {
 
     if (trimmed.startsWith('# ')) {
       return (
-        <h2 key={blockIndex} className="text-2xl sm:text-3xl font-bold text-[#1A1916] dark:text-[#F3EFE6] mt-10 mb-4 tracking-tight">
+        <h2 key={blockIndex} className="text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-[#F3EFE6] mt-10 mb-4 tracking-tight">
           {trimmed.replace(/^#\s+/, '')}
         </h2>
       )
     }
     if (trimmed.startsWith('## ')) {
       return (
-        <h2 key={blockIndex} className="text-2xl sm:text-3xl font-bold text-[#1A1916] dark:text-[#F3EFE6] mt-10 mb-4 tracking-tight">
+        <h2 key={blockIndex} className="text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-[#F3EFE6] mt-10 mb-4 tracking-tight">
           {trimmed.replace(/^##\s+/, '')}
         </h2>
       )
     }
     if (trimmed.startsWith('### ')) {
       return (
-        <h3 key={blockIndex} className="text-xl sm:text-2xl font-bold text-[#1A1916] dark:text-[#F3EFE6] mt-8 mb-3 tracking-tight">
+        <h3 key={blockIndex} className="text-xl sm:text-2xl font-bold text-neutral-900 dark:text-[#F3EFE6] mt-8 mb-3 tracking-tight">
           {trimmed.replace(/^###\s+/, '')}
         </h3>
       )
@@ -139,7 +139,7 @@ export function renderMarkdownContent(rawContent: string) {
     if (trimmed.startsWith('> ')) {
       const quoteText = trimmed.split('\n').map((l) => l.replace(/^>\s?/, '')).join(' ')
       return (
-        <blockquote key={blockIndex} className="text-xl sm:text-2xl font-serif italic border-l-2 border-[#9B1C1C] dark:border-[#E06C6C] pl-6 my-8 text-[#1A1916]/90 dark:text-[#F3EFE6]/90 font-medium">
+        <blockquote key={blockIndex} className="text-xl sm:text-2xl font-serif italic border-l-2 border-[#9B1C1C] dark:border-[#E06C6C] pl-6 my-8 text-neutral-900/90 dark:text-[#F3EFE6]/90 font-medium">
           {renderInlineFormatting(quoteText)}
         </blockquote>
       )
@@ -171,7 +171,7 @@ export function renderMarkdownContent(rawContent: string) {
     }
 
     return (
-      <p key={blockIndex} className="leading-[1.8] sm:leading-[1.9] text-base sm:text-lg text-[#1A1916]/90 dark:text-[#F3EFE6]/90">
+      <p key={blockIndex} className="leading-[1.8] sm:leading-[1.9] text-base sm:text-lg text-neutral-900/90 dark:text-[#F3EFE6]/90">
         {renderInlineFormatting(trimmed)}
       </p>
     )

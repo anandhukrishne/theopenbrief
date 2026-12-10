@@ -106,9 +106,9 @@ export default async function ArticlePage({ params }: Props) {
   const authorSlug = getAuthorSlug(article.authorName)
 
   return (
-    <main className="min-h-screen bg-[#FAF7F2] dark:bg-[#101714] text-[#1A1916] dark:text-[#F3EFE6] transition-colors">
+    <main className="min-h-screen bg-[#FCFCFB] dark:bg-[#101714] text-neutral-900 dark:text-[#F3EFE6] transition-colors">
       {/* ── Top Reading Bar: Back Link Left, Logo Center, Section + Theme Right ── */}
-      <header className="border-b border-neutral-200 dark:border-neutral-800 py-3 px-4 sm:px-6 sticky top-0 bg-[#FAF7F2]/95 dark:bg-[#101714]/95 backdrop-blur z-30">
+      <header className="border-b border-neutral-200 dark:border-neutral-800 py-3 px-4 sm:px-6 sticky top-0 bg-[#FCFCFB]/95 dark:bg-[#101714]/95 backdrop-blur z-30">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           {/* Left: Back link */}
           <Link
@@ -313,7 +313,7 @@ export default async function ArticlePage({ params }: Props) {
                       href={`/articles/${art.slug}`}
                       className="flex gap-3.5 items-center group pb-2.5 border-b border-neutral-200 dark:border-neutral-800 last:border-0 last:pb-0"
                     >
-                      <div className="w-16 h-16 shrink-0 bg-[#F2ECE1] dark:bg-[#16201C] rounded-xs overflow-hidden border border-neutral-200 dark:border-neutral-800">
+                      <div className="w-16 h-16 shrink-0 bg-white dark:bg-[#16201C] rounded-xs overflow-hidden border border-neutral-200 dark:border-neutral-800">
                         <CoverImage src={art.coverImage} alt={art.title} monogramSize="sm" />
                       </div>
                       <div className="flex-1 min-w-0 space-y-0.5">
@@ -353,7 +353,7 @@ export default async function ArticlePage({ params }: Props) {
                       href={`/articles/${art.slug}`}
                       className="group flex gap-3.5 items-center pb-2.5 border-b border-neutral-100 dark:border-neutral-800/80 last:border-0 last:pb-0"
                     >
-                      <div className="w-16 h-16 shrink-0 bg-[#F2ECE1] dark:bg-[#16201C] rounded-xs overflow-hidden border border-neutral-200 dark:border-neutral-800">
+                      <div className="w-16 h-16 shrink-0 bg-white dark:bg-[#16201C] rounded-xs overflow-hidden border border-neutral-200 dark:border-neutral-800">
                         <CoverImage src={art.coverImage} alt={art.title} monogramSize="sm" />
                       </div>
                       <div className="flex-1 min-w-0 space-y-0.5">

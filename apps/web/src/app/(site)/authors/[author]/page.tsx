@@ -75,7 +75,7 @@ export default async function AuthorProfilePage({ params }: Props) {
     .toUpperCase() || 'TOB'
 
   return (
-    <main className="min-h-screen bg-[#FAF7F2] dark:bg-[#101714] text-[#1A1916] dark:text-[#F3EFE6] transition-colors">
+    <main className="min-h-screen bg-[#FCFCFB] dark:bg-[#101714] text-neutral-900 dark:text-[#F3EFE6] transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
         {/* Author Header Banner (Editorial Unboxed Style) */}
         <div className="mb-14 pb-8 border-b border-neutral-300 dark:border-neutral-800">
@@ -139,7 +139,7 @@ export default async function AuthorProfilePage({ params }: Props) {
               {articles.map((art) => (
                 <article
                   key={art.id}
-                  className="p-5 border border-neutral-200 dark:border-neutral-800 bg-[#F2ECE1]/70 dark:bg-[#16201C]/70 rounded-sm space-y-3 flex flex-col justify-between"
+                  className="p-5 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#16201C]/70 rounded-sm space-y-3 flex flex-col justify-between"
                 >
                   <div>
                     {art.coverImage && (

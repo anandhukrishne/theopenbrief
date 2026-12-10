@@ -121,7 +121,7 @@ export default function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      className="group relative w-9 h-9 rounded-full flex items-center justify-center bg-[#1B4332] text-[#D4AF37] hover:bg-[#143326] dark:bg-white dark:text-[#1A1916] dark:hover:bg-[#FAF7F2] transition-transform duration-200 ease-out hover:scale-105 active:scale-90 shrink-0 shadow-xs border border-[#B08938]/70 overflow-hidden"
+      className="group relative w-9 h-9 rounded-full flex items-center justify-center bg-[#1B4332] text-[#D4AF37] hover:bg-[#143326] dark:bg-white dark:text-neutral-900 dark:hover:bg-[#FCFCFB] transition-transform duration-200 ease-out hover:scale-105 active:scale-90 shrink-0 shadow-xs border border-neutral-300 overflow-hidden"
     >
       <span className="relative w-[18px] h-[18px] flex items-center justify-center">
         {/* Warm Gold 4-Point North Star (Light Mode -> switch to Dark) */}
