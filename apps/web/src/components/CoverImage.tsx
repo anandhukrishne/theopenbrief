@@ -31,7 +31,7 @@ export default function CoverImage({
   // If no source or error loading image, render the official TOB mark inside the editorial monogram box
   if (!src || hasError || !src.trim()) {
     return (
-      <div className={`w-full h-full flex items-center justify-center bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 ${aspectRatio || ''}`}>
+      <div className={`w-full h-full flex items-center justify-center bg-[#F2ECE1] dark:bg-[#16201C] border border-neutral-200 dark:border-neutral-800 ${aspectRatio || ''}`}>
         <div className={`${boxSizes[monogramSize]} bg-neutral-900 dark:bg-neutral-800 flex items-center justify-center shadow-sm select-none`}>
           <img
             src="/tob-mark-white.png"

@@ -107,7 +107,7 @@ function getThemeConfig(preset: string, customAccent?: string): ThemeConfig {
         accentColor: customAccent || '#DC2626',
         heroBorder: 'border-neutral-200 dark:border-neutral-800',
         ornamentSymbol: '✦ ✦ ✦',
-        cardBg: 'bg-white dark:bg-[#0D131F]',
+        cardBg: 'bg-[#F2ECE1]/80 dark:bg-[#16201C]',
         heraldSubtitle: 'Curated Commemorative Issue',
       }
   }
@@ -179,7 +179,7 @@ export default async function EditionDetailPage({ params }: Props) {
                 )}
               </div>
               <div className="lg:col-span-4 text-xs font-mono text-neutral-600 dark:text-neutral-400 lg:text-right space-y-1">
-                <div>Curated Collection • {articles.length} {articles.length === 1 ? 'Dispatch' : 'articles'}</div>
+                <div>Curated Collection • {articles.length} {articles.length === 1 ? 'Article' : 'articles'}</div>
                 {edition.description && (
                   <p className="text-[11px] leading-relaxed line-clamp-3">
                     {edition.description}
@@ -191,7 +191,7 @@ export default async function EditionDetailPage({ params }: Props) {
 
           {/* Optional Edition Cover Banner Graphic */}
           {edition.coverImage && (
-            <div className={`relative w-full aspect-[21/9] sm:aspect-[24/8] overflow-hidden rounded-xs border ${theme.heroBorder} bg-neutral-100 dark:bg-neutral-900`}>
+            <div className={`relative w-full aspect-[21/9] sm:aspect-[24/8] overflow-hidden rounded-xs border ${theme.heroBorder} bg-[#F2ECE1] dark:bg-[#16201C]`}>
               <img
                 src={edition.coverImage}
                 alt={edition.title}
@@ -199,7 +199,7 @@ export default async function EditionDetailPage({ params }: Props) {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-4 sm:p-8">
                 <span className="text-xs sm:text-sm font-mono text-white/90 drop-shadow-sm font-semibold tracking-wider uppercase">
-                  {edition.title} • {theme.heraldSubtitle}
+                  {edition.title}•  {theme.heraldSubtitle}
                 </span>
               </div>
             </div>
@@ -207,7 +207,7 @@ export default async function EditionDetailPage({ params }: Props) {
 
           {/* Optional Letter from the Editor / Prologue */}
           {edition.editorNote && (
-            <div className={`border-l-4 ${theme.mastheadBorder} bg-white/70 dark:bg-[#0D131F]/80 p-5 sm:p-7 rounded-r-xs backdrop-blur-xs space-y-2.5`}>
+            <div className={`border-l-4 ${theme.mastheadBorder} bg-[#F2ECE1]/85 dark:bg-[#16201C]/85 p-5 sm:p-7 rounded-r-xs backdrop-blur-xs space-y-2.5`}>
               <span className={`text-[10px] font-mono uppercase tracking-widest font-bold ${theme.badgeText} block`}>
                 From the Editor&apos;s Desk • Prologue to the Issue
               </span>
@@ -265,7 +265,7 @@ export default async function EditionDetailPage({ params }: Props) {
                       </span>
 
                       <Link href={`/articles/${leadArticle.slug}`} prefetch={false} className="group block space-y-2.5">
-                        <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight font-serif leading-tight group-hover:text-[#9B1C1C] dark:group-hover:text-red-400 transition-colors">
+                        <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight font-serif leading-tight group-hover:text-[#9B1C1C] dark:group-hover:text-[#E06C6C] transition-colors">
                           {leadArticle.title}
                         </h2>
                         {leadArticle.excerpt && (
@@ -295,7 +295,7 @@ export default async function EditionDetailPage({ params }: Props) {
                       <Link
                         href={`/articles/${leadArticle.slug}`}
                         prefetch={false}
-                        className="block relative w-full aspect-[16/10] bg-neutral-100 dark:bg-neutral-900 overflow-hidden rounded-xs border border-neutral-200 dark:border-neutral-800 group"
+                        className="block relative w-full aspect-[16/10] bg-[#F2ECE1] dark:bg-[#16201C] overflow-hidden rounded-xs border border-neutral-200 dark:border-neutral-800 group"
                       >
                         <CoverImage
                           src={leadArticle.coverImage}
@@ -323,13 +323,13 @@ export default async function EditionDetailPage({ params }: Props) {
                   {secondaryArticles.map((art) => (
                     <article
                       key={art.id}
-                      className="border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0D131F] p-4 sm:p-5 rounded-xs flex flex-col justify-between space-y-3 hover:border-neutral-400 dark:hover:border-neutral-600 transition-colors"
+                      className="border border-neutral-200 dark:border-neutral-800 bg-[#F2ECE1]/80 dark:bg-[#16201C] p-4 sm:p-5 rounded-xs flex flex-col justify-between space-y-3 hover:border-neutral-400 dark:hover:border-neutral-600 transition-colors"
                     >
                       <div className="space-y-2.5">
                         <Link
                           href={`/articles/${art.slug}`}
                           prefetch={false}
-                          className="block relative w-full aspect-[16/9] bg-neutral-100 dark:bg-neutral-900 overflow-hidden rounded-xs border border-neutral-200 dark:border-neutral-800 group"
+                          className="block relative w-full aspect-[16/9] bg-[#F2ECE1] dark:bg-[#16201C] overflow-hidden rounded-xs border border-neutral-200 dark:border-neutral-800 group"
                         >
                           <CoverImage
                             src={art.coverImage}
@@ -342,7 +342,7 @@ export default async function EditionDetailPage({ params }: Props) {
                           {art.section}
                         </span>
                         <Link href={`/articles/${art.slug}`} prefetch={false} className="block group">
-                          <h3 className="text-lg font-bold font-serif leading-snug group-hover:text-[#9B1C1C] dark:group-hover:text-red-400 transition-colors line-clamp-2">
+                          <h3 className="text-lg font-bold font-serif leading-snug group-hover:text-[#9B1C1C] dark:group-hover:text-[#E06C6C] transition-colors line-clamp-2">
                             {art.title}
                           </h3>
                         </Link>
@@ -387,7 +387,7 @@ export default async function EditionDetailPage({ params }: Props) {
                           </span>
                         </div>
                         <Link href={`/articles/${art.slug}`} prefetch={false}>
-                          <h4 className="text-base sm:text-lg font-bold font-serif group-hover:text-[#9B1C1C] dark:group-hover:text-red-400 transition-colors">
+                          <h4 className="text-base sm:text-lg font-bold font-serif group-hover:text-[#9B1C1C] dark:group-hover:text-[#E06C6C] transition-colors">
                             {art.title}
                           </h4>
                         </Link>

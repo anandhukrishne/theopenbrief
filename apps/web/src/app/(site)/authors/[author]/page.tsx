@@ -139,7 +139,7 @@ export default async function AuthorProfilePage({ params }: Props) {
               {articles.map((art) => (
                 <article
                   key={art.id}
-                  className="p-5 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/40 rounded-sm space-y-3 flex flex-col justify-between"
+                  className="p-5 border border-neutral-200 dark:border-neutral-800 bg-[#F2ECE1]/70 dark:bg-[#16201C]/70 rounded-sm space-y-3 flex flex-col justify-between"
                 >
                   <div>
                     {art.coverImage && (

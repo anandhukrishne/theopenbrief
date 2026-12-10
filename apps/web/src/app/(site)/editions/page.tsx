@@ -148,12 +148,12 @@ export default async function EditionsPage() {
                 <Link
                   key={ed.id}
                   href={`/editions/${ed.slug}`}
-                  className={`group block border border-neutral-300 dark:border-neutral-800 bg-white dark:bg-[#0D131F] rounded-xs overflow-hidden transition-all duration-300 ${theme.border} hover:shadow-lg flex flex-col justify-between`}
+                  className={`group block border border-neutral-300 dark:border-neutral-800 bg-[#F2ECE1]/80 dark:bg-[#16201C] rounded-xs overflow-hidden transition-all duration-300 ${theme.border} hover:shadow-lg flex flex-col justify-between`}
                 >
                   <div>
                     {/* Cover Banner or Themed Header Block */}
                     {ed.coverImage ? (
-                      <div className="w-full aspect-[16/9] overflow-hidden bg-neutral-100 dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800">
+                      <div className="w-full aspect-[16/9] overflow-hidden bg-[#F2ECE1] dark:bg-[#16201C] border-b border-neutral-200 dark:border-neutral-800">
                         <img
                           src={ed.coverImage}
                           alt={ed.title}
@@ -161,7 +161,7 @@ export default async function EditionsPage() {
                         />
                       </div>
                     ) : (
-                      <div className="w-full h-24 bg-neutral-100 dark:bg-neutral-900/60 p-4 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
+                      <div className="w-full h-24 bg-[#F2ECE1] dark:bg-[#16201C]/60 p-4 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
                         <span className="text-2xl font-serif font-extrabold text-neutral-300 dark:text-neutral-700">
                           TOB
                         </span>
@@ -181,7 +181,7 @@ export default async function EditionsPage() {
                         </span>
                       </div>
 
-                      <h2 className="text-xl sm:text-2xl font-extrabold font-serif tracking-tight leading-snug group-hover:text-[#9B1C1C] dark:group-hover:text-red-400 transition-colors">
+                      <h2 className="text-xl sm:text-2xl font-extrabold font-serif tracking-tight leading-snug group-hover:text-[#9B1C1C] dark:group-hover:text-[#E06C6C] transition-colors">
                         {ed.title}
                       </h2>
 

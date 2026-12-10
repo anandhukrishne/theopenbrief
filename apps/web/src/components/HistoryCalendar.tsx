@@ -153,7 +153,7 @@ export default function HistoryCalendar({
               onClick={() => setSortMenuOpen((v) => !v)}
               aria-expanded={sortMenuOpen}
               aria-label="Sort entries by date"
-              className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-sans font-semibold rounded-full border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-[#9B1C1C] hover:text-[#9B1C1C] dark:hover:border-red-400 dark:hover:text-red-400 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-sans font-semibold rounded-full border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-[#9B1C1C] hover:text-[#9B1C1C] dark:hover:border-[#E06C6C] dark:hover:text-[#E06C6C] transition-colors cursor-pointer"
             >
               {/* Shawarma / Sort Menu Icon */}
               <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
@@ -165,7 +165,7 @@ export default function HistoryCalendar({
             </button>
 
             {sortMenuOpen && (
-              <div className="absolute right-0 mt-1.5 w-40 bg-white dark:bg-[#181818] border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-lg py-1 z-30 text-xs font-sans">
+              <div className="absolute right-0 mt-1.5 w-40 bg-[#F2ECE1] dark:bg-[#16201C] border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-lg py-1 z-30 text-xs font-sans">
                 <button
                   type="button"
                   onClick={() => {
@@ -199,7 +199,7 @@ export default function HistoryCalendar({
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Compact Calendar Grid (5 cols) */}
-          <div className="lg:col-span-5 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#161616] rounded-sm p-4">
+          <div className="lg:col-span-5 border border-neutral-200 dark:border-neutral-800 bg-[#F2ECE1] dark:bg-[#16201C] rounded-sm p-4">
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-neutral-200 dark:border-neutral-800">
               <h3 className="text-sm sm:text-base font-bold text-neutral-900 dark:text-neutral-100">
                 {monthLabel}
@@ -209,7 +209,7 @@ export default function HistoryCalendar({
                   type="button"
                   onClick={() => setViewMonth(new Date(year, month - 1, 1))}
                   aria-label="Previous month"
-                  className="w-7 h-7 rounded-full border border-neutral-300 dark:border-neutral-600 flex items-center justify-center text-neutral-800 dark:text-neutral-100 hover:border-[#9B1C1C] hover:text-[#9B1C1C] dark:hover:border-red-400 dark:hover:text-red-400 transition-colors cursor-pointer"
+                  className="w-7 h-7 rounded-full border border-neutral-300 dark:border-neutral-600 flex items-center justify-center text-neutral-800 dark:text-neutral-100 hover:border-[#9B1C1C] hover:text-[#9B1C1C] dark:hover:border-[#E06C6C] dark:hover:text-[#E06C6C] transition-colors cursor-pointer"
                 >
                   <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="15 18 9 12 15 6" />
@@ -220,7 +220,7 @@ export default function HistoryCalendar({
                   onClick={() => setViewMonth(new Date(year, month + 1, 1))}
                   disabled={isCurrentOrFutureMonth}
                   aria-label="Next month"
-                  className="w-7 h-7 rounded-full border border-neutral-300 dark:border-neutral-600 flex items-center justify-center text-neutral-800 dark:text-neutral-100 hover:border-[#9B1C1C] hover:text-[#9B1C1C] dark:hover:border-red-400 dark:hover:text-red-400 transition-colors cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
+                  className="w-7 h-7 rounded-full border border-neutral-300 dark:border-neutral-600 flex items-center justify-center text-neutral-800 dark:text-neutral-100 hover:border-[#9B1C1C] hover:text-[#9B1C1C] dark:hover:border-[#E06C6C] dark:hover:text-[#E06C6C] transition-colors cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
                 >
                   <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="9 18 15 12 9 6" />
@@ -296,7 +296,7 @@ export default function HistoryCalendar({
                     key={item.id}
                     type="button"
                     onClick={() => setSelectedEntry(item)}
-                    className="group relative aspect-square border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#161616] rounded-sm overflow-hidden text-left flex flex-col justify-end p-3 hover:border-[#9B1C1C] dark:hover:border-red-400 transition-colors cursor-pointer"
+                    className="group relative aspect-square border border-neutral-200 dark:border-neutral-800 bg-[#F2ECE1] dark:bg-[#16201C] rounded-sm overflow-hidden text-left flex flex-col justify-end p-3 hover:border-[#9B1C1C] dark:hover:border-[#E06C6C] transition-colors cursor-pointer"
                   >
                     {item.imageUrl ? (
                       <>
@@ -330,7 +330,7 @@ export default function HistoryCalendar({
                 <button
                   type="button"
                   onClick={() => setVisibleCount((c) => c + 6)}
-                  className="px-6 py-2.5 text-xs font-sans font-bold uppercase tracking-wider rounded-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#181818] text-neutral-800 dark:text-neutral-200 hover:border-[#9B1C1C] dark:hover:border-red-400 hover:text-[#9B1C1C] dark:hover:text-red-400 transition-colors cursor-pointer"
+                  className="px-6 py-2.5 text-xs font-sans font-bold uppercase tracking-wider rounded-full border border-neutral-300 dark:border-neutral-700 bg-[#F2ECE1] dark:bg-[#16201C] text-neutral-800 dark:text-neutral-200 hover:border-[#9B1C1C] dark:hover:border-[#E06C6C] hover:text-[#9B1C1C] dark:hover:text-[#E06C6C] transition-colors cursor-pointer"
                 >
                   Load More +
                 </button>

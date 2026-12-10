@@ -27,7 +27,7 @@ export default async function RssPage() {
         </p>
 
         {/* Feed URL Box */}
-        <div className="p-6 border border-neutral-300 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 rounded-sm mb-12 space-y-3">
+        <div className="p-6 border border-neutral-300 dark:border-neutral-800 bg-[#F2ECE1] dark:bg-[#16201C] rounded-sm mb-12 space-y-3">
           <div className="flex items-center justify-between">
             <span className="font-sans text-xs uppercase tracking-wider text-neutral-500 font-bold">
               Feed URL
@@ -41,7 +41,7 @@ export default async function RssPage() {
               View XML Feed ↗
             </a>
           </div>
-          <div className="p-3 bg-white dark:bg-black border border-neutral-200 dark:border-neutral-800 font-mono text-sm text-neutral-800 dark:text-neutral-200 select-all overflow-x-auto">
+          <div className="p-3 bg-[#FAF7F2] dark:bg-[#101714] border border-neutral-200 dark:border-neutral-800 font-mono text-sm text-neutral-800 dark:text-neutral-200 select-all overflow-x-auto">
             {feedUrl}
           </div>
           <p className="text-xs text-neutral-500 leading-relaxed">

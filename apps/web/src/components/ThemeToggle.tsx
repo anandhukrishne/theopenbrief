@@ -121,7 +121,7 @@ export default function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      className="group relative w-9 h-9 rounded-full flex items-center justify-center bg-[#1B4332] text-[#D4AF37] hover:bg-[#143326] dark:bg-[#1B2621] dark:text-[#F3EFE6] dark:hover:bg-[#24332C] transition-transform duration-200 ease-out hover:scale-105 active:scale-90 shrink-0 shadow-xs border border-[#B08938]/70 overflow-hidden"
+      className="group relative w-9 h-9 rounded-full flex items-center justify-center bg-[#1B4332] text-[#D4AF37] hover:bg-[#143326] dark:bg-white dark:text-[#1A1916] dark:hover:bg-[#FAF7F2] transition-transform duration-200 ease-out hover:scale-105 active:scale-90 shrink-0 shadow-xs border border-[#B08938]/70 overflow-hidden"
     >
       <span className="relative w-[18px] h-[18px] flex items-center justify-center">
         {/* Warm Gold 4-Point North Star (Light Mode -> switch to Dark) */}
@@ -153,7 +153,7 @@ export default function ThemeToggle() {
           strokeLinejoin="round"
           aria-hidden="true"
         >
-          <path d="M12 3c1.2 1.6 1.8 2.9 1.8 4a1.8 1.8 0 0 1-3.6 0c0-1.1.6-2.4 1.8-4Z" fill="#D4AF37" stroke="#D4AF37" />
+          <path d="M12 3c1.2 1.6 1.8 2.9 1.8 4a1.8 1.8 0 0 1-3.6 0c0-1.1.6-2.4 1.8-4Z" fill="#D97706" stroke="#B08938" />
           <rect x="8.5" y="10.5" width="7" height="9.5" rx="1" />
           <line x1="6.5" y1="20" x2="17.5" y2="20" />
         </svg>

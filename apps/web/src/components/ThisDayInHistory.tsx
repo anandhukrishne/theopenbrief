@@ -13,9 +13,9 @@ export default function ThisDayInHistory({ entry }: { entry: HistoryEntry | null
   return (
     <>
       {/* ── Compact Homepage Trigger Card (matches Top Picks aesthetic) ── */}
-      <div className="pt-3 mt-3 border-t border-neutral-200 dark:border-neutral-800 space-y-2">
-        <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-neutral-200 dark:border-neutral-800">
-          <h2 className="text-xs font-sans font-bold uppercase tracking-wider text-neutral-800 dark:text-neutral-200">
+      <div className="pt-3 mt-3 border-t border-[#B08938]/45 dark:border-[#B08938]/35 space-y-2">
+        <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#B08938]/40 dark:border-[#B08938]/30">
+          <h2 className="text-xs font-sans font-bold uppercase tracking-wider text-[#1B4332] dark:text-[#74C69D]">
             This Day in History
           </h2>
           {entry.yearLabel && (
@@ -31,7 +31,7 @@ export default function ThisDayInHistory({ entry }: { entry: HistoryEntry | null
           className="group w-full text-left flex gap-3.5 items-start py-1 cursor-pointer"
         >
           {entry.imageUrl && (
-            <div className="w-24 sm:w-28 aspect-[4/3] shrink-0 bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 overflow-hidden">
+            <div className="w-24 sm:w-28 aspect-[4/3] shrink-0 bg-[#F2ECE1] dark:bg-[#16201C] border border-[#B08938]/45 dark:border-[#B08938]/35 overflow-hidden">
               <CoverImage
                 src={entry.imageUrl}
                 alt={entry.title}

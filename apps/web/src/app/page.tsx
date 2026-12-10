@@ -9,6 +9,7 @@ import NewsletterSignup from '@/components/NewsletterSignup'
 import SectionHeroBlock from '@/components/SectionHeroBlock'
 import SectionTrioRow, { TrioPattern } from '@/components/SectionTrioRow'
 import ThisDayInHistory from '@/components/ThisDayInHistory'
+import ArticleLink from '@/components/ArticleLink'
 
 export const revalidate = 60
 
@@ -99,9 +100,9 @@ export default async function HomePage() {
       {/* ── Top Masthead Header ── */}
       <div className="border-b border-[#B08938]/40 dark:border-[#B08938]/30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-col min-[1100px]:flex-row items-center justify-between gap-2 text-xs font-sans text-neutral-600 dark:text-[#F3EFE6]/70 font-medium">
-          <div className="w-full min-[1100px]:w-1/4 flex flex-wrap items-center justify-center min-[1100px]:justify-start gap-x-2 gap-y-0.5 text-center min-[1100px]:text-left">
+          <div className="w-full min-[1100px]:w-1/4 flex items-center justify-between min-[1100px]:justify-start gap-x-2 text-left">
             <LocalDate format="masthead" />
-            <span className="text-[10px] font-bold uppercase tracking-widest text-[#1B4332] dark:text-[#74C69D]">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-[#1B4332] dark:text-[#74C69D] whitespace-nowrap">
               &bull; HOLIDAY EDITION
             </span>
           </div>
@@ -154,28 +155,27 @@ export default async function HomePage() {
 
         {/* ── Top Publication Lead: Story of the Day & Top Picks ── */}
         {heroArticle && (
-          <section className="py-3 sm:py-5 border-b border-neutral-300 dark:border-neutral-800">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10">
+          <section className="py-4 sm:py-6 border-b border-[#B08938]/50 dark:border-[#B08938]/35">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-0">
               {/* Left Side: Story of the day */}
-              <div className="lg:col-span-7 space-y-1">
+              <div className="lg:col-span-7 lg:pr-8 lg:border-r lg:border-[#B08938]/40 dark:lg:border-[#B08938]/30 space-y-1.5">
                 <div className="text-[10px] font-bold text-[#9B1C1C] dark:text-[#E06C6C] uppercase tracking-widest font-sans leading-none">
                   Story of the day
                 </div>
 
-                <Link href={`/articles/${heroArticle.slug}`} prefetch={false} className="group block">
-                  <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight group-hover:text-neutral-600 dark:group-hover:text-neutral-300 transition-colors">
+                <ArticleLink article={heroArticle} className="group block">
+                  <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight group-hover:text-[#9B1C1C] dark:group-hover:text-[#E06C6C] transition-colors">
                     {heroArticle.title}
                   </h1>
                   {heroArticle.excerpt && (
-                    <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 mt-0.5 line-clamp-2">
+                    <p className="text-sm sm:text-base text-neutral-600 dark:text-[#F3EFE6]/75 mt-1 line-clamp-2">
                       {heroArticle.excerpt}
                     </p>
                   )}
-                </Link>
+                </ArticleLink>
 
-                <Link
-                  href={`/articles/${heroArticle.slug}`}
-                  prefetch={false}
+                <ArticleLink
+                  article={heroArticle}
                   className="block relative w-full aspect-[16/9] bg-[#F2ECE1] dark:bg-[#16201C] border border-[#B08938]/50 dark:border-[#B08938]/40 overflow-hidden group"
                 >
                   <CoverImage
@@ -193,11 +193,11 @@ export default async function HomePage() {
                       outlineOffset: '-8px',
                     }}
                   />
-                </Link>
+                </ArticleLink>
               </div>
 
               {/* Right Side: Top Picks (Strictly distinct from Story of the Day) */}
-              <div className="lg:col-span-5 space-y-2">
+              <div className="lg:col-span-5 lg:pl-8 space-y-2">
                 <h2 className="text-xs font-sans font-bold uppercase tracking-wider text-[#1B4332] dark:text-[#74C69D] pb-2 border-b border-[#B08938]/50 dark:border-[#B08938]/40">
                   Top Picks of the day
                 </h2>
@@ -205,9 +205,8 @@ export default async function HomePage() {
                 <div className="divide-y divide-[#B08938]/30 dark:divide-[#B08938]/25">
                   {topPicks.map((pick, i) => (
                     <div key={pick.id || i} className="py-2.5 first:pt-1.5 last:pb-1 flex gap-3.5 items-center">
-                      <Link
-                        href={`/articles/${pick.slug}`}
-                        prefetch={false}
+                      <ArticleLink
+                        article={pick}
                         className="w-20 h-20 shrink-0 bg-[#F2ECE1] dark:bg-[#16201C] border border-[#B08938]/45 dark:border-[#B08938]/35 flex items-center justify-center overflow-hidden"
                       >
                         <CoverImage
@@ -216,14 +215,14 @@ export default async function HomePage() {
                           monogramSize="sm"
                           className="w-full h-full object-cover"
                         />
-                      </Link>
+                      </ArticleLink>
 
                       <div className="flex-1 min-w-0 space-y-0.5">
-                        <Link href={`/articles/${pick.slug}`} prefetch={false}>
+                        <ArticleLink article={pick}>
                           <h3 className="text-sm sm:text-base font-bold leading-tight line-clamp-2 hover:text-[#9B1C1C] dark:hover:text-[#E06C6C] transition-colors">
                             {pick.title}
                           </h3>
-                        </Link>
+                        </ArticleLink>
                         {pick.excerpt && (
                           <p className="text-xs text-neutral-600 dark:text-[#F3EFE6]/70 line-clamp-2 leading-tight">
                             {pick.excerpt}
@@ -235,52 +234,6 @@ export default async function HomePage() {
                 </div>
 
                 <ThisDayInHistory entry={historyEntry} />
-
-                {/* Compact Holiday Reading / Year-End Callout */}
-                <aside className="bg-[#F2ECE1] dark:bg-[#16201C] border border-[#B08938]/80 dark:border-[#B08938]/60 p-3.5 space-y-2">
-                  <div className="flex items-center justify-between gap-2 border-b border-[#B08938]/40 pb-1.5">
-                    <span className="text-[10px] font-sans font-bold uppercase tracking-widest text-[#1B4332] dark:text-[#74C69D]">
-                      Holiday Reading
-                    </span>
-                    <span className="text-[10px] font-sans font-bold uppercase tracking-widest text-[#9B1C1C] dark:text-[#E06C6C]">
-                      Year-End
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs font-sans">
-                    <Link href="/journal" className="group block">
-                      <span className="font-bold text-[#1A1916] dark:text-[#F3EFE6] group-hover:text-[#9B1C1C] dark:group-hover:text-[#E06C6C] transition-colors">
-                        OB Plus
-                      </span>
-                      <span className="block text-[11px] text-neutral-600 dark:text-[#F3EFE6]/70">
-                        Holiday retail &amp; macro essays
-                      </span>
-                    </Link>
-                    <Link href="/cinebrief" className="group block">
-                      <span className="font-bold text-[#1A1916] dark:text-[#F3EFE6] group-hover:text-[#9B1C1C] dark:group-hover:text-[#E06C6C] transition-colors">
-                        Cin&#275;Brief
-                      </span>
-                      <span className="block text-[11px] text-neutral-600 dark:text-[#F3EFE6]/70">
-                        Winter watchlist &amp; picks
-                      </span>
-                    </Link>
-                    <Link href="/explainers" className="group block">
-                      <span className="font-bold text-[#1A1916] dark:text-[#F3EFE6] group-hover:text-[#9B1C1C] dark:group-hover:text-[#E06C6C] transition-colors">
-                        TOB Explainers
-                      </span>
-                      <span className="block text-[11px] text-neutral-600 dark:text-[#F3EFE6]/70">
-                        Year-in-review deep dives
-                      </span>
-                    </Link>
-                    <Link href="/editions" className="group block">
-                      <span className="font-bold text-[#1A1916] dark:text-[#F3EFE6] group-hover:text-[#9B1C1C] dark:group-hover:text-[#E06C6C] transition-colors">
-                        Special Editions
-                      </span>
-                      <span className="block text-[11px] text-neutral-600 dark:text-[#F3EFE6]/70">
-                        Curated seasonal issues
-                      </span>
-                    </Link>
-                  </div>
-                </aside>
               </div>
             </div>
           </section>
