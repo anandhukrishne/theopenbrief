@@ -98,7 +98,7 @@ export default function SectionHeroBlock({
   const FeaturedArticleCard = (
     <article className="relative z-10 space-y-1.5">
       <Link href={`/articles/${leadArticle.slug}`} prefetch={false} className="group block space-y-1.5">
-        <div className="w-full aspect-[16/9] overflow-hidden rounded-xs bg-neutral-100 dark:bg-[#16201C] border border-neutral-200 dark:border-[#2A3832]">
+        <div className="w-full aspect-[16/9] overflow-hidden rounded-xs bg-neutral-100 dark:bg-[#16201C] border border-[#B08938]/45 dark:border-[#B08938]/35">
           <CoverImage
             src={leadArticle.coverImage}
             alt={leadArticle.title}
@@ -122,7 +122,7 @@ export default function SectionHeroBlock({
 
   const SectionHeaderAndStack = (
     <div className="space-y-4">
-      <div className="relative py-2 border-b border-neutral-200 dark:border-neutral-200 flex items-center justify-between overflow-hidden min-h-[60px]">
+      <div className="relative py-2 border-b border-[#B08938]/45 dark:border-[#B08938]/35 flex items-center justify-between overflow-hidden min-h-[60px]">
         <div className="relative z-10 flex items-center gap-3">
           <Link href={href} className="group inline-flex items-center">
             <SectionBrandHeading section={section} title={title} priority={isSectionPage} />
@@ -156,12 +156,12 @@ export default function SectionHeroBlock({
           companionArticles.map((art) => (
             <article
               key={art.id}
-              className="group flex items-start gap-4 pb-4 border-b border-neutral-200 dark:border-[#2A3832] last:border-b-0"
+              className="group flex items-start gap-4 pb-4 border-b border-[#B08938]/45 dark:border-[#B08938]/35 last:border-b-0"
             >
               <Link
                 href={`/articles/${art.slug}`}
                 prefetch={false}
-                className="w-24 sm:w-28 aspect-[4/3] shrink-0 overflow-hidden rounded-xs bg-neutral-100 dark:bg-[#16201C] border border-neutral-200 dark:border-[#2A3832] block"
+                className="w-24 sm:w-28 aspect-[4/3] shrink-0 overflow-hidden rounded-xs bg-neutral-100 dark:bg-[#16201C] border border-[#B08938]/45 dark:border-[#B08938]/35 block"
               >
                 <CoverImage
                   src={art.coverImage}
@@ -194,7 +194,7 @@ export default function SectionHeroBlock({
   )
 
   return (
-    <section className="relative py-4 sm:py-6 border-b border-neutral-200 dark:border-neutral-200">
+    <section className="relative py-4 sm:py-6 border-b border-[#B08938]/45 dark:border-[#B08938]/35">
       <div className="hidden lg:grid lg:grid-cols-12 items-start">
         {layout === 'featured-left' ? (
           <>
@@ -210,7 +210,7 @@ export default function SectionHeroBlock({
       </div>
 
       <div className="lg:hidden space-y-6">
-        <div className="relative py-2 border-b border-neutral-200 dark:border-neutral-200 flex items-center justify-between overflow-hidden min-h-[56px]">
+        <div className="relative py-2 border-b border-[#B08938]/45 dark:border-[#B08938]/35 flex items-center justify-between overflow-hidden min-h-[56px]">
           {section === 'explainers' ? (
             <>
               {!isSectionPage ? (
@@ -267,12 +267,12 @@ export default function SectionHeroBlock({
             companionArticles.map((art) => (
               <article
                 key={art.id}
-                className="group flex items-start gap-4 pb-4 border-b border-neutral-200 dark:border-[#2A3832] last:border-b-0"
+                className="group flex items-start gap-4 pb-4 border-b border-[#B08938]/45 dark:border-[#B08938]/35 last:border-b-0"
               >
                 <Link
                   href={`/articles/${art.slug}`}
                   prefetch={false}
-                  className="w-24 sm:w-28 aspect-[4/3] shrink-0 overflow-hidden rounded-xs bg-neutral-100 dark:bg-[#16201C] border border-neutral-200 dark:border-[#2A3832] block"
+                  className="w-24 sm:w-28 aspect-[4/3] shrink-0 overflow-hidden rounded-xs bg-neutral-100 dark:bg-[#16201C] border border-[#B08938]/45 dark:border-[#B08938]/35 block"
                 >
                   <CoverImage
                     src={art.coverImage}

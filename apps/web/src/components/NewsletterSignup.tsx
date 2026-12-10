@@ -152,7 +152,7 @@ export default function NewsletterSignup({ variant = 'about', className = '' }: 
               placeholder="you@example.com"
               aria-label="Email address"
               disabled={status === 'loading'}
-              className="flex-1 px-4 py-2.5 text-sm bg-[#FCFCFB] dark:bg-[#101714] border border-neutral-300 dark:border-neutral-200 rounded-full text-neutral-900 dark:text-[#F3EFE6] placeholder:text-neutral-500 dark:placeholder:text-[#F3EFE6]/45 focus:outline-none focus:border-[#9B1C1C] dark:focus:border-[#E06C6C] transition-colors disabled:opacity-60"
+              className="flex-1 px-4 py-2.5 text-sm bg-[#FAF7F2] dark:bg-[#101714] border border-neutral-300 dark:border-neutral-200 rounded-full text-neutral-900 dark:text-[#F3EFE6] placeholder:text-neutral-500 dark:placeholder:text-[#F3EFE6]/45 focus:outline-none focus:border-[#9B1C1C] dark:focus:border-[#E06C6C] transition-colors disabled:opacity-60"
             />
             <div className="relative inline-flex shrink-0">
               {confettiKey > 0 && (

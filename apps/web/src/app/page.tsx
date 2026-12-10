@@ -95,9 +95,9 @@ export default async function HomePage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FCFCFB] dark:bg-[#101714] text-neutral-900 dark:text-[#F3EFE6]">
+    <main className="min-h-screen bg-[#FAF7F2] dark:bg-[#101714] text-neutral-900 dark:text-[#F3EFE6]">
       {/* ── Top Masthead Header ── */}
-      <div className="border-b border-neutral-200 dark:border-[#2A3832]">
+      <div className="border-b border-[#B08938]/45 dark:border-[#B08938]/35">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-col min-[1100px]:flex-row items-center justify-between gap-2 text-xs font-sans text-neutral-600 dark:text-[#F3EFE6]/70 font-medium">
           <div className="w-full min-[1100px]:w-1/4 flex items-center justify-center min-[1100px]:justify-start text-center min-[1100px]:text-left">
             <LocalDate format="masthead" />
@@ -143,7 +143,7 @@ export default async function HomePage() {
 
         {/* ── Top Publication Lead: Story of the Day & Top Picks ── */}
         {heroArticle && (
-          <section className="py-4 sm:py-6 border-b border-neutral-200 dark:border-neutral-200">
+          <section className="py-4 sm:py-6 border-b border-[#B08938]/45 dark:border-[#B08938]/35">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-0">
               {/* Left Side: Story of the day */}
               <div className="lg:col-span-7 lg:pr-8 lg:border-r lg:border-neutral-200 dark:lg:border-[#2A3832] space-y-1.5">
@@ -165,7 +165,7 @@ export default async function HomePage() {
                 <Link
                   href={`/articles/${heroArticle.slug}`}
                   prefetch={false}
-                  className="block relative w-full aspect-[16/9] bg-neutral-100 dark:bg-[#16201C] border border-neutral-200 dark:border-[#2A3832] overflow-hidden group"
+                  className="block relative w-full aspect-[16/9] bg-neutral-100 dark:bg-[#16201C] border border-[#B08938]/45 dark:border-[#B08938]/35 overflow-hidden group"
                 >
                   <CoverImage
                     src={heroArticle.coverImage}
@@ -178,7 +178,7 @@ export default async function HomePage() {
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 z-10"
                     style={{
-                      outline: '1px solid rgba(27, 67, 50, 0.28)',
+                      outline: '1px solid rgba(176, 137, 56, 0.45)',
                       outlineOffset: '-8px',
                     }}
                   />
@@ -187,17 +187,17 @@ export default async function HomePage() {
 
               {/* Right Side: Top Picks (Strictly distinct from Story of the Day) */}
               <div className="lg:col-span-5 lg:pl-8 space-y-2">
-                <h2 className="text-xs font-sans font-bold uppercase tracking-wider text-[#1B4332] dark:text-[#74C69D] pb-2 border-b border-neutral-200 dark:border-neutral-200">
+                <h2 className="text-xs font-sans font-bold uppercase tracking-wider text-[#1B4332] dark:text-[#74C69D] pb-2 border-b border-[#B08938]/45 dark:border-[#B08938]/35">
                   Top Picks of the day
                 </h2>
 
-                <div className="divide-y divide-neutral-200 dark:divide-[#2A3832]">
+                <div className="divide-y divide-[#B08938]/30 dark:divide-[#B08938]/25">
                   {topPicks.map((pick, i) => (
                     <div key={pick.id || i} className="py-2.5 first:pt-1.5 last:pb-1 flex gap-3.5 items-center">
                       <Link
                         href={`/articles/${pick.slug}`}
                         prefetch={false}
-                        className="w-20 h-20 shrink-0 bg-neutral-100 dark:bg-[#16201C] border border-neutral-200 dark:border-[#2A3832] flex items-center justify-center overflow-hidden"
+                        className="w-20 h-20 shrink-0 bg-neutral-100 dark:bg-[#16201C] border border-[#B08938]/45 dark:border-[#B08938]/35 flex items-center justify-center overflow-hidden"
                       >
                         <CoverImage
                           src={pick.coverImage}

@@ -23,7 +23,7 @@ export default function SectionTrioRow({ articles, pattern, className = '' }: Se
   const BigCard = ({ article }: { article: Article }) => (
     <article className="group space-y-2">
       <Link href={`/articles/${article.slug}`} className="block space-y-2">
-        <div className="w-full aspect-[16/9] overflow-hidden bg-neutral-100 dark:bg-[#16201C] border border-neutral-200 dark:border-[#2A3832]">
+        <div className="w-full aspect-[16/9] overflow-hidden bg-neutral-100 dark:bg-[#16201C] border border-[#B08938]/45 dark:border-[#B08938]/35">
           <CoverImage
             src={article.coverImage}
             alt={article.title}
@@ -46,7 +46,7 @@ export default function SectionTrioRow({ articles, pattern, className = '' }: Se
 
   // ── Small Article Card Component (Broadsheet column style) ──
   const SmallCard = ({ article }: { article: Article }) => (
-    <article className="group flex flex-col justify-between p-4 sm:p-5 bg-white dark:bg-[#16201C]/65 border border-neutral-200 dark:border-[#2A3832] hover:border-neutral-300 dark:hover:border-[#3D5248] transition-colors h-full">
+    <article className="group flex flex-col justify-between p-4 sm:p-5 bg-white dark:bg-[#16201C]/65 border border-[#B08938]/45 dark:border-[#B08938]/35 hover:border-neutral-300 dark:hover:border-[#3D5248] transition-colors h-full">
       <div className="space-y-1.5">
         <span className="text-[10px] font-sans uppercase tracking-wider font-bold text-[#9B1C1C] dark:text-[#E06C6C] block">
           {getSectionLabel(article.section)}
@@ -66,7 +66,7 @@ export default function SectionTrioRow({ articles, pattern, className = '' }: Se
   )
 
   return (
-    <div className={`py-6 sm:py-8 border-b border-neutral-200 dark:border-[#2A3832] ${className}`}>
+    <div className={`py-6 sm:py-8 border-b border-[#B08938]/45 dark:border-[#B08938]/35 ${className}`}>
       {/* Pattern 1: [big] [small] [small] */}
       {pattern === 'big-left' && (
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">

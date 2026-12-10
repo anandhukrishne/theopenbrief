@@ -35,8 +35,8 @@ export default function HomeNav() {
   }, [open])
 
   return (
-    <nav className="relative border-y-2 border-[#1B4332] dark:border-[#2D6A4F] py-[2px] bg-[#FCFCFB] dark:bg-[#101714] select-none">
-      <div className="border-y border-neutral-300 dark:border-neutral-300">
+    <nav className="relative border-y-2 border-[#1B4332] dark:border-[#2D6A4F] py-[2px] bg-[#FAF7F2] dark:bg-[#101714] select-none">
+      <div className="border-y border-[#B08938]/75 dark:border-[#B08938]/55">
       {/* Desktop nav (>= 1100px) */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-center gap-4 text-xs sm:text-sm font-bold tracking-wider uppercase text-neutral-900 dark:text-[#F3EFE6]">
         <div className="hidden min-[1100px]:flex items-center gap-2 sm:gap-3">
@@ -83,7 +83,7 @@ export default function HomeNav() {
 
           {/* Compact Rounded Popover Menu */}
           {open && (
-            <div className="absolute left-0 top-full mt-2 w-56 rounded-2xl border border-neutral-300 dark:border-neutral-200 bg-[#FCFCFB] dark:bg-[#141D19] shadow-xl p-1.5 z-40 flex flex-col gap-0.5 text-left">
+            <div className="absolute left-0 top-full mt-2 w-56 rounded-2xl border border-neutral-300 dark:border-neutral-200 bg-[#FAF7F2] dark:bg-[#141D19] shadow-xl p-1.5 z-40 flex flex-col gap-0.5 text-left">
               <Link
                 href="/"
                 onClick={() => setOpen(false)}

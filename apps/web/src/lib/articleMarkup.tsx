@@ -92,7 +92,7 @@ export function renderMarkdownContent(rawContent: string) {
         const imgUrl = match[2]
         return (
           <figure key={blockIndex} className="my-8 w-full">
-            <div className="overflow-hidden rounded-sm border border-neutral-200 dark:border-[#2A3832]">
+            <div className="overflow-hidden rounded-sm border border-[#B08938]/45 dark:border-[#B08938]/35">
               <img src={imgUrl} alt={caption || 'Article image'} className="w-full h-auto object-cover" />
             </div>
             {caption && (

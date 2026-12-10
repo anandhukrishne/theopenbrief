@@ -95,8 +95,8 @@ export default function SiteHeader() {
   }, [activeSection])
 
   return (
-    <header className="sticky top-0 z-30 border-y-2 border-[#1B4332] dark:border-[#2D6A4F] py-[2px] bg-[#FCFCFB]/95 dark:bg-[#101714]/95 backdrop-blur select-none">
-      <div className="border-y border-neutral-300 dark:border-[#2A3832]">
+    <header className="sticky top-0 z-30 border-y-2 border-[#1B4332] dark:border-[#2D6A4F] py-[2px] bg-[#FAF7F2]/95 dark:bg-[#101714]/95 backdrop-blur select-none">
+      <div className="border-y border-[#B08938]/70 dark:border-[#B08938]/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
         {/* Mobile/Tablet Left Hamburger (< 1100px) */}
         <div ref={mobileMenuRef} className="min-[1100px]:hidden relative flex items-center">
@@ -128,7 +128,7 @@ export default function SiteHeader() {
 
           {/* Compact Rounded Popover Menu */}
           {open && (
-            <div className="absolute left-0 top-full mt-2 w-56 rounded-2xl border border-neutral-200 dark:border-[#2A3832] bg-white dark:bg-[#141D19] shadow-xl p-1.5 z-40 flex flex-col gap-0.5">
+            <div className="absolute left-0 top-full mt-2 w-56 rounded-2xl border border-[#B08938]/45 dark:border-[#B08938]/35 bg-white dark:bg-[#141D19] shadow-xl p-1.5 z-40 flex flex-col gap-0.5">
               <Link
                 href="/"
                 onClick={() => setOpen(false)}

@@ -106,9 +106,9 @@ export default async function ArticlePage({ params }: Props) {
   const authorSlug = getAuthorSlug(article.authorName)
 
   return (
-    <main className="min-h-screen bg-[#FCFCFB] dark:bg-[#101714] text-neutral-900 dark:text-[#F3EFE6] transition-colors">
+    <main className="min-h-screen bg-[#FAF7F2] dark:bg-[#101714] text-neutral-900 dark:text-[#F3EFE6] transition-colors">
       {/* ── Top Reading Bar: Back Link Left, Logo Center, Section + Theme Right ── */}
-      <header className="border-b border-neutral-200 dark:border-neutral-800 py-3 px-4 sm:px-6 sticky top-0 bg-[#FCFCFB]/95 dark:bg-[#101714]/95 backdrop-blur z-30">
+      <header className="border-b border-neutral-200 dark:border-neutral-800 py-3 px-4 sm:px-6 sticky top-0 bg-[#FAF7F2]/95 dark:bg-[#101714]/95 backdrop-blur z-30">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           {/* Left: Back link */}
           <Link

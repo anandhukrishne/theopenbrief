@@ -111,7 +111,7 @@ export default async function EditionsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FCFCFB] dark:bg-[#101714] text-neutral-900 dark:text-[#F3EFE6] transition-colors">
+    <main className="min-h-screen bg-[#FAF7F2] dark:bg-[#101714] text-neutral-900 dark:text-[#F3EFE6] transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-10">
         {/* Masthead Banner */}
         <div className="pb-6 border-b-2 border-neutral-900 dark:border-neutral-100 flex flex-col sm:flex-row sm:items-end justify-between gap-4">

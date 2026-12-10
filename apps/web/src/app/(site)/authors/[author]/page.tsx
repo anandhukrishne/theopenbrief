@@ -75,7 +75,7 @@ export default async function AuthorProfilePage({ params }: Props) {
     .toUpperCase() || 'TOB'
 
   return (
-    <main className="min-h-screen bg-[#FCFCFB] dark:bg-[#101714] text-neutral-900 dark:text-[#F3EFE6] transition-colors">
+    <main className="min-h-screen bg-[#FAF7F2] dark:bg-[#101714] text-neutral-900 dark:text-[#F3EFE6] transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
         {/* Author Header Banner (Editorial Unboxed Style) */}
         <div className="mb-14 pb-8 border-b border-neutral-300 dark:border-neutral-800">

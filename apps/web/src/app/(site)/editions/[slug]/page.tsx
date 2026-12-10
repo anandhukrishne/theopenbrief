@@ -135,7 +135,7 @@ export default async function EditionDetailPage({ params }: Props) {
   })
 
   return (
-    <main className={`min-h-screen bg-[#FCFCFB] dark:bg-[#101714] text-neutral-900 dark:text-[#F3EFE6] transition-colors`}>
+    <main className={`min-h-screen bg-[#FAF7F2] dark:bg-[#101714] text-neutral-900 dark:text-[#F3EFE6] transition-colors`}>
       {/* Thematic Top Background Glow */}
       <div className={`w-full bg-gradient-to-b ${theme.bgGradient} pt-6 pb-12 sm:pb-16 px-4 sm:px-6 border-b border-neutral-200 dark:border-neutral-800`}>
         <div className="max-w-7xl mx-auto space-y-8">

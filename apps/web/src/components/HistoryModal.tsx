@@ -40,10 +40,10 @@ export default function HistoryModal({ entry, onClose }: HistoryModalProps) {
     >
       <article
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-7xl h-full max-h-screen flex flex-col bg-[#FCFCFB] dark:bg-[#101714] text-neutral-900 dark:text-[#F3EFE6] border-x border-neutral-200 dark:border-neutral-200 shadow-2xl"
+        className="w-full max-w-7xl h-full max-h-screen flex flex-col bg-[#FAF7F2] dark:bg-[#101714] text-neutral-900 dark:text-[#F3EFE6] border-x border-[#B08938]/50 dark:border-[#B08938]/40 shadow-2xl"
       >
         {/* Fixed Modal Header */}
-        <div className="shrink-0 flex items-center justify-between gap-2 sm:gap-4 px-3.5 sm:px-8 py-2.5 sm:py-3.5 border-b border-neutral-200 dark:border-neutral-200 bg-[#FCFCFB] dark:bg-[#101714] z-30">
+        <div className="shrink-0 flex items-center justify-between gap-2 sm:gap-4 px-3.5 sm:px-8 py-2.5 sm:py-3.5 border-b border-[#B08938]/45 dark:border-[#B08938]/35 bg-[#FAF7F2] dark:bg-[#101714] z-30">
           <div className="flex items-center gap-1.5 sm:gap-2 font-sans text-[10px] sm:text-xs uppercase tracking-wider font-bold text-[#9B1C1C] dark:text-[#E06C6C] min-w-0 whitespace-nowrap truncate">
             <span className="truncate">This Day in History</span>
             {entry.yearLabel && (
