@@ -35,26 +35,10 @@
   }
 }
 
-/* Circular Wave View Transition for Dark Mode Toggle */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-::view-transition-old(root) {
-  z-index: 1;
-}
-
-::view-transition-new(root) {
-  z-index: 9999;
-  will-change: clip-path;
-}
-
-html.theme-transitioning *,
-html.theme-transitioning *::before,
-html.theme-transitioning *::after {
-  transition: none !important;
+/* Smooth cross-device color fade during theme toggle (no View Transition tearing) */
+html.theme-switching,
+html.theme-switching * {
+  transition: background-color 280ms ease, color 280ms ease, border-color 280ms ease !important;
 }
 
 @keyframes tob-confetti-burst {

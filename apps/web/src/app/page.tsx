@@ -107,12 +107,12 @@ export default async function HomePage() {
               <img
                 src="/logo.png"
                 alt="TheOpenBrief.app"
-                className="h-8 sm:h-9 w-auto object-contain dark:hidden"
+                className="h-11 sm:h-14 w-auto object-contain dark:hidden"
               />
               <img
                 src="/logo-white.png"
                 alt="TheOpenBrief.app"
-                className="h-8 sm:h-9 w-auto object-contain hidden dark:block"
+                className="h-11 sm:h-14 w-auto object-contain hidden dark:block"
               />
             </Link>
           </div>

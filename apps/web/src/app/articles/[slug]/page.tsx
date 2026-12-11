@@ -123,12 +123,12 @@ export default async function ArticlePage({ params }: Props) {
             <img
               src="/logo.png"
               alt="TheOpenBrief.app"
-              className="h-6 w-auto object-contain dark:hidden"
+              className="h-8 sm:h-9 w-auto object-contain dark:hidden"
             />
             <img
               src="/logo-white.png"
               alt="TheOpenBrief.app"
-              className="h-6 w-auto object-contain hidden dark:block"
+              className="h-8 sm:h-9 w-auto object-contain hidden dark:block"
             />
           </Link>
 

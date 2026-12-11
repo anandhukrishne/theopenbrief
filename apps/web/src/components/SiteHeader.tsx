@@ -167,7 +167,7 @@ export default function SiteHeader() {
             loading="eager"
             decoding="async"
             fetchPriority="high"
-            className="h-7 sm:h-8 w-auto object-contain dark:hidden"
+            className="h-9 sm:h-11 w-auto object-contain dark:hidden"
           />
           <img
             src="/logo-white.png"
@@ -177,7 +177,7 @@ export default function SiteHeader() {
             loading="eager"
             decoding="async"
             fetchPriority="high"
-            className="h-7 sm:h-8 w-auto object-contain hidden dark:block"
+            className="h-9 sm:h-11 w-auto object-contain hidden dark:block"
           />
         </Link>
 

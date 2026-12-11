@@ -59,12 +59,12 @@ export default async function SectionPageView({
                 <img
                   src={SECTION_LOGOS[section].light}
                   alt={SECTION_LOGOS[section].alt}
-                  className="h-7 sm:h-8 w-auto object-contain dark:hidden"
+                  className="h-9 sm:h-11 w-auto object-contain dark:hidden"
                 />
                 <img
                   src={SECTION_LOGOS[section].dark}
                   alt={SECTION_LOGOS[section].alt}
-                  className="h-7 sm:h-8 w-auto object-contain hidden dark:block"
+                  className="h-9 sm:h-11 w-auto object-contain hidden dark:block"
                 />
               </div>
             ) : (

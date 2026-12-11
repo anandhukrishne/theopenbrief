@@ -59,7 +59,7 @@ function SectionBrandHeading({
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"
           fetchPriority={priority ? 'high' : 'auto'}
-          className="h-7 sm:h-9 w-auto object-contain dark:hidden"
+          className="h-9 sm:h-12 w-auto object-contain dark:hidden"
         />
         <img
           src={logo.dark}
@@ -69,7 +69,7 @@ function SectionBrandHeading({
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"
           fetchPriority={priority ? 'high' : 'auto'}
-          className="h-7 sm:h-9 w-auto object-contain hidden dark:block"
+          className="h-9 sm:h-12 w-auto object-contain hidden dark:block"
         />
       </>
     )
