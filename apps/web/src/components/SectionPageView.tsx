@@ -1,6 +1,7 @@
 import { fetchArticles } from '@/lib/api'
 import SectionHeroBlock from '@/components/SectionHeroBlock'
 import SectionArticleFeed from '@/components/SectionArticleFeed'
+import { assetUrl } from '@/lib/assets'
 
 const SECTION_LOGOS: Record<string, { light: string; dark: string; alt: string }> = {
   journal: {
@@ -57,12 +58,12 @@ export default async function SectionPageView({
             {SECTION_LOGOS[section] ? (
               <div className="flex justify-center mb-3">
                 <img
-                  src={SECTION_LOGOS[section].light}
+                  src={assetUrl(SECTION_LOGOS[section].light)}
                   alt={SECTION_LOGOS[section].alt}
                   className="h-9 sm:h-11 w-auto object-contain dark:hidden"
                 />
                 <img
-                  src={SECTION_LOGOS[section].dark}
+                  src={assetUrl(SECTION_LOGOS[section].dark)}
                   alt={SECTION_LOGOS[section].alt}
                   className="h-9 sm:h-11 w-auto object-contain hidden dark:block"
                 />

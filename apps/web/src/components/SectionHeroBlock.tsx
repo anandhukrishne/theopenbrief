@@ -3,6 +3,7 @@ import { Article } from '@/lib/api'
 import { getAuthorSlug } from '@/lib/utils'
 import CoverImage from '@/components/CoverImage'
 import SectionWatermark from '@/components/SectionWatermark'
+import { assetUrl } from '@/lib/assets'
 
 interface SectionHeroBlockProps {
   section: 'explainers' | 'journal' | 'tech' | 'cinebrief' | 'general' | string
@@ -52,7 +53,7 @@ function SectionBrandHeading({
     return (
       <>
         <img
-          src={logo.light}
+          src={assetUrl(logo.light)}
           alt={logo.alt}
           width={180}
           height={36}
@@ -62,7 +63,7 @@ function SectionBrandHeading({
           className="h-9 sm:h-12 w-auto object-contain dark:hidden"
         />
         <img
-          src={logo.dark}
+          src={assetUrl(logo.dark)}
           alt={logo.alt}
           width={180}
           height={36}
@@ -98,12 +99,20 @@ export default function SectionHeroBlock({
   const FeaturedArticleCard = (
     <article className="relative z-10 space-y-1.5">
       <Link href={`/articles/${leadArticle.slug}`} prefetch={false} className="group block space-y-1.5">
-        <div className="w-full aspect-[16/9] overflow-hidden rounded-xs bg-neutral-100 dark:bg-[#16201C] border border-[#B08938]/45 dark:border-[#B08938]/35">
+        <div className="relative w-full aspect-[16/9] overflow-hidden rounded-xs bg-neutral-100 dark:bg-[#16201C] border border-[#B08938]/50 dark:border-[#B08938]/40">
           <CoverImage
             src={leadArticle.coverImage}
             alt={leadArticle.title}
             monogramSize="lg"
             className="w-full h-full object-cover group-hover:scale-[1.01] transition-transform duration-300"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-10"
+            style={{
+              outline: '1px solid rgba(176, 137, 56, 0.45)',
+              outlineOffset: '-8px',
+            }}
           />
         </div>
 

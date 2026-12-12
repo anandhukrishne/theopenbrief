@@ -1,11 +1,10 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 export default function ThemeToggle() {
   const [mounted, setMounted] = useState(false)
   const [isDark, setIsDark] = useState(false)
-  const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
     setMounted(true)
@@ -17,8 +16,10 @@ export default function ThemeToggle() {
       setIsDark(nextDark)
       if (nextDark) {
         document.documentElement.classList.add('dark')
+        document.documentElement.style.colorScheme = 'dark'
       } else {
         document.documentElement.classList.remove('dark')
+        document.documentElement.style.colorScheme = 'light'
       }
     }
 
@@ -29,8 +30,10 @@ export default function ThemeToggle() {
         setIsDark(e.matches)
         if (e.matches) {
           document.documentElement.classList.add('dark')
+          document.documentElement.style.colorScheme = 'dark'
         } else {
           document.documentElement.classList.remove('dark')
+          document.documentElement.style.colorScheme = 'light'
         }
       }
     }
@@ -38,36 +41,19 @@ export default function ThemeToggle() {
     mediaQuery.addEventListener('change', handleSystemChange)
     return () => {
       mediaQuery.removeEventListener('change', handleSystemChange)
-      if (transitionTimerRef.current) {
-        clearTimeout(transitionTimerRef.current)
-      }
     }
   }, [])
 
   const toggleTheme = () => {
     const nextDark = !isDark
-
-    if (transitionTimerRef.current) {
-      clearTimeout(transitionTimerRef.current)
-    }
-
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    if (!prefersReducedMotion) {
-      document.documentElement.classList.add('theme-switching')
-      transitionTimerRef.current = setTimeout(() => {
-        document.documentElement.classList.remove('theme-switching')
-      }, 300)
-    }
-
     setIsDark(nextDark)
     if (nextDark) {
       document.documentElement.classList.add('dark')
+      document.documentElement.style.colorScheme = 'dark'
       localStorage.setItem('tob-theme', 'dark')
     } else {
       document.documentElement.classList.remove('dark')
+      document.documentElement.style.colorScheme = 'light'
       localStorage.setItem('tob-theme', 'light')
     }
   }
@@ -85,18 +71,19 @@ export default function ThemeToggle() {
       className="group relative w-9 h-9 rounded-full flex items-center justify-center bg-[#1B4332] text-[#D4AF37] hover:bg-[#143326] dark:bg-white dark:text-[#D97706] dark:hover:bg-[#FAF7F2] transition-transform duration-200 ease-out hover:scale-105 active:scale-90 shrink-0 shadow-xs border border-[#B08938]/70 overflow-hidden cursor-pointer"
     >
       <span className="relative w-[18px] h-[18px] flex items-center justify-center">
-        {/* Warm Gold 5-Point Star (Light Mode -> switch to Dark) */}
+        {/* Warm Gold Christmas Tree (Light Mode -> switch to Dark) */}
         <svg
-          className={`w-[18px] h-[18px] absolute transition-all duration-300 ease-out ${
+          className={`w-[19px] h-[19px] absolute transition-all duration-300 ease-out ${
             isDark
               ? 'opacity-0 scale-50 -rotate-45'
               : 'opacity-100 scale-100 rotate-0 group-hover:scale-110'
           }`}
           viewBox="0 0 24 24"
-          fill="currentColor"
+          fill="none"
           aria-hidden="true"
         >
-          <path d="M12 2.2l2.92 6.08 6.7.92-4.88 4.68 1.2 6.66L12 17.34l-5.94 3.2 1.2-6.66L2.38 9.2l6.7-.92L12 2.2z" />
+          <path d="M12 2L16.5 8.5H13.8L18 14H14.5L19 19.5H5L9.5 14H6L10.2 8.5H7.5L12 2Z" fill="currentColor" />
+          <rect x="10.7" y="19.5" width="2.6" height="2.7" rx="0.6" fill="currentColor" opacity="0.9" />
         </svg>
 
         {/* Warm Sun Icon (Dark Mode -> switch to Light) */}

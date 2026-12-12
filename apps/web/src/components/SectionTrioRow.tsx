@@ -23,12 +23,20 @@ export default function SectionTrioRow({ articles, pattern, className = '' }: Se
   const BigCard = ({ article }: { article: Article }) => (
     <article className="group space-y-2">
       <Link href={`/articles/${article.slug}`} className="block space-y-2">
-        <div className="w-full aspect-[16/9] overflow-hidden bg-neutral-100 dark:bg-[#16201C] border border-[#B08938]/45 dark:border-[#B08938]/35">
+        <div className="relative w-full aspect-[16/9] overflow-hidden bg-neutral-100 dark:bg-[#16201C] border border-[#B08938]/50 dark:border-[#B08938]/40">
           <CoverImage
             src={article.coverImage}
             alt={article.title}
             monogramSize="md"
             className="w-full h-full object-cover group-hover:scale-[1.01] transition-transform duration-300"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-10"
+            style={{
+              outline: '1px solid rgba(176, 137, 56, 0.45)',
+              outlineOffset: '-8px',
+            }}
           />
         </div>
         <h3 className="text-lg sm:text-xl font-extrabold leading-snug tracking-tight text-neutral-900 dark:text-[#F3EFE6] group-hover:text-[#9B1C1C] dark:group-hover:text-[#E06C6C] transition-colors">
@@ -46,7 +54,7 @@ export default function SectionTrioRow({ articles, pattern, className = '' }: Se
 
   // ── Small Article Card Component (Broadsheet column style) ──
   const SmallCard = ({ article }: { article: Article }) => (
-    <article className="group flex flex-col justify-between p-4 sm:p-5 bg-white dark:bg-[#16201C]/65 border border-[#B08938]/45 dark:border-[#B08938]/35 hover:border-neutral-300 dark:hover:border-[#3D5248] transition-colors h-full">
+    <article className="group flex flex-col justify-between p-4 sm:p-5 bg-white dark:bg-[#16201C]/65 border border-[#B08938]/45 dark:border-[#B08938]/35 hover:border-[#9B1C1C]/60 dark:hover:border-[#E06C6C]/60 transition-colors h-full">
       <div className="space-y-1.5">
         <span className="text-[10px] font-sans uppercase tracking-wider font-bold text-[#9B1C1C] dark:text-[#E06C6C] block">
           {getSectionLabel(article.section)}

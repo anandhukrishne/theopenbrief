@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import ThemeToggle from '@/components/ThemeToggle'
+import { assetUrl } from '@/lib/assets'
 
 const NAV_LINKS = [
   { label: 'OPENBRIEF PLUS', href: '/journal', section: 'journal' },
@@ -160,7 +161,7 @@ export default function SiteHeader() {
         {/* Brand Logo: centered on mobile, left-aligned on desktop */}
         <Link href="/" className="shrink-0 flex items-center">
           <img
-            src="/logo.png"
+            src={assetUrl('/logo.png')}
             alt="TheOpenBrief.app"
             width={180}
             height={32}
@@ -170,7 +171,7 @@ export default function SiteHeader() {
             className="h-9 sm:h-11 w-auto object-contain dark:hidden"
           />
           <img
-            src="/logo-white.png"
+            src={assetUrl('/logo-white.png')}
             alt="TheOpenBrief.app"
             width={180}
             height={32}

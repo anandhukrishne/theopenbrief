@@ -9,6 +9,7 @@ import CoverImage from '@/components/CoverImage'
 import LocalDate from '@/components/LocalDate'
 import { getAuthorSlug, getSectionLabel } from '@/lib/utils'
 import { renderCaption, renderHistoryBody } from '@/lib/historyMarkup'
+import { assetUrl } from '@/lib/assets'
 
 export const revalidate = 60
 
@@ -57,8 +58,8 @@ export default async function HistorySlugPage({ params }: Props) {
           </Link>
 
           <Link href="/" className="flex items-center shrink-0">
-            <img src="/logo.png" alt="TheOpenBrief.app" className="h-8 sm:h-9 w-auto object-contain dark:hidden" />
-            <img src="/logo-white.png" alt="TheOpenBrief.app" className="h-8 sm:h-9 w-auto object-contain hidden dark:block" />
+            <img src={assetUrl('/logo.png')} alt="TheOpenBrief.app" className="h-8 sm:h-9 w-auto object-contain dark:hidden" />
+            <img src={assetUrl('/logo-white.png')} alt="TheOpenBrief.app" className="h-8 sm:h-9 w-auto object-contain hidden dark:block" />
           </Link>
 
           <div className="flex items-center gap-3 shrink-0">

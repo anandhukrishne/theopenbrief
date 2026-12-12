@@ -9,6 +9,7 @@ import NewsletterSignup from '@/components/NewsletterSignup'
 import SectionHeroBlock from '@/components/SectionHeroBlock'
 import SectionTrioRow, { TrioPattern } from '@/components/SectionTrioRow'
 import ThisDayInHistory from '@/components/ThisDayInHistory'
+import { assetUrl } from '@/lib/assets'
 
 export const revalidate = 60
 
@@ -105,12 +106,12 @@ export default async function HomePage() {
           <div className="w-full min-[1100px]:w-2/4 flex items-center justify-center px-6 py-1">
             <Link href="/" className="inline-flex items-center py-1">
               <img
-                src="/logo.png"
+                src={assetUrl('/logo.png')}
                 alt="TheOpenBrief.app"
                 className="h-11 sm:h-14 w-auto object-contain dark:hidden"
               />
               <img
-                src="/logo-white.png"
+                src={assetUrl('/logo-white.png')}
                 alt="TheOpenBrief.app"
                 className="h-11 sm:h-14 w-auto object-contain hidden dark:block"
               />

@@ -9,6 +9,7 @@ import LocalDate from '@/components/LocalDate'
 import NewsletterSignup from '@/components/NewsletterSignup'
 import ShareButton from '@/components/ShareButton'
 import { renderMarkdownContent } from '@/lib/articleMarkup'
+import { assetUrl } from '@/lib/assets'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -121,12 +122,12 @@ export default async function ArticlePage({ params }: Props) {
           {/* Center: Brand Logo */}
           <Link href="/" className="flex items-center shrink-0">
             <img
-              src="/logo.png"
+              src={assetUrl('/logo.png')}
               alt="TheOpenBrief.app"
               className="h-8 sm:h-9 w-auto object-contain dark:hidden"
             />
             <img
-              src="/logo-white.png"
+              src={assetUrl('/logo-white.png')}
               alt="TheOpenBrief.app"
               className="h-8 sm:h-9 w-auto object-contain hidden dark:block"
             />
@@ -220,13 +221,21 @@ export default async function ArticlePage({ params }: Props) {
             {/* Cover Image & Caption */}
             {article.coverImage && (
               <figure className="mb-4 w-full">
-                <div className="aspect-[16/9] w-full overflow-hidden rounded-sm border border-neutral-200 dark:border-neutral-800">
+                <div className="relative aspect-[16/9] w-full overflow-hidden rounded-sm border border-[#B08938]/50 dark:border-[#B08938]/40">
                   <CoverImage
                     src={article.coverImage}
                     alt={article.title}
                     monogramSize="lg"
                     priority
                     className="w-full h-full object-cover"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-10"
+                    style={{
+                      outline: '1px solid rgba(176, 137, 56, 0.45)',
+                      outlineOffset: '-8px',
+                    }}
                   />
                 </div>
                 {article.coverImageCaption && (

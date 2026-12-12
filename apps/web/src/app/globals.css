@@ -35,10 +35,18 @@
   }
 }
 
-/* Smooth cross-device color fade during theme toggle (no View Transition tearing) */
-html.theme-switching,
-html.theme-switching * {
-  transition: background-color 280ms ease, color 280ms ease, border-color 280ms ease !important;
+/* Smooth, consistent color fade across theme changes (no temporary class removal snap) */
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  main,
+  header,
+  nav,
+  footer,
+  section,
+  article,
+  aside {
+    transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+  }
 }
 
 @keyframes tob-confetti-burst {

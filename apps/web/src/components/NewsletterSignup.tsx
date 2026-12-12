@@ -179,7 +179,7 @@ export default function NewsletterSignup({ variant = 'about', className = '' }: 
               <button
                 type="submit"
                 disabled={status === 'loading'}
-                className="w-full sm:w-auto px-6 py-2.5 text-xs font-sans font-bold uppercase tracking-wider rounded-full bg-[#262522] text-[#FAF7F2] dark:bg-[#EDE9DF] dark:text-[#1E1D1B] hover:bg-[#9B1C1C] dark:hover:bg-[#9B1C1C] dark:hover:text-white active:scale-95 transition-all disabled:opacity-60 shadow-xs"
+                className="w-full sm:w-auto px-6 py-2.5 text-xs font-sans font-bold uppercase tracking-wider rounded-full bg-[#1B4332] text-[#F3EFE6] dark:bg-[#2D6A4F] dark:text-[#F3EFE6] hover:bg-[#9B1C1C] dark:hover:bg-[#9B1C1C] dark:hover:text-white active:scale-95 transition-all disabled:opacity-60 shadow-xs"
               >
                 {status === 'loading' ? 'Subscribing...' : 'Subscribe'}
               </button>
