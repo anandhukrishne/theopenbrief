@@ -6,6 +6,7 @@ import WebPUploader from '@/components/WebPUploader'
 import ThemeToggle from '@/components/ThemeToggle'
 import { supabaseClient } from '@/lib/supabaseClient'
 import { canDirectPublish, canReviewAuthor } from '@/lib/permissions'
+import { compressImageToDataUrlWebP } from '@/lib/imageCompressor'
 
 type RoleType = 'editor' | 'sub-editor' | 'writer'
 type DeskTrackType = 'humanities' | 'tech' | 'general'
@@ -69,6 +70,8 @@ interface StaffMember {
 export default function Dashboard() {
   const router = useRouter()
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const inlineImageInputRef = useRef<HTMLInputElement>(null)
+  const [uploadingInlineImage, setUploadingInlineImage] = useState(false)
 
   // User Profile & Role
   const [profile, setProfile] = useState<UserProfile | null>(null)
@@ -748,6 +751,112 @@ export default function Dashboard() {
     } else {
       apply()
     }
+  }
+
+  // Parse content into blank-line-separated blocks for inline image attachment controls
+  const splitContentBlocks = (text: string) =>
+    text
+      .replace(/\r\n/g, '\n')
+      .replace(/\r/g, '\n')
+      .split(/\n{2,}/)
+      .map((b) => b.trim())
+      .filter(Boolean)
+
+  const inlineImages = (() => {
+    const blocks = splitContentBlocks(content)
+    const results: { blockIndex: number; caption: string; url: string; totalBlocks: number }[] = []
+    blocks.forEach((block, idx) => {
+      const m = block.match(/^!\[(.*?)\]\((.*?)\)$/)
+      if (m) {
+        results.push({ blockIndex: idx, caption: m[1], url: m[2], totalBlocks: blocks.length })
+      }
+    })
+    return results
+  })()
+
+  const handleInlineImageSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+
+    setUploadingInlineImage(true)
+    setMessage(null)
+    try {
+      const { dataUrl } = await compressImageToDataUrlWebP(file, 1200, 900, 0.75)
+      const [header, base64] = dataUrl.split(',')
+      const mimeMatch = header?.match(/:(.*?);/)
+      const mime = mimeMatch ? mimeMatch[1] : 'image/webp'
+      const binary = atob(base64)
+      const bytes = new Uint8Array(binary.length)
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i)
+      }
+      const blob = new Blob([bytes], { type: mime })
+      const inlineSlug = `${slug || 'inline'}-${Date.now()}`
+      const webpFile = new File([blob], `${inlineSlug}.webp`, { type: 'image/webp' })
+
+      const formData = new FormData()
+      formData.append('file', webpFile)
+      formData.append('folder', 'articles')
+      formData.append('slug', inlineSlug)
+
+      const res = await fetch('/api/cdn/upload', {
+        method: 'POST',
+        body: formData,
+      })
+      const data = await res.json()
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || 'Failed to upload inline image.')
+      }
+
+      const mdSnippet = `![Image caption](${data.url})`
+      const textarea = textareaRef.current
+      if (textarea && editorMode !== 'preview') {
+        const start = textarea.selectionStart
+        const end = textarea.selectionEnd
+        const before = content.substring(0, start).replace(/\s+$/, '')
+        const after = content.substring(end).replace(/^\s+/, '')
+        const parts = [before, mdSnippet, after].filter(Boolean)
+        const nextContent = parts.join('\n\n')
+        updateContentWithHistory(nextContent)
+      } else {
+        const trimmed = content.trim()
+        const nextContent = trimmed ? `${trimmed}\n\n${mdSnippet}` : mdSnippet
+        updateContentWithHistory(nextContent)
+      }
+    } catch (err: any) {
+      setMessage({ type: 'error', text: err?.message || 'Failed to attach in-paragraph image.' })
+    } finally {
+      setUploadingInlineImage(false)
+    }
+  }
+
+  const updateInlineImageCaption = (blockIndex: number, nextCaption: string) => {
+    const blocks = splitContentBlocks(content)
+    const target = blocks[blockIndex]
+    if (!target) return
+    const m = target.match(/^!\[(.*?)\]\((.*?)\)$/)
+    if (!m) return
+    const sanitized = nextCaption.replace(/[\[\]\r\n]/g, '')
+    blocks[blockIndex] = `![${sanitized}](${m[2]})`
+    updateContentWithHistory(blocks.join('\n\n'))
+  }
+
+  const moveInlineImageBlock = (blockIndex: number, direction: 'up' | 'down') => {
+    const blocks = splitContentBlocks(content)
+    const targetIdx = direction === 'up' ? blockIndex - 1 : blockIndex + 1
+    if (targetIdx < 0 || targetIdx >= blocks.length) return
+    const temp = blocks[targetIdx]
+    blocks[targetIdx] = blocks[blockIndex]
+    blocks[blockIndex] = temp
+    updateContentWithHistory(blocks.join('\n\n'))
+  }
+
+  const removeInlineImageBlock = (blockIndex: number) => {
+    const blocks = splitContentBlocks(content)
+    if (blockIndex < 0 || blockIndex >= blocks.length) return
+    blocks.splice(blockIndex, 1)
+    updateContentWithHistory(blocks.join('\n\n'))
   }
 
   // Insert or toggle bullet / numbered list at the line level
@@ -1613,6 +1722,35 @@ export default function Dashboard() {
                 >
                   —
                 </button>
+                <span className="h-4 w-px bg-neutral-200 dark:bg-neutral-700 mx-1 shrink-0" />
+                <input
+                  ref={inlineImageInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleInlineImageSelected}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => inlineImageInputRef.current?.click()}
+                  disabled={uploadingInlineImage}
+                  className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 shrink-0 transition-colors disabled:opacity-50"
+                  title="Insert In-Paragraph Image"
+                  aria-label="Insert In-Paragraph Image"
+                >
+                  {uploadingInlineImage ? (
+                    <svg className="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                      <circle cx="12" cy="12" r="9" strokeOpacity="0.25" />
+                      <path d="M21 12a9 9 0 0 0-9-9" />
+                    </svg>
+                  ) : (
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                      <circle cx="8.5" cy="8.5" r="1.5" />
+                      <polyline points="21 15 16 10 5 21" />
+                    </svg>
+                  )}
+                </button>
               </div>
 
               <div className="hidden md:flex items-center gap-1 bg-[#E6EBF6]/60 dark:bg-neutral-800 p-0.5 rounded-lg text-[11px] font-sans border border-[#D3D5D7] dark:border-neutral-700 shrink-0 ml-2">
@@ -1962,6 +2100,92 @@ export default function Dashboard() {
                     </h1>
                     {excerpt && <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 mb-5 leading-relaxed">{excerpt}</p>}
                     <MarkdownViewer content={content} />
+                  </div>
+                )}
+
+                {/* Email-Attachment Style In-Paragraph Image Controls (Move Up/Down + Independent Caption) */}
+                {inlineImages.length > 0 && (
+                  <div className="border border-slate-200 dark:border-neutral-700 rounded-xl bg-slate-50/70 dark:bg-neutral-900/60 p-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-sans font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                        Attached In-Paragraph Images ({inlineImages.length})
+                      </span>
+                      <span className="text-[11px] text-slate-400 dark:text-slate-500 hidden sm:inline">
+                        Move between paragraphs &amp; edit independent captions
+                      </span>
+                    </div>
+                    <div className="space-y-2">
+                      {inlineImages.map((img) => (
+                        <div
+                          key={`${img.blockIndex}-${img.url}`}
+                          className="flex flex-col sm:flex-row sm:items-center gap-2.5 p-2.5 rounded-lg bg-white dark:bg-[#181818] border border-slate-200 dark:border-neutral-700"
+                        >
+                          <div className="flex items-center gap-2.5 shrink-0">
+                            <img
+                              src={img.url}
+                              alt={img.caption || 'Inline image'}
+                              className="w-16 h-12 rounded-md object-cover border border-slate-200 dark:border-neutral-700 bg-slate-100 dark:bg-neutral-800 shrink-0"
+                            />
+                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-neutral-800 text-slate-500 dark:text-slate-400 shrink-0 sm:hidden">
+                              Block {img.blockIndex + 1}/{img.totalBlocks}
+                            </span>
+                          </div>
+
+                          <div className="flex-1 min-w-0">
+                            <input
+                              type="text"
+                              value={img.caption}
+                              onChange={(e) => updateInlineImageCaption(img.blockIndex, e.target.value)}
+                              placeholder="Independent image caption..."
+                              aria-label="In-paragraph image caption"
+                              className="w-full px-2.5 py-1.5 text-xs rounded-md border border-slate-200 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-900 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-slate-500"
+                            />
+                          </div>
+
+                          <div className="flex items-center justify-end gap-1.5 shrink-0">
+                            <span className="hidden sm:inline text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-neutral-800 text-slate-500 dark:text-slate-400 mr-1">
+                              Block {img.blockIndex + 1}/{img.totalBlocks}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => moveInlineImageBlock(img.blockIndex, 'up')}
+                              disabled={img.blockIndex === 0}
+                              title="Move Up"
+                              aria-label="Move image up"
+                              className="w-7 h-7 rounded-md border border-slate-200 dark:border-neutral-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-neutral-800 disabled:opacity-35 transition-colors"
+                            >
+                              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                <polyline points="18 15 12 9 6 15" />
+                              </svg>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => moveInlineImageBlock(img.blockIndex, 'down')}
+                              disabled={img.blockIndex === img.totalBlocks - 1}
+                              title="Move Down"
+                              aria-label="Move image down"
+                              className="w-7 h-7 rounded-md border border-slate-200 dark:border-neutral-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-neutral-800 disabled:opacity-35 transition-colors"
+                            >
+                              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                <polyline points="6 9 12 15 18 9" />
+                              </svg>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => removeInlineImageBlock(img.blockIndex)}
+                              title="Remove Image"
+                              aria-label="Remove inline image"
+                              className="w-7 h-7 rounded-md border border-red-200 dark:border-red-900/50 flex items-center justify-center text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+                            >
+                              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18" />
+                                <line x1="6" y1="6" x2="18" y2="18" />
+                              </svg>
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
